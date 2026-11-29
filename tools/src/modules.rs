@@ -33,17 +33,20 @@ struct File {
     preview: std::collections::BTreeMap<String, Look>,
 }
 
-/// The look a model's pictures are drawn in, for a model the game colours itself (a greyscale texture tinted by a
-/// morph, `creature::colours`): its base colour and, over it, a pattern texture in its own colour.
+/// How a model's pictures are drawn, when not as it is: for a model the game colours itself (a greyscale texture tinted
+/// by a morph, `creature::colours`), its base colour and, over it, a pattern texture in its own colour; for a model the
+/// game draws turned (the toucan's, facing -z), how far.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Look {
-    /// The base colour the texture is multiplied by, `#rrggbb`.
-    pub tint: String,
+    /// The base colour the texture is multiplied by, `#rrggbb` (none: the texture as it is).
+    pub tint: Option<String>,
     /// A pattern texture over the base, by its path from the module's root.
     pub pattern: Option<String>,
     /// The pattern's colour, `#rrggbb` (white by default).
     pub pattern_tint: Option<String>,
+    /// How far the game turns the model about the vertical (degrees), as its drawing does: the views turn with it.
+    pub turn: Option<f64>,
 }
 
 /// A published module's page in Sunrise's registry (sunrise-org/sunrise-mods, `mods/<id>.toml`), besides what its

@@ -128,9 +128,11 @@ fn picture(path: &Path, out: &Path, m: &crate::modules::Module, name: &str) -> c
     let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let model: Value = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut texture = texture(&model).map_err(|e| format!("{}: {e}", path.display()))?;
-    if let Some(look) = m.preview.get(name) {
+    let look = m.preview.get(name);
+    if let Some(look) = look.filter(|l| l.tint.is_some()) {
         coloured(&mut texture, look, &m.dir)?;
     }
+    let turn = look.and_then(|l| l.turn).unwrap_or(0.0);
     // UVs are in the project's resolution; the texture may be bigger.
     let res = |key: &str, size: usize| size as f64 / model["resolution"][key].as_f64().unwrap_or(size as f64);
     let (su, sv) = (res("width", texture.width), res("height", texture.height));
@@ -160,7 +162,7 @@ fn picture(path: &Path, out: &Path, m: &crate::modules::Module, name: &str) -> c
         .collect();
     let cubes = quads.len() / 6;
     for (view, yaw) in VIEWS {
-        let image = draw(&quads, &texture, yaw);
+        let image = draw(&quads, &texture, yaw + turn);
         let file = out.join(format!("{module}-{name}-{view}.png"));
         write_png(&file, &image)?;
     }
@@ -379,7 +381,7 @@ fn triangle(p: [[f64; 3]; 3], uv: [[f64; 2]; 3], light: f64, texture: &Texture, 
 /// `texture` in `look`, as the game colours it: multiplied by the base colour, then the pattern texture (same layout),
 /// multiplied by its own colour, over it.
 fn coloured(texture: &mut Texture, look: &crate::modules::Look, dir: &Path) -> crate::Result {
-    let tint = rgb(&look.tint)?;
+    let tint = rgb(look.tint.as_deref().unwrap_or("#ffffff"))?;
     for px in texture.rgba.chunks_mut(4) {
         for k in 0..3 {
             px[k] = (u16::from(px[k]) * u16::from(tint[k]) / 255) as u8;

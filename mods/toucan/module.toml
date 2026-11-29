@@ -11,6 +11,10 @@ creative = [
 # Its Rust is built on Sunrise's mod_api.
 ported = true
 
+# Its model faces -z and the game draws it turned half round (src/lib.rs): its pictures are drawn so too.
+[preview.toucan]
+turn = 180.0
+
 # Its page in Sunrise's registry (`cargo creature release`, docs/PUBLISHING.md): with its manifest's name, authors and
 # licence, and its README as the description.
 [registry]
