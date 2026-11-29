@@ -379,19 +379,19 @@ pub(crate) static FOLLOWING: Following = Following {
     land: 3.0,
     teleport: 24.0,
     above: 2.0,
-    may: |m, _| creature::friend::of(m.id).is_some_and(|f| !f.staying),
+    may: |m, _| creature::friend::of(m.id).is_some_and(|f| f.following()),
     lands_on_water: false,
     ..Following::DEFAULT
 };
 
-/// Told to stay: it sits where it is (its drawing, `crate::sitting`) and keeps still, whatever comes near, until told
-/// to follow.
+/// Told to sit: it sits where it is (its drawing, `crate::sitting`) and keeps still, whatever comes near, until told
+/// otherwise. Told to wander, it flits and hops about as a wild one does, unafraid of players.
 #[derive(Debug)]
 struct Stay;
 
 impl Behaviour for Stay {
     fn can_use(&mut self, m: &mut Body, _: &World<'_>) -> bool {
-        creature::friend::of(m.id).is_some_and(|f| f.staying)
+        creature::friend::of(m.id).is_some_and(|f| f.sitting())
     }
     fn tick(&mut self, m: &mut Body, _: &World<'_>) {
         m.stop_walking = true;

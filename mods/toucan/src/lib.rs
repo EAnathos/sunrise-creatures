@@ -163,9 +163,23 @@ const SIT_DROP: f32 = 4.2 / 16.0;
 fn sitting(id: u32) -> f32 {
     match TOLD.locked().get(&id).copied() {
         Some((at, staying)) => sit_at(at.elapsed().as_secs_f32(), staying),
-        None => creature::friend::of(id).map_or(0.0, |f| if f.staying { 1.0 } else { 0.0 }),
+        None => creature::friend::of(id).map_or(0.0, |f| if f.sitting() { 1.0 } else { 0.0 }),
     }
 }
+
+/// Told to sit (`sits`) or not, by a right-click or the whistle: it sits down or gets up, when that's a change.
+fn told(id: u32, sits: bool) {
+    let sat = creature::friend::of(id).is_some_and(|f| f.sitting());
+    if sat != sits {
+        TOLD.locked().insert(id, (Instant::now(), sits));
+    }
+}
+
+/// What it answers the whistle (the library's): its sitting drawn as for a right-click.
+static WHISTLE: creature::whistle::Whistle = creature::whistle::Whistle {
+    told: Some(|_, id, mode| told(id, mode == creature::friend::Mode::Sitting)),
+    ..creature::whistle::Whistle::DEFAULT
+};
 
 /// How sat it is `t` seconds after it was told to stay (`staying`) or to follow: eased down, or eased back up.
 fn sit_at(t: f32, staying: bool) -> f32 {
@@ -357,13 +371,14 @@ impl Hooks for Toucan {
         creature::bestiary::register(&BESTIARY);
         creature::bestiary::register_item(&RAW_PAGE);
         creature::bestiary::register_item(&COOKED_PAGE);
+        creature::whistle::answers(KIND, &WHISTLE);
     }
 
     fn register_entity_renderers(&self, _: &RegistrationContext, event: &mut RegisterEntityRenderersEvent<'_>) {
         event.renderers.register(KIND.into(), Arc::new(Draw));
     }
 
-    /// Right-click by its friend: it stays, or follows again. A name tag names it as vanilla's would. Never a trading
+    /// Right-click by its friend: it sits, or follows again. A name tag names it as vanilla's would. Never a trading
     /// screen, which its template would open, on both sides.
     fn entity_interact(&self, host: HostSide, event: &mut EntityInteractEvent<'_>) -> Option<InteractionResult> {
         if event.kind != KIND {
@@ -387,8 +402,8 @@ impl Hooks for Toucan {
         if let (Some(player), Ok(id)) = (host.players().acting_player(), u32::try_from(event.entity))
             && let Some(f) = creature::friend::of(id).filter(|f| f.is(player.uuid()))
         {
-            creature::friend::set_staying(id, !f.staying);
-            TOLD.locked().insert(id, (Instant::now(), !f.staying));
+            told(id, !f.sitting());
+            creature::friend::set_staying(id, !f.sitting());
         }
         Some(InteractionResult::Consume)
     }

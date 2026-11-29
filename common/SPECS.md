@@ -44,6 +44,8 @@ Everything below works and was tested in game, single player, unless said otherw
 - **The item in hand** (`creature::hand`): items whose right-click only the server's hooks handle (the jar, the guide,
   the mods' throwables) skip the off hand's turn, `use_one` uses one up, `stack` makes a stack of an item by its id.
 - **Creature guide book and bestiary** (§7).
+- Coded, not yet tried in game: **the whistle** (§3.19, the friends' three modes: sitting, wandering, following) and
+  the book's **Hide creatures not met** setting (§7).
 
 Limits: single player only (the drawing reads render state from statics, kept on the server's side); the systems of §6
 stay in the vulture until a second mod needs them, except friends (§6.2) and the flight (§6.1).
@@ -270,6 +272,10 @@ nearer. A client knows only the template's box, scaled (sunrise-org/sunrise#1134
 wide before a creature as to its sides. The server checks the blow against its box with vanilla's 3 blocks of leeway,
 so an outline stays within 3 blocks of the box. Users: the Magma Golem.
 
+The creature the player rides is never picked, by its outline or by the game: the rider's eyes are in its box (the
+template's, as the client knows it), so the game would pick it and a right-click would go to it (the vulture taking it
+for "get on" or "sit") rather than to the item in hand; the block behind it is picked instead (coded, not yet tried in game).
+
 ### 3.18 A creature's own stats (`creature::stats`) ✅
 
 Each creature of a kind with stats rolls its maximum health and its pace (a share of its kind's speed) within its
@@ -279,6 +285,38 @@ from players; a baby's are each the average of both parents' and a fresh roll's 
 (`legacy`), or rolled, then applied: its maximum health, and its walking speed for a kind whose pace sets it (`walk`).
 Users: the Vulture (its pace is its flight speed's; its stats were in `vulture:state` before, moved over once), the
 Elephant (its walking speed's).
+
+### 3.19 The whistle (`creature::whistle`) ✅
+
+After Ark's whistle: a key (`key.creature.whistle`, G by default, §3.20) that tells the
+player's friends (§6.2) what to do. Each friend is **sitting** (it stays put), **wandering** (it goes about as a wild one
+of its kind would, unafraid of players; a walker within some blocks of where it was told) or **following** its friend.
+
+- **A tap** whistles at the friend the player looks at (the nearest to their look within 32 blocks, a block off it
+  and a little more far away, walls ignored): it goes on to the next of what its kind answers (sitting, wandering,
+  following, and round again).
+- **Held** a quarter of a second, it opens a wheel (the library's screen): six slices, sit / wander / follow for the
+  friend looked at ("One", on the right) and for every friend of the player's within 32 blocks ("All", on the left),
+  following at the top. Letting go of the key, or a click, gives the slice under the cursor; the middle, or Escape,
+  gives nothing. A slice the creature looked at can't do is left out.
+- The order goes to the server (`creature:whistle` payload), which checks each friend is the player's and of a kind
+  that answers, tells it, plays a flute note and puts a note over each one that heard, and says over the hotbar what
+  it does now ("Toucan follows you", "3 of your creatures sit and stay", "None of your creatures in sight").
+- Each mod says what its kind answers from its `register` (`whistle::answers(kind, &Whistle)`): `Whistle::DEFAULT`
+  answers all three; a kind that can't follow leaves `Mode::Following` out. A mod that keeps the mode in a state of its
+  own too (the vulture's sitting) gives `told`, called before the friend is told.
+- The friend's mode is saved with it (`creature:friend`, `Wandering` beside `Staying`). Wandering is staying to a mod
+  built before it (`Friend::staying`): such a creature sits rather than wander, and answers nothing (it isn't
+  registered).
+- Users: the Fairies, the Vulture, the Seagulls, the Sporelins, the Elephant, the Toucan. Coded, not yet tried in game.
+
+### 3.20 The series' keys (`creature::keys`) ✅
+
+Controls lists a native mod's keys under the mod's own title (Sunrise's, with its version: "Sunrise Creatures 0.4.5"),
+then under each category the mod gives. So that the series' keys show together, the library registers them all, with
+no category: the whistle (G, §3.19) always, the Vulture's talons (R) only when the Vulture is loaded
+(`RegistrationContext::mods`). The mod reads its key as the library's (`consume_click(keys::MOD_ID, keys::TALONS)`).
+A key moved there loses the player's binding from before (back to its default). Sunrise's title can't be left out.
 
 ## 4. Glass jar and territories ✅
 
@@ -348,7 +386,7 @@ Each moves here when a second mod needs it. Until then it stays in the vulture.
 | # | System | Today |
 |---|---|---|
 | 6.1 | **Riding and flight**: mount by right-click, **dynamic ridden flight** (steered by the look, banking into arc turns like a plane, vulture/SPECS.md §6.2), dismount, mount hearts (vanilla's), a saddle | the flight itself (glide, soaring, landing) moved here with the Seagulls ✅ (`creature::flight`, §3.14); the rider and their keys ✅ in the library (`creature::ride`, moved for the Elephant, which walks ridden); the ridden flight and the wing poses stay in the mods |
-| 6.2 | **Taming and ownership**: owner on the entity, sit / follow, defend the owner, healing food, only the owner rides | following in flight ✅ in the library (`creature::flight::Follow`, §3.14: the vulture and the seagull); **friends** ✅ in the library (`creature::friend`: the friend's UUID and staying, saved on the creature as `creature:friend`, kept in the glass jar), used by the **Fairies**, the **Seagulls** (befriended with a fish), the **Sporelins** (with a mushroom), the **Elephant** (with thrown sugar
+| 6.2 | **Taming and ownership**: owner on the entity, sit / follow, defend the owner, healing food, only the owner rides | following in flight ✅ in the library (`creature::flight::Follow`, §3.14: the vulture and the seagull); **friends** ✅ in the library (`creature::friend`: the friend's UUID and its mode, sitting, wandering or following, saved on the creature as `creature:friend`, kept in the glass jar; told by a right-click or the whistle, §3.19), used by the **Fairies**, the **Seagulls** (befriended with a fish), the **Sporelins** (with a mushroom), the **Elephant** (with thrown sugar
 cane), the **Toucan** (with a thrown melon slice); **following on foot** ✅ in the library (`creature::friend::Follow`, moved from the Sporelins for the Elephant) and the **Vulture** (its owner and sitting; a save from before, which held them in `vulture:state`, is moved over once, tested in game); defending and riding come with the Living Flowers (planned) |
 | 6.3 | **Babies and growth**: smaller model, growth time, faster when fed; breeding; inherited stats | ✅ in the library (`creature::growth`: the age, love, `Mate`, births; `creature::stats`, §3.18), moved for the Elephant; the young's models and poses stay in the mods |
 | 6.4 | **Ridden special attack**: a key that makes the mount attack (the vulture's talons) | in the vulture |
@@ -364,7 +402,9 @@ A book about the series' creatures, given to every player.
   ✅). Craftable again ✅ to replace a lost one: a book, a feather and leather (shapeless).
 - **The bestiary** ✅: right-click opens it. On the right, every installed species as its spawn egg, with how many
   were met of how many ("Species met: 12 / 99"); one not met yet is a grey shadow of its egg, with none of its
-  colours. Picking one opens its page on the left: met, the creature turning in 3D (as Create's Ponder), the biomes it
+  colours. A player's setting (Options > Mods > Sunrise Creatures, **Hide creatures not met**, off by default) leaves
+  the species not met out of the list instead, and the count shows only how many were met (coded, not yet tried in
+  game). Picking one opens its page on the left: met, the creature turning in 3D (as Create's Ponder), the biomes it
   was met in, what was found out (how it is tamed, what makes it breed, a jar catches it, it settles on a flower...)
   and, for a species with looks, the morphs met; not met yet, only its name, its rarity and a question mark of blocks
   turning where the creature would.
@@ -454,6 +494,9 @@ Creative, a test world; `cargo creature install` first.
 - Small fliers come out near a player within a minute or two, in their biomes and hours.
 
 ## 10. Open questions
+
+- ❓ Q13: Should a wandering friend be kept near where it was told (§3.19)? The walkers stay within a few blocks of it;
+  the fliers' wild flight (a seagull's soaring, a vulture's) can carry them off as far as a wild one goes.
 
 - ~~Q12: The Items tab's pages: found little by little, or all shown?~~ All shown from the start (§7.2).
 

@@ -38,11 +38,24 @@ fn free(m: &Body, cx: &World<'_>) -> bool {
     creature::ride::of(m.id).is_none() && !fighting(m, cx)
 }
 
-/// Following its owner: free, not sitting, not on a lead (the lead leads it), and not a chick (a juvenile does).
+/// Following its owner: free, not sitting nor told to wander, not on a lead (the lead leads it), and not a chick (a
+/// juvenile does).
 fn may_follow(m: &Body, cx: &World<'_>) -> bool {
     let s = state::saved(m.id);
-    free(m, cx) && !s.sitting && !state::leashed(m.id) && !state::chick(m.id)
+    let wandering = creature::friend::of(m.id).is_some_and(|f| f.wandering());
+    free(m, cx) && !s.sitting && !wandering && !state::leashed(m.id) && !state::chick(m.id)
 }
+
+/// What it answers the whistle (the library's): told to sit or not, its own sitting follows (`state`), which the
+/// friend's would otherwise be set back to.
+pub static WHISTLE: creature::whistle::Whistle = creature::whistle::Whistle {
+    told: Some(|_, id, mode| {
+        if state::saved(id).sitting != (mode == creature::friend::Mode::Sitting) {
+            state::request(id, state::Change::ToggleSit);
+        }
+    }),
+    ..creature::whistle::Whistle::DEFAULT
+};
 
 #[derive(Debug, Default)]
 pub struct Eat {

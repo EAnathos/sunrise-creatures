@@ -41,8 +41,8 @@ use creature::sync::Locked;
 use mod_api::{
     BlockEntityDrawContext, ClientHost, ClientTickPostEvent, EntityInteractEvent, EntityJoinLevelEvent,
     EntityMountEvent, EntityRenderState, EntityRenderer, EntityTickPostEvent, Flow, GoalSpec, HitHost, Hooks, HostSide,
-    InteractionResult, KeyRegistration, LivingDeathEvent, LivingIncomingDamageEvent, LivingRenderState, PayloadCodec,
-    PayloadId, RegisterEntityRenderersEvent, Registrar, RegistrationContext, ServerHost, SoundSource, ToServer,
+    InteractionResult, LivingDeathEvent, LivingIncomingDamageEvent, LivingRenderState, PayloadCodec, PayloadId,
+    RegisterEntityRenderersEvent, Registrar, RegistrationContext, ServerHost, SoundSource, ToServer,
 };
 
 pub const KIND: &str = "vulture:vulture";
@@ -572,16 +572,12 @@ impl Hooks for Vulture {
         creature::mob::ours(KIND, SIZE);
         // Its model stands taller than its box (its neck, its folded wings): the book shows it by that.
         creature::bestiary::view_size(KIND, SIZE.width, VIEW_HEIGHT);
+        creature::whistle::answers(KIND, &tame::WHISTLE);
         let _ = r.register_attachment_type("vulture:state", false);
         screen::declare(r);
         creature::bestiary::register(&BESTIARY);
         creature::bestiary::register_item(&RAW_PAGE);
         creature::bestiary::register_item(&COOKED_PAGE);
-        r.register_key_mapping(
-            KeyRegistration::new(talons::KEY, talons::DEFAULT_KEY)
-                .label("key.vulture.talons")
-                .category("key.categories.vulture"),
-        );
         let mut payloads = r.payload_handlers();
         let mut view = payloads.registrar("1");
         // A press is the sender's: it moves only the vulture they ride.
@@ -687,7 +683,7 @@ impl Hooks for Vulture {
     /// The talons key (SPECS §6.4), sent to the server, where the ridden vulture takes it. A mod's own mapping is read
     /// from its clicks (`consume_click`): `key_mapping_pre` tells only vanilla's.
     fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
-        while host.consume_click("vulture", talons::KEY) {
+        while host.consume_click(creature::keys::MOD_ID, talons::KEY) {
             if let Some(token) = TALONS.get() {
                 let _ = token.send(
                     host,

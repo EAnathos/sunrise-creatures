@@ -1,7 +1,7 @@
-//! The talons (SPECS §6.4): ridden and in flight, the "talons" key (R, rebindable in Controls: a registered key
-//! mapping) catches the creature just below, and lets it go on the next press.
+//! The talons (SPECS §6.4): ridden and in flight, the "talons" key (R, rebindable in Controls: a key mapping the
+//! library registers for the Vulture) catches the creature just below, and lets it go on the next press.
 //!
-//! - The key is heard on the client (`key_mapping_pre`), sent to the server (the `vulture:talons` payload) and taken by
+//! - The key is heard on the client (`consume_click`), sent to the server (the `vulture:talons` payload) and taken by
 //!   the ridden vulture's `Fly` within half a second (`take_press`), which picks the creature: a small mob (at most 1 × 1 block: chicken, rabbit, pig, sheep, fox, cat,
 //!   wolf, babies...) or a tamed animal, at most 4 blocks below and 2.5 around, the nearest, never itself. The legs
 //!   thrust down on every try, caught or missed (`state::grabbed`, drawn by `pose`).
@@ -16,9 +16,8 @@ use creature::state::EntityMap;
 use creature::sync::Locked;
 use mod_api::ServerHost;
 
-/// The key mapping's id and its default key.
-pub const KEY: &str = "key.vulture.talons";
-pub const DEFAULT_KEY: &str = "key.keyboard.r";
+/// The key mapping's id: the library registers it (`creature::keys`), so Controls shows it with the series' others.
+pub const KEY: &str = creature::keys::TALONS;
 /// How far below its feet it reaches, and how far around, in blocks (a circle; 1.5 in a square was too tight to aim).
 const REACH_DOWN: f64 = 4.0;
 const REACH_AROUND: f64 = 2.5;

@@ -26,7 +26,7 @@ Its owner's right-click:
 - rotten flesh makes two grown vultures want a baby, which takes after both parents;
 - anything else: sit or follow.
 
-**Sneak + right-click** opens its screen: the saddle, sit / follow, and the chests' slots.
+**Sneak + right-click** opens its screen: the saddle, sit / follow, and the chests' slots. The library's **whistle** (G) also tells it to sit, wander about or follow you, one at a time or all of them.
 
 ## Flying
 

@@ -1,7 +1,9 @@
-//! Friends (SPECS §6.2): a creature befriended (or tamed) by a player, who follows them or stays (sits) where it is
-//! told, following on foot (`Follow`). Users: the fairies, the vulture, the seagulls, the sporelins, the elephant.
+//! Friends (SPECS §6.2): a creature befriended (or tamed) by a player, who follows them, sits where it is told or
+//! wanders about there (`Mode`), following on foot (`Follow`). Users: the fairies, the vulture, the seagulls, the
+//! sporelins, the elephant, the toucan. The whistle (`crate::whistle`) tells them which.
 //!
-//! The friend is saved on the entity (`creature:friend`: the player's UUID and whether it stays). The mod's goals read
+//! The friend is saved on the entity (`creature:friend`: the player's UUID, whether it stays and whether, staying, it
+//! wanders). A wandering friend is a staying one to a mod that doesn't know wandering: it sits. The mod's goals read
 //! it through a static map (`of`), filled by `tick` from the mod's `entity_tick_post` (single player, as the
 //! territory); a change (`befriend`, `set_staying`) is saved by the next `tick`. A glass jar keeps the friend
 //! of the creature it holds (`jar`).
@@ -11,18 +13,54 @@ use mod_api::{AttachmentCodec, AttachmentError, AttachmentType, Compound, Holder
 use crate::body::{Behaviour, Body, Vec3, World, distance};
 use crate::state::EntityMap;
 
-/// Whom a creature is the friend of, and whether it stays where it is.
+/// Whom a creature is the friend of, and what it was told (`mode`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Friend {
     /// The player's UUID as four ints (`UUIDUtil.uuidToIntArray`, as `PlayerView.uuid` holds it).
     pub uuid: [i32; 4],
+    /// Not following: sitting, or wandering when `wandering` says so.
     pub staying: bool,
+    /// Staying, it wanders about where it was told rather than sit.
+    pub wandering: bool,
+}
+
+/// What a friend was told: to sit where it is, to wander about there, or to follow its friend.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mode {
+    Sitting,
+    Wandering,
+    Following,
 }
 
 impl Friend {
     /// Whether `player` (as a server hook gives it) is this friend.
     pub fn is(&self, player: u128) -> bool {
         self.uuid == ints(player)
+    }
+
+    pub fn mode(&self) -> Mode {
+        match (self.staying, self.wandering) {
+            (false, _) => Mode::Following,
+            (true, false) => Mode::Sitting,
+            (true, true) => Mode::Wandering,
+        }
+    }
+
+    pub fn sitting(&self) -> bool {
+        self.mode() == Mode::Sitting
+    }
+
+    pub fn wandering(&self) -> bool {
+        self.mode() == Mode::Wandering
+    }
+
+    pub fn following(&self) -> bool {
+        self.mode() == Mode::Following
+    }
+
+    fn set(&mut self, mode: Mode) {
+        self.staying = mode != Mode::Following;
+        self.wandering = mode == Mode::Wandering;
     }
 }
 
@@ -61,6 +99,7 @@ fn encode(friend: &Option<Friend>) -> Result<Compound, AttachmentError> {
     if let Some(f) = friend {
         c.insert("Friend".into(), Tag::IntArray(f.uuid.to_vec()));
         c.insert("Staying".into(), Tag::Byte(i8::from(f.staying)));
+        c.insert("Wandering".into(), Tag::Byte(i8::from(f.wandering)));
     }
     Ok(c)
 }
@@ -70,6 +109,7 @@ fn decode(c: &Compound) -> Result<Option<Friend>, AttachmentError> {
         Some(Tag::IntArray(a)) if a.len() == 4 => Some(Friend {
             uuid: [a[0], a[1], a[2], a[3]],
             staying: matches!(c.get(&"Staying".into()), Some(Tag::Byte(1))),
+            wandering: matches!(c.get(&"Wandering".into()), Some(Tag::Byte(1))),
         }),
         _ => None,
     })
@@ -100,6 +140,7 @@ pub fn befriend(host: &mut dyn ServerHost, entity: u32, player: u128) {
     let friend = Some(Friend {
         uuid: ints(player),
         staying: false,
+        wandering: false,
     });
     let saved = FRIEND.set(host, Holder::Entity(entity), friend).is_ok();
     FRIENDS.locked().insert(entity, Known { friend, dirty: !saved });
@@ -115,12 +156,17 @@ pub fn of(entity: u32) -> Option<Friend> {
     FRIENDS.locked().get(&entity).and_then(|k| k.friend)
 }
 
-/// Told to stay where it is, or to follow again; saved by the next `tick`.
+/// Told to sit where it is, or to follow again; saved by the next `tick`.
 pub fn set_staying(entity: u32, staying: bool) {
+    set_mode(entity, if staying { Mode::Sitting } else { Mode::Following });
+}
+
+/// Told to sit, to wander or to follow; saved by the next `tick`.
+pub fn set_mode(entity: u32, mode: Mode) {
     if let Some(k) = FRIENDS.locked().get_mut(&entity)
         && let Some(f) = k.friend.as_mut()
     {
-        f.staying = staying;
+        f.set(mode);
         k.dirty = true;
     }
 }
@@ -203,7 +249,7 @@ pub fn friend_near(m: &Body, cx: &World<'_>) -> Option<[f64; 3]> {
 
 impl Behaviour for Follow {
     fn can_use(&mut self, m: &mut Body, cx: &World<'_>) -> bool {
-        let following = of(m.id).is_some_and(|f| !f.staying);
+        let following = of(m.id).is_some_and(|f| f.following());
         let Some(at) = friend_near(m, cx).filter(|_| following) else {
             self.on = false;
             return false;
@@ -278,8 +324,30 @@ mod tests {
         let friend = Friend {
             uuid: four,
             staying: false,
+            wandering: false,
         };
         assert!(friend.is(player));
         assert!(!friend.is(player + 1));
+    }
+
+    #[test]
+    fn a_wandering_friend_stays_to_a_mod_that_knows_only_staying() {
+        let mut friend = Friend {
+            uuid: [0; 4],
+            staying: false,
+            wandering: false,
+        };
+        for mode in [Mode::Sitting, Mode::Wandering, Mode::Following] {
+            friend.set(mode);
+            assert_eq!(friend.mode(), mode);
+            assert_eq!(friend.staying, mode != Mode::Following);
+        }
+        let saved = encode(&Some(friend)).unwrap();
+        assert_eq!(decode(&saved).unwrap(), Some(friend));
+        // A save from before wandering: sitting or following, as it was.
+        let mut old = Compound::new();
+        old.insert("Friend".into(), Tag::IntArray(vec![0; 4]));
+        old.insert("Staying".into(), Tag::Byte(1));
+        assert_eq!(decode(&old).unwrap().map(|f| f.mode()), Some(Mode::Sitting));
     }
 }

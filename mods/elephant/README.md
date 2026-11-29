@@ -17,7 +17,7 @@ throws you back, then lets you go. Each has its own health and pace.
 ## Taming and riding
 
 - **Taming**: throw sugar cane near a wild elephant. It walks to it and eats it; each piece has a one in four chance to
-  tame it for you. Tamed, it follows you on foot or stays where you tell it (an empty-handed right-click), and never
+  tame it for you. Tamed, it follows you on foot or stays where you tell it (an empty-handed right-click; the library's **whistle**, G, can also send it wandering), and never
   despawns. A hay bale heals it.
 - **Riding**: give it a saddle; it wears a woven blanket you can dye with any dye. Right-click to get on: you ride in
   front and steer it where you look; a friend can sit behind you. In deep water it swims with its head out and its

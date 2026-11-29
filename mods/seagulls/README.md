@@ -24,7 +24,8 @@ the air when the [Flying Fish](../flying_fish/README.md) are installed.
 ## A fishing companion
 
 Throw a raw cod or salmon near a wild seagull: it eats it, and one time in four it becomes your friend. It follows
-you, never steals from you, and stays or follows again when you right-click it; a name tag names it. While you fish,
+you, never steals from you, and stays or follows again when you right-click it (or the library's **whistle**, G,
+which can also send it soaring about); a name tag names it. While you fish,
 it circles over a lucky spot of water, calling: fishing there brings up no junk. About once a minute it flies out,
 plunge-dives into the water and drops the fish it caught at your feet: a cod, sometimes a salmon, rarely a tropical
 fish, and in the flying fish's oceans now and then a flying fish.

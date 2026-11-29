@@ -330,6 +330,7 @@ impl Hooks for Fairies {
         creature::flutter::spawns(&SPAWNING);
         creature::jar::register(&IN_JAR);
         creature::bestiary::register(&BESTIARY);
+        creature::whistle::answers(FAIRY, &creature::whistle::Whistle::DEFAULT);
     }
 
     fn register_entity_renderers(&self, _: &RegistrationContext, event: &mut RegisterEntityRenderersEvent<'_>) {
@@ -372,7 +373,7 @@ impl Hooks for Fairies {
             return Some(InteractionResult::Consume);
         }
         if let Some(friend) = creature::friend::of(id).filter(|f| f.is(player.uuid())) {
-            let staying = !friend.staying;
+            let staying = !friend.sitting();
             creature::friend::set_staying(id, staying);
             let key = if staying { "fairies.stays" } else { "fairies.follows" };
             let _ = player.action_bar(host, Text::translate(key, vec![]));

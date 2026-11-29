@@ -8,6 +8,7 @@
 //! The gear is saved on the elephant (`elephant:gear`), read the first time its tick sees it, and kept here by its id
 //! for the drawing (single player: the renderer reads it).
 use creature::body::{Behaviour, Body, World};
+use creature::friend::Mode;
 use creature::pack::{Page, Screens};
 use creature::state::EntityMap;
 use mod_api::{
@@ -56,7 +57,7 @@ const CHEST: &str = "minecraft:chest";
 /// Its packs (SPECS §3): two chests together on each flank, 54 slots a side (the left's first in its storage).
 const PER_SIDE: usize = 54;
 const SIZE: usize = 2 * PER_SIDE;
-/// Its screen's gear page: its saddle, staying or following, a button per side (a click opens that side's page, a
+/// Its screen's gear page: its saddle, staying, wandering or following (a click goes on to the next), a button per side (a click opens that side's page, a
 /// shift-click takes its chests off, with what they hold); then a page per side, its 54 slots.
 const GEAR_PAGE: u8 = 0;
 const LEFT_PAGE: u8 = 1;
@@ -306,21 +307,25 @@ impl Screens for ElephantScreens {
         };
         match page {
             GEAR_PAGE => {
-                let staying = creature::friend::of(id).is_some_and(|f| f.staying);
+                let mode = creature::friend::of(id).map_or(Mode::Following, |f| f.mode());
                 let button = |id: &str, name: &str, hint: &str| creature::hand::button(host, id, name, Some(hint));
                 let saddle = || button(SADDLE, "container.elephant.saddle", "container.elephant.take_off");
-                let stay = if staying {
-                    button(
+                let stay = match mode {
+                    Mode::Sitting => button(
                         "minecraft:lead",
                         "container.elephant.staying",
+                        "container.elephant.to_wander",
+                    ),
+                    Mode::Wandering => button(
+                        "minecraft:short_grass",
+                        "container.elephant.wandering",
                         "container.elephant.to_follow",
-                    )
-                } else {
-                    button(
+                    ),
+                    Mode::Following => button(
                         "minecraft:feather",
                         "container.elephant.following",
                         "container.elephant.to_stay",
-                    )
+                    ),
                 };
                 let mut buttons = vec![(SADDLE_BUTTON, gear.saddle.then(saddle).flatten()), (STAY_BUTTON, stay)];
                 if gear.left {
@@ -380,8 +385,13 @@ impl Screens for ElephantScreens {
                 }
             }
             STAY_BUTTON => {
-                let staying = creature::friend::of(id).is_some_and(|f| f.staying);
-                creature::friend::set_staying(id, !staying);
+                // Following, sitting, wandering, and round again.
+                let next = match creature::friend::of(id).map(|f| f.mode()) {
+                    Some(Mode::Following) => Mode::Sitting,
+                    Some(Mode::Sitting) => Mode::Wandering,
+                    _ => Mode::Following,
+                };
+                creature::friend::set_mode(id, next);
             }
             LEFT_BUTTON | RIGHT_BUTTON => {
                 let left = slot == LEFT_BUTTON;

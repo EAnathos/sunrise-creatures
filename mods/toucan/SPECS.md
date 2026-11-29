@@ -21,7 +21,8 @@ perch away from a monster within 8 blocks or, wild, a player within 6 (3 when th
 flight (`creature::flight`); a melon slice on the ground within 10 blocks, flown straight down to and eaten, one thrown by a
 player taming it for them one time in four (hearts or smoke), the tamed one following (the library's `Follow`) or
 staying on its friend's right-click: staying, it sits back on its rump and keeps still (not fleeing, not eating)
-until told to follow, when it gets up; its drops (0 to 2 feathers, a raw toucan, cooked by fire or a smelting weapon,
+until told to follow, when it gets up (the library's whistle, common/SPECS.md §3.19, also tells it to wander: it flits
+and hops about as a wild one does, unafraid of players; coded, not yet tried in game); its drops (0 to 2 feathers, a raw toucan, cooked by fire or a smelting weapon,
 more with Looting) and the cooked toucan's recipes; its guide page (rare, the `Feed` fact) and its two items' pages.
 Its sounds are cut from CC0 recordings (`sources/sounds.toml`: a keel-billed toucan's croaks, a calling pair and a
 chestnut-mandibled toucan; the vulture's wing beats); its item icons are our drawing. Drawn the right way round: the

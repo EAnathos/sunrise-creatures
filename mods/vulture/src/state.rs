@@ -451,7 +451,7 @@ pub fn save(host: &mut dyn ServerHost, dimension: &str, id: u32) {
         if let Some(f) = friend {
             let s = saved.get_or_insert_with(Saved::default);
             s.owner = Some(f.uuid);
-            s.sitting = f.staying;
+            s.sitting = f.sitting();
         }
         loaded(id, saved, moved);
         return;
@@ -463,7 +463,8 @@ pub fn save(host: &mut dyn ServerHost, dimension: &str, id: u32) {
             creature::friend::befriend(host, id, creature::friend::uuid(owner));
             creature::friend::set_staying(id, current.sitting);
         }
-        (Some(_), Some(f)) if f.staying != current.sitting => {
+        // Wandering (the whistle) is not sitting: the friend keeps it while the vulture isn't told to sit.
+        (Some(_), Some(f)) if f.sitting() != current.sitting => {
             creature::friend::set_staying(id, current.sitting);
         }
         // Never untamed by a state that lost its owner: the friend wins, and is applied to the mob.
@@ -471,7 +472,7 @@ pub fn save(host: &mut dyn ServerHost, dimension: &str, id: u32) {
             if let Some(shared) = SHARED.locked().get_mut(&id) {
                 let mut saved = shared.current.clone();
                 saved.owner = Some(f.uuid);
-                saved.sitting = f.staying;
+                saved.sitting = f.sitting();
                 shared.current = saved.clone();
                 shared.loaded = Some(saved);
             }

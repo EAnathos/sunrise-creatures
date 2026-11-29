@@ -29,7 +29,9 @@ and growth, its drops and the trumpet.
 - **Step 2**: its own stats (the library's `creature::stats`, moved from the Vulture: 40 to 60 health, 0.8 to 1.2 times
   its speed); taming (`tame.rs`: sugar cane a player throws near it, eaten, one chance in four a piece, hearts or
   smoke; the guide's "Tamed"); tamed, it follows its owner on foot (the library's `friend::Follow`, moved from the
-  Sporelins: it always walks, never brought to its owner at once) or stays on an empty-handed right-click, never
+  Sporelins: it always walks, never brought to its owner at once) or stays on an empty-handed right-click (the
+  library's whistle, common/SPECS.md §3.19, also tells it to wander: it ambles within 10 blocks of where it was told;
+  its screen's button goes through following, staying and wandering; coded, not yet tried in game), never
   despawns, and a hay bale from its owner heals 10 health.
 - **Step 3** (`gear.rs`): its owner fits a vanilla saddle, drawn as its blanket (the `saddle` group in
   `elephant_saddle.png`'s neutral colours), dyed in place with any of the 16 dyes (saved on it, `elephant:gear`);

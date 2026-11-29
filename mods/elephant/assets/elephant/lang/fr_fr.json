@@ -33,5 +33,7 @@
   "container.elephant.to_follow": "Clic : vous suivre",
   "container.elephant.following": "Vous suit",
   "container.elephant.to_stay": "Clic : rester ici",
+  "container.elephant.wandering": "Se promène ici",
+  "container.elephant.to_wander": "Clic : se promener ici",
   "container.elephant.chests": "Clic : ouvrir ; Maj + clic : les enlever"
 }

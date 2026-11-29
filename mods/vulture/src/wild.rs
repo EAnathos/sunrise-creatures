@@ -21,9 +21,10 @@ pub static SOARING: Soaring = Soaring {
     ..Soaring::DEFAULT
 };
 
-/// Only a wild vulture soars on its own; a tamed one follows its owner (`tame.rs`).
+/// Only a wild vulture soars on its own, or a tamed one told to wander (the whistle); a tamed one follows its owner
+/// (`tame.rs`).
 fn idle(m: &Body, cx: &World<'_>) -> bool {
-    crate::state::saved(m.id).owner.is_none()
+    (crate::state::saved(m.id).owner.is_none() || creature::friend::of(m.id).is_some_and(|f| f.wandering()))
         && creature::ride::of(m.id).is_none()
         && crate::target(cx, m.id).is_none()
         && !crate::state::leashed(m.id)

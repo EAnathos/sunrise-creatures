@@ -12,7 +12,10 @@
 //! - `crawl`: how small crawlers move (worms, scorpions): a slow crawl on the ground, wandering or over a patch (SPECS §3.6).
 //! - `body`: behaviours that move a creature by hand from its server tick (flight, following, carrying).
 //! - `flutter`: how small fliers move (butterflies, moths, fireflies): short flights, landing, resting (SPECS §3.5).
-//! - `friend`: a creature befriended by a player, following them or staying (SPECS §6.2).
+//! - `friend`: a creature befriended by a player, following them, sitting or wandering where told (SPECS §6.2).
+//! - `whistle`: the key that tells the player's friends to sit, wander or follow, tapped or held for its wheel
+//!   (SPECS §3.19).
+//! - `keys`: the series' keys, registered by the library so Controls shows them under its title (SPECS §3.20).
 //! - `hand`: the items in a player's hands, for items the server's hooks use (the jar, the guide, throwables).
 //! - `jar`: the glass jar, catching a small creature and releasing it, its look kept (SPECS §4.1).
 //! - `projectile`: thrown things (the cyclops's boulder, the scorpion dagger), flown and ended (SPECS §3.9).
@@ -39,6 +42,7 @@ mod guide;
 pub mod hand;
 pub mod items;
 pub mod jar;
+pub mod keys;
 pub mod mob;
 pub mod model;
 pub mod pack;
@@ -54,15 +58,17 @@ pub mod stats;
 pub mod sync;
 pub mod territory;
 pub mod touch;
+pub mod whistle;
 
 use mod_api::{
-    BreakBlockEvent, BuildCreativeModeTabContentsEvent, ClientHost, ClientPickEvent, CreativeTabVisibility,
-    EntityInteractEvent, EntityJoinLevelEvent, EntityLeaveLevelEvent, EntitySizeEvent, EntityTickListenedEvent,
-    EntityTickPostEvent, ExplosionDetonateEvent, Flow, HitHost, Hooks, Host, HostSide, InteractionResult,
-    LevelTickPostEvent, LivingBreatheEvent, LivingChangeTargetEvent, LivingIncomingDamageEvent, LoopContext,
-    MenuClickedEvent, MenuClosedEvent, PlayerInputEvent, PlayerLoggedInEvent, PlayerLoggedOutEvent,
-    RegisterCommandsEvent, Registrar, RegistrationContext, RunModCommandEvent, ScreenMouseButtonPressedPreEvent,
-    ScreenMouseScrolledPreEvent, ScreenRenderPostEvent, ServerHost, TabCompleteEvent, VisualsEvent,
+    BreakBlockEvent, BuildCreativeModeTabContentsEvent, ClientHost, ClientPickEvent, ClientTickPostEvent,
+    CreativeTabVisibility, EntityInteractEvent, EntityJoinLevelEvent, EntityLeaveLevelEvent, EntitySizeEvent,
+    EntityTickListenedEvent, EntityTickPostEvent, ExplosionDetonateEvent, Flow, HitHost, Hooks, Host, HostSide,
+    InteractionResult, LevelTickPostEvent, LivingBreatheEvent, LivingChangeTargetEvent, LivingIncomingDamageEvent,
+    LoopContext, MenuClickedEvent, MenuClosedEvent, PlayerInputEvent, PlayerLoggedInEvent, PlayerLoggedOutEvent,
+    RegisterCommandsEvent, Registrar, RegistrationContext, RunModCommandEvent, ScreenClosingEvent,
+    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent, ServerHost, TabCompleteEvent,
+    VisualsEvent,
 };
 
 /// The library's items in the guide's Items tab (SPECS §7.2).
@@ -113,7 +119,7 @@ struct Creature;
 
 #[mod_api::sunrise_mod]
 impl Hooks for Creature {
-    fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
+    fn register(&self, r: &mut dyn Registrar, cx: &RegistrationContext) {
         colours::declare(r);
         stats::declare(r);
         pack::declare(r);
@@ -121,6 +127,8 @@ impl Hooks for Creature {
         particles::declare(r);
         territory::declare(r);
         friend::declare(r);
+        whistle::declare(r);
+        keys::declare(r, cx);
         jar::declare(r);
         guide::declare(r);
         bestiary::declare(r);
@@ -255,6 +263,16 @@ impl Hooks for Creature {
 
     fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
         bestiary::draw(host, event);
+        whistle::draw(host, event);
+    }
+
+    /// The whistle's key: a tap, or held for its wheel (`whistle`).
+    fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
+        whistle::client_tick(host);
+    }
+
+    fn screen_closing(&self, host: &dyn ClientHost, _: &mut ScreenClosingEvent<'_>) {
+        whistle::closing(host);
     }
 
     /// The wheel over the book's lists scrolls them.
@@ -271,7 +289,7 @@ impl Hooks for Creature {
         host: &dyn ClientHost,
         event: &mut ScreenMouseButtonPressedPreEvent<'_>,
     ) -> Flow {
-        if bestiary::clicked(host, event) {
+        if whistle::clicked(host, event.button) || bestiary::clicked(host, event) {
             Flow::Cancel
         } else {
             Flow::Continue

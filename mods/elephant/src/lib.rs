@@ -456,6 +456,7 @@ impl Hooks for Elephant {
         creature::mob::scale_client_box(ELEPHANT);
         creature::pick::outline(ELEPHANT, OUTLINE);
         creature::anger::register(ELEPHANT);
+        creature::whistle::answers(ELEPHANT, &creature::whistle::Whistle::DEFAULT);
         gear::declare(r);
         // Its attribute row (a type only its content file declares has none to add to), with the values its content
         // file sets, then what its template lacks.
@@ -632,6 +633,7 @@ impl Hooks for Elephant {
                     Box::new(flee::Flee),
                     Box::new(gear::Ride),
                     Box::new(tame::Stay),
+                    Box::new(tame::Roam::default()),
                     Box::new(tame::Eat),
                     Box::new(creature::growth::Mate::new(&tame::BREEDING)),
                     Box::new(creature::friend::Follow::new(&tame::FOLLOWING)),

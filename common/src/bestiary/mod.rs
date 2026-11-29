@@ -31,8 +31,8 @@ use std::sync::OnceLock;
 use mod_api::{
     BlockEntityDrawContext, ClientHost, Command, CommandArgumentValue, CommandSource, Compound, DrawContext, GuiEntity,
     GuiEntityLook, GuiEntityView, Host, Identifier, ItemKey, ItemStack, PayloadCodec, PayloadId, Registrar,
-    RunModCommandEvent, ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent, ScreenView, ServerHost, Suggestion,
-    TabCompleteEvent, Tag, Text, ToClient,
+    RunModCommandEvent, ScreenMouseButtonPressedPreEvent, ScreenRenderPostEvent, ScreenView, ServerHost, SettingSpec,
+    Suggestion, TabCompleteEvent, Tag, Text, ToClient,
 };
 
 use crate::colours::{self, Look, Scheme};
@@ -187,6 +187,9 @@ static BOOK_PAYLOAD: OnceLock<ToClient<BookChunk>> = OnceLock::new();
 
 /// From the library's `register`: the book's payload, received by the client (`book::received`).
 pub fn declare(r: &mut dyn Registrar) {
+    let hide = SettingSpec::toggle(HIDE_UNMET, "creature.setting.hide_unmet", false)
+        .tooltip("creature.setting.hide_unmet.tooltip");
+    let _ = r.register_setting(hide);
     let mut payloads = r.payload_handlers();
     let mut view = payloads.registrar("1");
     let token = view.play_to_client_typed::<BookChunk>(PayloadId("creature:bestiary".into()), |chunk, cx| {
@@ -195,6 +198,15 @@ pub fn declare(r: &mut dyn Registrar) {
         Ok(())
     });
     let _ = BOOK_PAYLOAD.set(token);
+}
+
+/// The player's setting (Options > Mods, Sunrise Creatures): the species not met yet are left out of the book rather
+/// than shown as shadows.
+const HIDE_UNMET: &str = "bestiary.hide_unmet";
+
+/// Whether the player hides the species they haven't met (`HIDE_UNMET`).
+fn hides_unmet(host: &dyn ClientHost) -> bool {
+    host.setting_bool(HIDE_UNMET).unwrap_or(false)
 }
 
 /// Sends one chunk of the book to `player`.

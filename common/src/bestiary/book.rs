@@ -175,7 +175,7 @@ pub fn received(host: &mut dyn ClientHost, data: &[u8]) {
     {
         let mut book = BOOK.locked();
         book.entries = entries;
-        let slots = slots(&book.entries);
+        let slots = slots(&*host, &book.entries);
         book.selected = book.selected.min(slots.len().saturating_sub(1));
         book.morph = 0;
         book.scroll = 0;
@@ -247,8 +247,9 @@ fn origin(rect: [f32; 4]) -> [f32; 2] {
     [rect[0] + (rect[2] - WIDTH) / 2.0, rect[1] + (rect[3] - HEIGHT) / 2.0]
 }
 
+/// Whether the library's screen open is the book (not the whistle's wheel, which is the library's screen too).
 fn is_mine(host: &dyn ClientHost) -> bool {
-    host.mod_screen() == Some(MOD_ID)
+    host.mod_screen() == Some(MOD_ID) && !crate::whistle::wheel_open()
 }
 
 /// `text` cut into lines at most `width` wide.
@@ -439,17 +440,19 @@ struct Slot {
 }
 
 /// Every installed species, the series' first then Minecraft's, each in the order registered, with its entry when
-/// the player met it.
-fn slots(entries: &[Entry]) -> Vec<Slot> {
+/// the player met it; only those met when the player hides the others (the library's setting, `super::hides_unmet`).
+fn slots(host: &dyn ClientHost, entries: &[Entry]) -> Vec<Slot> {
     let all = super::all_species();
     let series = all.iter().filter(|s| !is_vanilla(s.id));
     let vanilla = all.iter().filter(|s| is_vanilla(s.id));
+    let hidden = super::hides_unmet(host);
     series
         .chain(vanilla)
         .map(|&species| Slot {
             species,
             entry: entries.iter().position(|e| e.species == species.id),
         })
+        .filter(|s| !hidden || s.entry.is_some())
         .collect()
 }
 
@@ -769,10 +772,14 @@ fn grid_scrollbar(_: &dyn ClientHost, batch: &mut dyn DrawContext, x: f32, y: f3
 fn draw_creatures(host: &dyn ClientHost, batch: &mut dyn DrawContext, book: &mut Book, x: f32, y: f32) {
     let rx = x + PAGE + MARGIN;
     batch.text(&tr(host, "bestiary.creature.title"), [rx, y + MARGIN], ink(INK), false);
-    let slots = slots(&book.entries);
-    // How many of the installed species were met, of how many.
+    let slots = slots(host, &book.entries);
+    // How many of the installed species were met, of how many (not told when the others are hidden).
     let met = slots.iter().filter(|s| s.entry.is_some()).count();
-    let met = format!("{}: {met} / {}", tr(host, "bestiary.creature.met"), slots.len());
+    let met = if super::hides_unmet(host) {
+        format!("{}: {met}", tr(host, "bestiary.creature.met"))
+    } else {
+        format!("{}: {met} / {}", tr(host, "bestiary.creature.met"), slots.len())
+    };
     batch.text(&met, [rx, y + MARGIN + 12.0], ink(FADED), false);
     let (cells, line) = grid(&slots);
     for &(k, row, col) in &cells {
@@ -960,7 +967,7 @@ pub fn clicked(host: &dyn ClientHost, event: &ScreenMouseButtonPressedPreEvent<'
             }
             return true;
         }
-        let slots = slots(&book.entries);
+        let slots = slots(host, &book.entries);
         for (k, row, col) in grid(&slots).0 {
             let Some([cx, cy]) = cell(x, y, row, col, book.grid_scroll) else {
                 continue;
@@ -1009,7 +1016,7 @@ pub fn scrolled(host: &dyn ClientHost, screen: &ScreenView<'_>, scroll: f64) -> 
                 let last = items::pages().len().div_ceil(PER_ROW).saturating_sub(GRID_ROWS);
                 step(&mut book.item_scroll, scroll, last);
             } else {
-                let last = grid_rows(&slots(&book.entries)).saturating_sub(GRID_ROWS);
+                let last = grid_rows(&slots(host, &book.entries)).saturating_sub(GRID_ROWS);
                 step(&mut book.grid_scroll, scroll, last);
             }
             return true;
@@ -1017,7 +1024,7 @@ pub fn scrolled(host: &dyn ClientHost, screen: &ScreenView<'_>, scroll: f64) -> 
         if !(mx >= x && mx < x + PAGE && my >= y && my < y + HEIGHT) {
             return true;
         }
-        let slots = slots(&book.entries);
+        let slots = slots(host, &book.entries);
         let entry = picked(book, &slots);
         let has_swatches = book.tab == Tab::Creatures
             && entry

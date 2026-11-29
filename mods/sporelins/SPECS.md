@@ -63,7 +63,9 @@ The Nausea effect specified in §2 is not implemented yet; the current spore puf
 - **With a mushroom of its colour** ✅: a sporelin takes a red (or brown) mushroom from a player's hand (right-click;
   a hiding one lets a sneaking player come close); one chance in 3 it befriends that player (hearts), otherwise it eats it (a puff).
 - **Befriended** (the library's taming and ownership, §6.2): it follows its friend, waddling, and teleports to them
-  when far, like a tamed wolf; right-click makes it stay or follow. Named with a name tag. It no longer hides from its
+  when far, like a tamed wolf; right-click makes it stay (sitting still) or follow. The library's whistle (common/SPECS.md §3.19) tells it to sit, wander or follow:
+  wandering, it waddles about where it was told and tends its patch there (as staying did before the whistle);
+  sitting, it keeps still and tends it too (coded, not yet tried in game). Named with a name tag. It no longer hides from its
   friend and never despawns.
 - **Tending a patch** ✅: told to stay, it plants and tends mushrooms around where it stays (8 blocks), in the dark:
   planting as in §2, and now and then it makes a mushroom there spread to a next block.

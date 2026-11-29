@@ -33,5 +33,7 @@
   "container.elephant.to_follow": "Click: follow you",
   "container.elephant.following": "Follows you",
   "container.elephant.to_stay": "Click: stay here",
+  "container.elephant.wandering": "Wanders about here",
+  "container.elephant.to_wander": "Click: wander about here",
   "container.elephant.chests": "Click: open; shift-click: take them off"
 }

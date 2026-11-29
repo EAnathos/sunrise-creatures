@@ -124,11 +124,18 @@ impl Screens for VultureScreens {
                 "container.vulture.take_off",
             )
         };
+        let wandering = creature::friend::of(id).is_some_and(|f| f.wandering());
         let sit = if saved.sitting {
             button(
                 "minecraft:lead",
                 "container.vulture.sitting",
                 "container.vulture.to_follow",
+            )
+        } else if wandering {
+            button(
+                "minecraft:short_grass",
+                "container.vulture.wandering",
+                "container.vulture.to_sit",
             )
         } else {
             button(

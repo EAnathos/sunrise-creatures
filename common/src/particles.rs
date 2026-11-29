@@ -30,6 +30,7 @@ const USED: &[&str] = &[
     "minecraft:lava",
     "minecraft:explosion",
     "minecraft:large_smoke",
+    "minecraft:note",
 ];
 
 static KEYS: Mutex<BTreeMap<&'static str, ParticleKey>> = Mutex::new(BTreeMap::new());

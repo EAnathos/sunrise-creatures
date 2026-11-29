@@ -66,7 +66,8 @@ Built and tested in game (single player).
   right-clicked with one, it eats it at once; one chance in 3 it befriends them (hearts, a chime). Sweet berries work
   too, one chance in 6.
 - **Befriended** (the library's friends, common/SPECS.md §6.2): it follows its friend, **circling their head** and leaving a
-  faint trail of sparkles; right-click to make it stay or follow. Named with a name tag. It never despawns. It flies
+  faint trail of sparkles; right-click to make it stay or follow. The library's whistle (common/SPECS.md §3.19) tells it to sit, wander or follow: wandering, it flies about as a wild
+  one does, unafraid of players (coded, not yet tried in game). Named with a name tag. It never despawns. It flies
   to its friend if they get more than 24 blocks away.
 - **The speed boost** ✅: while it follows its friend within 8 blocks, the friend has **Speed I**, renewed every few
   seconds (no particles, the icon shown). Several fairies don't stack: Speed I at most. A fairy told to stay gives

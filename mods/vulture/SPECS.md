@@ -131,13 +131,17 @@ Variant names are simple colour names ✅, so players need not know the species.
 
 ## 6. Tamed vulture ✅ (like the wolf)
 
-- **Sit / follow**: when following, it flies above its owner and teleports if too far away.
+- **Sit / follow**: when following, it flies above its owner and teleports if too far away. The library's whistle
+  (common/SPECS.md §3.19) also tells it to wander: it soars about as a wild one does; its screen's button shows it and
+  makes it sit (coded, not yet tried in game).
 - Defends its owner and attacks what the owner hits, like the wolf.
 - It cannot be ridden into water: entering water ejects its passengers, and it swims upward toward the nearest shore.
 - Can be named with a name tag. No fall damage. Healing: raw meat (+4 HP).
 - **Controls** ✅:
   - right-click = mount if it is saddled and you are its owner (only the owner rides it ✅), otherwise sit/follow;
   - sneak + right-click = the vulture's screen (which also has a sit/follow button);
+  - riding it, a right-click doesn't reach it (the library never picks a creature its rider looks at, common/SPECS.md
+    §3.17): the item in hand is used as on foot (the guide opens);
   - right-click with rotten flesh = breeding mode (§8).
 
 ### 6.1 Saddle ✅
@@ -200,7 +204,9 @@ by **looking** where it should go ✅ and sets its height with **Space and sneak
     babies…);
   - **allies** ✅: a player sneaking under the vulture (sneaking means consent), or a tamed animal.
 - What it carries **does not weigh** on its flight ✅, like the chests (§6.3).
-- The key is a mod key, R by default, changed on the vulture's page in Options > Mods; a sneaking player under it can't be
+- The key is a mod key, R by default, registered by the library with the Vulture loaded (common/SPECS.md §3.20), so it
+  is changed with the series' other keys, under the library's title in Controls (its binding from before the move is
+  lost: back to R); a sneaking player under it can't be
   caught in single player (the only player is its rider), so allies are tamed animals for now.
 - It lets go on the key, when the vulture dies or when the rider gets off. The fall deals normal damage.
 - A wild or unridden vulture catches nothing ✅.

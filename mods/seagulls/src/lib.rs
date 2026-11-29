@@ -65,7 +65,9 @@ pub(crate) static SOARING: Soaring = Soaring {
     height: (8.0, 6),
     radius: (8.0, 6),
     circle_for: (300, 400),
-    idle: |m, cx| creature::friend::of(m.id).is_none() && (cx.daylight || !(m.on_ground || m.in_water)),
+    idle: |m, cx| {
+        creature::friend::of(m.id).is_none_or(|f| f.wandering()) && (cx.daylight || !(m.on_ground || m.in_water))
+    },
     perch: |name| !name.ends_with("leaves") && name != "minecraft:lava",
     lands_on_water: true,
     ..Soaring::DEFAULT
@@ -553,6 +555,7 @@ impl Hooks for Seagulls {
         creature::bestiary::register(&BESTIARY);
         creature::bestiary::register_item(&RAW_PAGE);
         creature::bestiary::register_item(&COOKED_PAGE);
+        creature::whistle::answers(KIND, &creature::whistle::Whistle::DEFAULT);
     }
 
     fn register_entity_renderers(&self, _: &RegistrationContext, event: &mut RegisterEntityRenderersEvent<'_>) {
@@ -583,7 +586,7 @@ impl Hooks for Seagulls {
         if let (Some(player), Ok(id)) = (host.players().acting_player(), u32::try_from(event.entity))
             && let Some(f) = creature::friend::of(id).filter(|f| f.is(player.uuid()))
         {
-            creature::friend::set_staying(id, !f.staying);
+            creature::friend::set_staying(id, !f.sitting());
             if let Some((level, at)) = place(&*host, id) {
                 creature::particles::puff(host, level, "minecraft:happy_villager", at, 0.3, 6);
             }

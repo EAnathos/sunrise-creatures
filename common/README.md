@@ -7,7 +7,12 @@ the creatures share:
   **bestiary**: each creature you come across gets a page, turning in 3D, with the biomes you met it in, how rare it is
   and what you found out about it. A lost one is crafted again from a book, a feather and leather. Operators can fill
   it to look through it: `/bestiary unlock <species>` (or `all`) writes down everything about a species, and
-  `/bestiary reset` empties it.
+  `/bestiary reset` empties it. A creature you haven't met yet shows as a shadow, or not at all if you turn on
+  **Hide creatures not met** (Options > Mods > Sunrise Creatures > Config).
+- **The whistle** (G, rebindable in Controls), for the creatures you tamed or befriended: tap it while looking at one
+  and it goes from sitting to wandering about where it is to following you, and round again. Hold it for a wheel:
+  sit, wander or follow, for the one you look at or for all of yours around (32 blocks). What they do now shows over
+  the hotbar. A creature that can't follow isn't offered it.
 - **The glass jar** (3 glass in a U and an oak slab, makes 2), with Butterflies, Worms, Fireflies, Fairies, Scorpions, Ladybugs, Phasmids or Dung Beetles installed: it
   catches their creatures and releases them where you want them to stay. Sneak + right-click places a filled jar on
   display.

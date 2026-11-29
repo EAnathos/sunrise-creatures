@@ -245,8 +245,8 @@ fn tick(host: &mut dyn ServerHost, dimension: &str, id: u32) {
         return;
     };
     let friend = creature::friend::of(id);
-    // Told to stay: it stays (and tends its patch) where it was told.
-    match friend.filter(|f| f.staying) {
+    // Told to sit or to wander: it stays (and tends its patch) where it was told.
+    match friend.filter(|f| !f.following()) {
         Some(_) if life::stays_at(id).is_none() => life::set_stays_at(id, Some(at)),
         None => life::set_stays_at(id, None),
         _ => {}
@@ -503,7 +503,7 @@ fn interact(host: &mut dyn ServerHost, id: u32, player: PlayerRef, hand: mod_api
             puff(host, level, at);
         }
         None if mine => {
-            let staying = !friend.is_some_and(|f| f.staying);
+            let staying = !friend.is_some_and(|f| f.sitting());
             creature::friend::set_staying(id, staying);
             let key = if staying {
                 "sporelins.stays"
@@ -571,6 +571,7 @@ impl Hooks for Sporelins {
         creature::flutter::register(KIND, SIZE);
         creature::flutter::spawns_on(&SPAWNING, spawns_on);
         creature::bestiary::register(&BESTIARY);
+        creature::whistle::answers(KIND, &creature::whistle::Whistle::DEFAULT);
     }
 
     fn register_entity_renderers(&self, _: &RegistrationContext, event: &mut RegisterEntityRenderersEvent<'_>) {

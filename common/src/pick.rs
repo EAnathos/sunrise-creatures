@@ -4,6 +4,9 @@
 //! given here (`outline`) is tried along the player's look as the client picks (`client_pick`), and the creature is
 //! picked where the outline is met first, if nothing nearer stands in the way. The server checks the blow against its
 //! box with vanilla's 3 blocks of leeway, which an outline up to that far out of it passes.
+//!
+//! Never the creature the player rides (`not_the_mount`): their eyes are in its box (as the client knows it, its
+//! template's), so the game picks it, and a right-click would go to it rather than to the item in hand (the guide).
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
@@ -38,8 +41,27 @@ pub fn outline(kind: &'static str, outline: Outline) {
     OUTLINES.locked().insert(kind, outline);
 }
 
-/// From the library's `client_pick`: an outlined creature met along the look before what the game found is picked.
+/// From the library's `client_pick`: an outlined creature met along the look before what the game found is picked;
+/// never the one the player rides.
 pub fn pick(host: &dyn ClientHost, event: &mut ClientPickEvent<'_>) {
+    outlined(host, event);
+    not_the_mount(host, event);
+}
+
+/// The series' creature the camera rides, picked by the game or by its outline, gives way to the block behind it (or
+/// to nothing).
+fn not_the_mount(host: &dyn ClientHost, event: &mut ClientPickEvent<'_>) {
+    let Some(CrosshairTarget::Entity { entity, .. }) = *event.result else {
+        return;
+    };
+    let mount = host.camera_entity().and_then(|c| c.vehicle(host));
+    let ours = entity.kind(host).is_some_and(|k| crate::mob::is_ours(&k.id(host)));
+    if ours && mount.is_some_and(|m| m.id() == entity.id()) {
+        *event.result = event.block_candidate;
+    }
+}
+
+fn outlined(host: &dyn ClientHost, event: &mut ClientPickEvent<'_>) {
     let outlines = OUTLINES.locked().clone();
     if outlines.is_empty() {
         return;
@@ -62,10 +84,14 @@ pub fn pick(host: &dyn ClientHost, event: &mut ClientPickEvent<'_>) {
         _ => reach,
     };
     let mut picked = None;
+    let mount = camera.vehicle(host).map(|v| v.id());
     let around = reach + 4.0;
     let from = origin.map(|v| v - around);
     let to = origin.map(|v| v + around);
     for e in level.entities_in(host, from, to).unwrap_or_default() {
+        if mount == Some(e.id()) {
+            continue;
+        }
         let Some(outline) = e.kind(host).and_then(|k| outlines.get(k.id(host).as_str()).copied()) else {
             continue;
         };

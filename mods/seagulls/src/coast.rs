@@ -123,11 +123,12 @@ pub(crate) fn behaviours() -> Vec<Box<dyn Behaviour>> {
     ]
 }
 
-/// Its friend, if it has one and they are the nearest player: (their UUID, whether it stays, where they are).
+/// Its friend, if it has one and they are the nearest player: (their UUID, whether it stays rather than follow, where
+/// they are).
 fn friend(m: &Body, cx: &World<'_>) -> Option<(u128, bool, [f64; 3])> {
     let f = creature::friend::of(m.id)?;
     let p = cx.player.as_ref().filter(|p| f.is(p.uuid) && p.alive)?;
-    Some((p.uuid, f.staying, p.position.array()))
+    Some((p.uuid, !f.following(), p.position.array()))
 }
 
 fn wild(m: &Body) -> bool {
@@ -667,18 +668,18 @@ pub(crate) static FOLLOWING: Following = Following {
     land: 4.0,
     teleport: 32.0,
     above: 4.0,
-    may: |m, _| creature::friend::of(m.id).is_some_and(|f| !f.staying),
+    may: |m, _| creature::friend::of(m.id).is_some_and(|f| f.following()),
     lands_on_water: true,
     ..Following::DEFAULT
 };
 
-/// Told to stay: it stays where it is.
+/// Told to sit: it stays where it is. Told to wander, it soars along the coast as a wild one does.
 #[derive(Debug)]
 struct Stay;
 
 impl Behaviour for Stay {
     fn can_use(&mut self, m: &mut Body, _: &World<'_>) -> bool {
-        creature::friend::of(m.id).is_some_and(|f| f.staying)
+        creature::friend::of(m.id).is_some_and(|f| f.sitting())
     }
     fn tick(&mut self, m: &mut Body, _: &World<'_>) {
         m.stop_walking = true;

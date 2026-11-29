@@ -1,8 +1,9 @@
 //! The fairy's own behaviour (SPECS §2, §3), above the library's wild flight (`flutter`), which it takes over while it
 //! has something to do (both run from the server tick: the library's `body`):
 //!
-//! - **Following**: befriended and not told to stay, it circles its friend's head.
-//! - **Staying**: told to stay, it hovers where it was.
+//! - **Following**: befriended and told to follow, it circles its friend's head.
+//! - **Staying**: told to sit, it hovers where it was. Told to wander (the whistle), it flies about as a wild one does,
+//!   unafraid of players.
 //! - **Drawn**: wild, a player holding glow berries (or sweet berries) within `DRAWN` blocks draws it: it hovers before
 //!   their face, to be fed (a right-click, the mod's `entity_interact`).
 //! - **Fleeing**: wild, a player who comes within `SHY` blocks without sneaking (and without berries), or runs within
@@ -11,6 +12,7 @@
 //! The player is the nearest one (`World::player`).
 
 use creature::body::{Behaviour, Body, World, distance};
+use creature::friend::Mode as FriendMode;
 use creature::state::EntitySet;
 
 /// Its friend further than this (blocks): it comes to them at once (the mod's tick teleports it).
@@ -68,13 +70,15 @@ impl Fairy {
     fn choose(&self, m: &mut Body, cx: &World<'_>) -> Option<Mode> {
         let player = cx.player.as_ref().filter(|p| p.alive && !p.spectator);
         if let Some(friend) = creature::friend::of(m.id) {
-            if friend.staying {
-                return Some(match self.mode {
+            return match friend.mode() {
+                FriendMode::Sitting => Some(match self.mode {
                     Some(Mode::Stay(at)) => Mode::Stay(at),
                     _ => Mode::Stay(here(m)),
-                });
-            }
-            return player.filter(|p| friend.is(p.uuid)).map(|_| Mode::Follow);
+                }),
+                // Told to wander: its wild flight, unafraid of players.
+                FriendMode::Wandering => None,
+                FriendMode::Following => player.filter(|p| friend.is(p.uuid)).map(|_| Mode::Follow),
+            };
         }
         let p = player?;
         let d = distance(p.eye, here(m));

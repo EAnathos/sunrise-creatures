@@ -6,7 +6,7 @@
 //! - `Follow`: befriended and not told to stay, it waddles after its friend, and comes to them at once when far.
 //! - `Plant` (every tick, claiming nothing): now and then it plants a mushroom of its colour by it, or, told to stay,
 //!   around where it stays (its patch).
-//! - `Stroll`: it waddles about, around where it stays when told to.
+//! - `Stroll`: it waddles about, around where it stays when told to wander; told to sit, it keeps still.
 //!
 //! What a behaviour can't do itself (place a mushroom, puff spores, teach a fact) it queues as an `Action`
 //! (`crate::act`).
@@ -295,7 +295,8 @@ impl Behaviour for Plant {
     }
 }
 
-/// Strolling (SPECS §2): now and then it waddles a few blocks, around where it stays when told to (within `STAY_ROAM`).
+/// Strolling (SPECS §2): now and then it waddles a few blocks, around where it stays when told to wander (within
+/// `STAY_ROAM`); told to sit, it doesn't.
 const STROLL_EVERY: (i32, i32) = (100, 300);
 const STROLL: f64 = 5.0;
 const STAY_ROAM: f64 = 4.0;
@@ -306,9 +307,9 @@ pub(crate) struct Stroll {
 }
 
 impl Behaviour for Stroll {
-    /// The last of its behaviours: whenever nothing else holds it.
-    fn can_use(&mut self, _: &mut Body, _: &World<'_>) -> bool {
-        true
+    /// The last of its behaviours: whenever nothing else holds it, unless it sits.
+    fn can_use(&mut self, m: &mut Body, _: &World<'_>) -> bool {
+        !creature::friend::of(m.id).is_some_and(|f| f.sitting())
     }
     fn tick(&mut self, m: &mut Body, _: &World<'_>) {
         self.wait -= 1;

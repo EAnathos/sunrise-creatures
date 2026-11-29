@@ -1,6 +1,7 @@
 //! Taming (SPECS §2, §5): a wild elephant goes to the sugar cane a player throws near it and eats it, each piece one
 //! chance in `TAME_ONE_IN` to tame it for that player (the library's `food` and `friend`, as the Seagulls'). Tamed, it
-//! follows its owner on foot (the library's `friend::Follow`) or stays where it is told (`Stay`), never despawns, and a
+//! follows its owner on foot (the library's `friend::Follow`), stays where it is told (`Stay`) or wanders about there
+//! (`Roam`), never despawns, and a
 //! hay bale from its owner heals it, makes a young one grow faster, or puts a grown one in love to breed (`BREEDING`).
 //!
 //! The hook finds the food (`look_for_food`, every `SCAN` ticks: it sees the items on the ground), the `Eat` behaviour
@@ -127,18 +128,50 @@ impl Behaviour for Eat {
     }
 }
 
-/// Staying where its owner told it to (no wandering).
+/// Sitting where its owner told it to (no wandering).
 #[derive(Debug, Default)]
 pub(crate) struct Stay;
 
 impl Behaviour for Stay {
     fn can_use(&mut self, m: &mut Body, _: &World<'_>) -> bool {
-        creature::friend::of(m.id).is_some_and(|f| f.staying)
+        creature::friend::of(m.id).is_some_and(|f| f.sitting())
     }
     fn tick(&mut self, m: &mut Body, _: &World<'_>) {
         m.stop_walking = true;
         m.velocity.x = 0.0;
         m.velocity.z = 0.0;
+    }
+}
+
+/// Wandering where its owner told it to (the whistle): now and then it ambles a few blocks, within `ROAM` of where it
+/// was told.
+const ROAM: f64 = 10.0;
+const ROAM_EVERY: (i32, i32) = (200, 500);
+
+#[derive(Debug, Default)]
+pub(crate) struct Roam {
+    home: Option<[f64; 3]>,
+    wait: i32,
+}
+
+impl Behaviour for Roam {
+    fn can_use(&mut self, m: &mut Body, _: &World<'_>) -> bool {
+        let on = creature::friend::of(m.id).is_some_and(|f| f.wandering());
+        if !on {
+            self.home = None;
+        }
+        on
+    }
+    fn tick(&mut self, m: &mut Body, _: &World<'_>) {
+        let home = *self.home.get_or_insert(m.position.array());
+        self.wait -= 1;
+        if self.wait > 0 {
+            return;
+        }
+        self.wait = m.random.between(ROAM_EVERY);
+        let angle = f64::from(m.random.next_float()) * std::f64::consts::TAU;
+        let r = f64::from(m.random.next_float()) * ROAM;
+        m.walk_to = Some(([home[0] + angle.cos() * r, home[1], home[2] + angle.sin() * r], 0.6));
     }
 }
 
@@ -179,7 +212,7 @@ fn tame(host: &mut dyn ServerHost, id: u32, player: u128) {
     creature::bestiary::learn(host, player, ELEPHANT, TAMED_FACT);
 }
 
-/// Its right-click by its owner (SPECS §2, §5), on the server: a hay bale heals it; an empty hand tells it to stay or
+/// Its right-click by its owner (SPECS §2, §5), on the server: a hay bale heals it; an empty hand tells it to sit or
 /// follow. Whether it took the click.
 pub(crate) fn interact(host: &mut dyn ServerHost, id: u32, player: PlayerRef, hand: Hand, item: Option<&str>) -> bool {
     let friend = creature::friend::of(id);
@@ -220,7 +253,7 @@ pub(crate) fn interact(host: &mut dyn ServerHost, id: u32, player: PlayerRef, ha
             true
         }
         None => {
-            let staying = !friend.is_some_and(|f| f.staying);
+            let staying = !friend.is_some_and(|f| f.sitting());
             creature::friend::set_staying(id, staying);
             let key = if staying { "elephant.stays" } else { "elephant.follows" };
             let _ = player.action_bar(host, Text::translate(key, vec![]));
