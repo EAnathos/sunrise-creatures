@@ -199,6 +199,13 @@ A mod gives its kind, its bucket item and its drying delay (`Aquatic`), and how 
 spawns in groups of one look, rolled once for the group's biome). Users:
 **Jellyfish** (mods/jellyfish/SPECS.md §3, §5) and **Flying Fish** (mods/flying_fish/SPECS.md §3, §5).
 
+- **Floating seabirds** ❓ (planned with the [Auk](../mods/auk/SPECS.md) §1): a small system beside `creature::aquatic`
+  for air-breathing birds that land on water. The seagull ([seagulls/SPECS.md](../mods/seagulls/SPECS.md) §2) has this
+  behaviour in its own code today; when Auk is implemented, it moves here so neither bird copies it. The library keeps
+  a bird at the surface (no sinking), bobs it with the waves and lets the mod's behaviour paddle it; a mod gives the
+  bob height and pace, the paddle speed and its own model pose on water. It gives no breathing, bucket or drying out:
+  a bird that leaves the water walks on land. Moving the seagull's code here must leave its look and coasts unchanged.
+
 ### 3.11 Lights of glowing creatures (`creature::glow`) ✅
 
 A soft coloured light around a glowing creature, seen only (it lights nothing in the world). The game draws at most 8

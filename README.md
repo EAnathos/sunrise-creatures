@@ -97,6 +97,8 @@ the "Sunrise Creatures" creative tab, where all the series' items are.
   them, and they drop mouse meat.
 - [Blackbirds](mods/blackbirds/README.md): Eurasian blackbirds of woods, meadows and gardens that hop on the grass,
   sing at dawn and dusk, and peck berries and earthworms.
+- [Auk](mods/auk/README.md): the great auk, a flightless seabird of cold shores that stands upright, swims out to sea
+  and dives for fish.
 
 </details>
 

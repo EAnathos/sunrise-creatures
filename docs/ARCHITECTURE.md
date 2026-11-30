@@ -31,6 +31,7 @@ on it.
 | Elephant | `mods/elephant/` | `elephant` | playable | [mods/elephant/SPECS.md](../mods/elephant/SPECS.md) |
 | Mice | `mods/mice/` | `mice` | planned | [mods/mice/SPECS.md](../mods/mice/SPECS.md) |
 | Blackbirds | `mods/blackbirds/` | `blackbirds` | planned | [mods/blackbirds/SPECS.md](../mods/blackbirds/SPECS.md) |
+| Auk | `mods/auk/` | `auk` | planned | [mods/auk/SPECS.md](../mods/auk/SPECS.md) |
 
 `cargo creature list` prints the same table from the modules' `module.toml`.
 

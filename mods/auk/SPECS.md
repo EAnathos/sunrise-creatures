@@ -1,0 +1,129 @@
+# Auk: specification
+
+A mod of the **Sunrise Creatures** series for **Sunrise** (Minecraft Java 26.3): the great auk (*Pinguinus
+impennis*), the large flightless seabird of the North Atlantic. It stands upright on cold rocky shores, paddles out to
+sea and dives for fish. A thrown fish can make one your friend.
+
+**Requires** the series' library, Sunrise Creatures (`creature`, [common/SPECS.md](../../common/SPECS.md)).
+
+> ✅ = decided · ❓ = proposal to confirm · numbers are starting values, to balance in game.
+
+## 0. Status
+
+Planned: the approved species, ids and v1 scope, and the first model. No mod implementation yet.
+
+- **The auk model** (`sources/models/auk.bbmodel`; [front](../../docs/models/auk-auk-front.png) and
+  [back](../../docs/models/auk-auk-back.png) previews): an upright, plump bird with a black back, head and folded
+  wings, a white breast and belly that fades up the flanks, a tall pale-and-dark bill, small white patches on the
+  sides of the head, and short dark webbed feet. Its groups are `body`, `neck`, `head`, `bill`, `wing_left`,
+  `wing_right`, `tail`, `leg_left` and `leg_right`. The model uses a 64 × 64 pixel texture.
+- The model's shape and proportions are approved from the preview; texture details can be refined later.
+
+The v1 design is decided. Next: implement Auk on Sunrise, including its CC0 sounds in `sources/sounds.toml` and the
+shared floating behaviour in the library ([common/SPECS.md](../../common/SPECS.md) §3.10). Only the choice of sound
+recordings is left open.
+
+## 1. Technical context
+
+- **Mod id**: `auk` ✅. Entity `auk:auk` ✅, spawn egg `auk:auk_spawn_egg` ✅, items `auk:raw_auk` and
+  `auk:cooked_auk` ✅. As in the rest of the series, ids are permanent once a test world uses them.
+- **Dependency**: the series' library `creature` ([common/SPECS.md](../../common/SPECS.md)). Auk needs no other mod.
+- **Languages**: source text in English; in-game text in English and French (`en_us.json`, `fr_fr.json`).
+- **Model**: Blockbench free-format cube model, facing `+z`, converted with `cargo creature model auk` into
+  `src/model.rs` when implementation begins.
+- **From the library**: model drawing (§3.1), sounds (§3.2), monsters sparing it and hitbox size (§3.4), feathers
+  (§3.8), food on the ground and thrown food (§3.15), friends and their whistle (§6.2, §3.19), and the creature
+  guide's pages and facts (§7).
+- **Rule of two** ([ARCHITECTURE.md](../../docs/ARCHITECTURE.md) §3):
+  - **Floating on water** is already part of the Seagulls ([seagulls/SPECS.md](../seagulls/SPECS.md) §2). Auk floats
+    too, so its implementation moves that shared behaviour into the library (as `creature::aquatic`, §3.10, or a new
+    small system there) instead of copying the seagull's code. The library's side of the work goes in
+    [common/SPECS.md](../../common/SPECS.md) before the mod's side.
+  - **Diving for fish for its own food** is species behaviour and stays here. If a befriended auk later brings fish
+    to its friend as the seagull does, that shared system moves to the library first.
+  - **Walking friends** use the library's `creature::friend::Follow` (§6.2), already shared with the Elephant and the
+    Sporelins. Auk adds no riding and no new general system in v1.
+
+## 2. The auk ✅
+
+- **Appearance** ✅: one natural look, the great auk: glossy black head, back and small folded wings, a white breast
+  and belly whose white fades up the lower flanks, a tall black bill with pale grooves, dark eyes with a small pale
+  patch and two small white patches on the sides of the head behind the eyes, and dark webbed feet. It stands upright,
+  unlike the other birds of the series.
+- **Visible size** ✅: about 1 block tall, 0.45 blocks wide with its wings folded and 0.7 blocks long from bill tip to
+  tail. **Hitbox** ✅: 0.5 × 1 blocks (width × height), following the upright body.
+- **Health** ✅: 10 HP (5 hearts). Never attacks.
+- **Spawning** ✅: uncommon groups of 2 to 5 (weight 2) on gravel, stone, sand and snow along stony shores, snowy
+  beaches and frozen coasts. Wild ones despawn far from players (`creature::mob::despawn_far`).
+- **Life on the shore and at sea** ✅: it walks upright among the rocks, enters the water, floats and paddles with its
+  wings held close, then **dives for fish**: a short plunge, a moment underwater, and it surfaces with a raw cod or
+  salmon and swallows it. It returns to the shore to rest, and at night it rests on rocks. It calls now and then with
+  a short croak, louder when it takes to the water. It flees from players who come within 6 blocks.
+- **Sounds** ❓: a croak, a splash on entering and leaving the water, and a quiet call while resting, from freesound
+  (CC0, listed in `sources/sounds.toml`).
+- **Predators** ✅: vanilla foxes and wolves stalk wild auks; no new predator system is needed.
+
+## 3. Player interactions ✅
+
+- **Befriending**: drop a raw cod or salmon near a wild auk (`creature::food`): it swims or walks over and eats it.
+  Each fish has a 1 in 4 chance to befriend the player who dropped it (`creature::friend`, §6.2).
+- A befriended auk follows on foot or stays on right-click, keeps its name with a name tag and never despawns. The
+  whistle (§3.19) tells it to sit, wander or follow. It does not bring fish to its friend in v1 and cannot be ridden.
+
+## 4. Drops and items ✅
+
+- **Feathers**: drops 0 to 2 `minecraft:feather`, increased by Looting (§3.8).
+- **Meat** (`auk:raw_auk`, `auk:cooked_auk`): drops 1 raw auk (2 hunger with a chance of Hunger), replaced by cooked
+  auk (6 hunger) if it burns or is killed with a smelting weapon, increased by Looting, matching the other birds of
+  the series. Cooked in a furnace, a smoker or on a campfire.
+
+## 5. Bestiary ✅
+
+Uses `creature::bestiary` (§7):
+
+- Records the biomes where a wild auk was met and its rarity (`uncommon`).
+- **Items tab**: lists `auk:raw_auk` and `auk:cooked_auk`.
+- **Facts**: `Dive` (saw one dive for a fish), `Fish` (befriended one with a fish) and `Float` (saw one floating on
+  the water).
+
+## 6. Out of scope for v1
+
+- Flying: the great auk is flightless, so it uses none of the fliers' systems.
+- Bringing caught fish to its friend, riding, breeding, nests, eggs and chicks.
+- Other auk species (razorbill, little auk) and a second texture variant.
+- Catching in `creature:glass_jar` (birds in the series are not jarred).
+
+## 7. In-game validation
+
+Once implemented, test in a survival world with `creature` and `auk` enabled:
+
+- Find groups of 2 to 5 on gravel, stone, sand or snow at stony shores, snowy beaches and frozen coasts; confirm that
+  wild ones despawn far away.
+- Check the upright look against the model preview, the 0.5 × 1-block hitbox and the 10 HP.
+- Watch it walk on the shore, enter the water, float, dive and surface with a fish; confirm that it flees within 6
+  blocks, rests at night and calls with its own sounds.
+- Drop raw cod near one, confirm the 1 in 4 befriending, and check stay, follow and the whistle; confirm that it never
+  brings fish to you and cannot be ridden.
+- Check foxes and wolves hunting wild auks, the feather and meat drops (raw, cooked when burned, Looting), and the
+  guide's page, biomes and three facts.
+- Check that Auk still loads and behaves normally with every other mod disabled, and that moving the shared floating
+  behaviour to the library did not change the seagull.
+
+## 8. Open questions
+
+- ~~Q1: Which auk?~~ The great auk (*Pinguinus impennis*), the large flightless North Atlantic species (§0, §2).
+- ~~Q2: Mod and entity id?~~ `auk`, with `auk:auk`, `auk:auk_spawn_egg`, `auk:raw_auk` and `auk:cooked_auk` (§1).
+- ~~Q3: What does v1 include?~~ A wild bird that walks, swims, dives for fish and flees players, plus befriending with
+  a fish for simple stay/follow. No fish-delivery trick, riding or breeding (§2, §3).
+- ~~Q4: One look or several?~~ One natural look; a second one is out of scope for v1 (§2, §6).
+- ~~Q5: Are the size, hitbox, health, biomes, group size and weight in §2 right?~~ Yes, keep them as written: 1 block
+  tall, a 0.5 × 1-block hitbox, 10 HP, groups of 2 to 5 (weight 2) on stony shores, snowy beaches and frozen coasts.
+- ~~Q6: Should foxes and wolves hunt wild auks, as §2 says, or should only foxes do it?~~ Foxes and wolves both hunt
+  wild auks (§2).
+- ~~Q7: Is 1 in 4 the right chance for befriending with a raw fish (§3)?~~ Yes, 1 in 4.
+- ~~Q8: Should a befriended auk ever bring back a fish, or stay a walking companion in v1 (§3, §6)?~~ Stay a walking
+  companion in v1; no fish delivery.
+- ~~Q9: Are the drops and food values in §4 right?~~ Yes: 0 to 2 feathers, 1 raw auk (cooked when burned), increased by
+  Looting, with the series' ordinary meat values.
+- ~~Q10: Are the three bestiary facts in §5 the ones worth recording?~~ Yes: `Dive`, `Fish` and `Float`.
+- Q11: Which CC0 recordings should the croak, the splashes and the quiet resting call use in `sources/sounds.toml`?
