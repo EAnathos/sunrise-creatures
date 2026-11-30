@@ -32,6 +32,7 @@ on it.
 | Mice | `mods/mice/` | `mice` | planned | [mods/mice/SPECS.md](../mods/mice/SPECS.md) |
 | Blackbirds | `mods/blackbirds/` | `blackbirds` | planned | [mods/blackbirds/SPECS.md](../mods/blackbirds/SPECS.md) |
 | Auk | `mods/auk/` | `auk` | planned | [mods/auk/SPECS.md](../mods/auk/SPECS.md) |
+| Zebra | `mods/zebra/` | `zebra` | planned | [mods/zebra/SPECS.md](../mods/zebra/SPECS.md) |
 
 `cargo creature list` prints the same table from the modules' `module.toml`.
 

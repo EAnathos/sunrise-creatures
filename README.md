@@ -99,6 +99,8 @@ the "Sunrise Creatures" creative tab, where all the series' items are.
   sing at dawn and dusk, and peck berries and earthworms.
 - [Auk](mods/auk/README.md): the great auk, a flightless seabird of cold shores that stands upright, swims out to sea
   and dives for fish.
+- [Zebra](mods/zebra/README.md): a savanna zebra that tames, breeds and rides like a horse, but runs faster and jumps
+  lower.
 
 </details>
 
