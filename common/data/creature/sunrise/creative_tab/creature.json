@@ -1,6 +1,8 @@
 {
   "icon": "creature:guide",
   "items": [
+    "auk:auk_spawn_egg",
+    "blackbirds:blackbird_spawn_egg",
     "butterflies:butterfly_spawn_egg",
     "butterflies:moth_spawn_egg",
     "cyclops:cyclops_spawn_egg",
@@ -23,6 +25,10 @@
     "worms:worm_spawn_egg",
     "creature:guide",
     "creature:glass_jar",
+    "auk:raw_auk",
+    "auk:cooked_auk",
+    "blackbirds:raw_blackbird",
+    "blackbirds:cooked_blackbird",
     "butterflies:butterfly_dust",
     "butterflies:confetti",
     "cyclops:cyclops_eye",

@@ -19,8 +19,10 @@
 # Sunrise Creatures
 
 **Creature mods for [Sunrise](https://playsunrise.net)**, the Rust reimplementation of Minecraft Java 26.3 (formerly
-Horizon). A vulture to tame and fly, butterflies and moths, fireflies, earthworms for your garden, a one-eyed giant
-shepherd, shy fairies, scorpions, spirits of living lightning, jellyfish, flying fish, seagulls, ladybugs, stick and leaf insects; and Minecraft's own creatures in the guide.
+Horizon). Butterflies and moths, fireflies, ladybugs, stick and leaf insects, dung beetles, earthworms for your garden
+and scorpions; a vulture to tame and fly, seagulls and a toucan; an elephant to ride; jellyfish and flying fish; a
+one-eyed giant shepherd, shy fairies, spirits of living lightning, mushroom sprites and a magma golem; and Minecraft's
+own creatures in the guide.
 
 - **Install the ones you like**: each mod works alone, with one shared library.
 - **Native mods**, written in Rust on Sunrise's mod API, with their own models, animations, sounds and behaviours.
@@ -63,44 +65,74 @@ shepherd, shy fairies, scorpions, spirits of living lightning, jellyfish, flying
 
 ## The mods
 
+### Insects and other small creatures
+
 | | Mod | What it adds |
 |---|---|---|
-| ![](docs/models/vulture-vulture-front.png) | [Vulture](mods/vulture/README.md) | A desert vulture you tame with raw chicken, saddle and fly like a plane, with chests and talons |
 | ![](docs/models/butterflies-butterfly-front.png) | [Butterflies](mods/butterflies/README.md) | Butterflies by day and moths by night, in many colours and patterns; their dust makes confetti |
 | ![](docs/models/fireflies-firefly-front.png) | [Fireflies](mods/fireflies/README.md) | Fireflies that light up the night, kept in a jar as a soft lantern |
-| ![](docs/models/worms-worm-front.png) | [Worms](mods/worms/README.md) | Earthworms you settle in your garden, where they help crops grow |
-| ![](docs/models/cyclops-cyclops-front.png) | [Cyclops](mods/cyclops/README.md) | A one-eyed giant shepherd at cave mouths, with its flock, its club and its boulders |
-| ![](docs/models/fairies-fairy-front.png) | [Fairies](mods/fairies/README.md) | Shy glowing fairies you befriend with glow berries: they circle your head, lighten your step and leave you fairy dust |
-| ![](docs/models/scorpions-scorpion-front.png) | [Scorpions](mods/scorpions/README.md) | Real-size scorpions in the shade of deserts, badlands and caves: they rear up when you come close and sting when hit; their stinger makes a dagger you throw |
-| ![](docs/models/storm_spirits-storm_spirit-front.png) | [Storm Spirits](mods/storm_spirits/README.md) | Spirits of living lightning born in thunderstorms: hit one and it zaps you and calls lightning down on you; their sparks call lightning where you aim |
-| ![](docs/models/jellyfish-jellyfish-front.png) | [Jellyfish](mods/jellyfish/README.md) | Stinging jellyfish drifting in blooms through the oceans, some glowing in the deep; catch them in a bucket for an aquarium |
-| ![](docs/models/flying_fish-flying_fish-front.png) | [Flying Fish](mods/flying_fish/README.md) | Shoals of flying fish in warm seas that burst out of the water and glide over the waves when frightened; catch them in a bucket or cook them |
-| ![](docs/models/seagulls-seagull-front.png) | [Seagulls](mods/seagulls/README.md) | Noisy gulls of the coasts that float on the waves, follow your boat and snatch food from your hand; befriend one with fish and it dives for fish for you |
 | ![](docs/models/ladybugs-ladybug-front.png) | [Ladybugs](mods/ladybugs/README.md) | Ladybugs on the flowers in five kinds; one that lands on you brings luck for as many minutes as it has spots |
 | ![](docs/models/phasmids-stick_insect-front.png) | [Phasmids](mods/phasmids/README.md) | Stick and leaf insects hiding in the trees as twigs and leaves: spot them, and settle them on your own tree |
 | ![](docs/models/dung_beetles-dung_beetle-front.png) | [Dung Beetles](mods/dung_beetles/README.md) | Beetles that follow the herds and roll dung balls under the stars, turning worn pastures back into grass |
+| ![](docs/models/worms-worm-front.png) | [Worms](mods/worms/README.md) | Earthworms you settle in your garden, where they help crops grow |
+| ![](docs/models/scorpions-scorpion-front.png) | [Scorpions](mods/scorpions/README.md) | Real-size scorpions in the shade of deserts, badlands and caves: they rear up when you come close and sting when hit; their stinger makes a dagger you throw |
+
+### Birds
+
+| | Mod | What it adds |
+|---|---|---|
+| ![](docs/models/vulture-vulture-front.png) | [Vulture](mods/vulture/README.md) | A desert vulture you tame with raw chicken, saddle and fly like a plane, with chests and talons |
+| ![](docs/models/seagulls-seagull-front.png) | [Seagulls](mods/seagulls/README.md) | Noisy gulls of the coasts that float on the waves, follow your boat and snatch food from your hand; befriend one with fish and it dives for fish for you |
+| ![](docs/models/toucan-toucan-front.png) | [Toucan](mods/toucan/README.md) | A tropical bird of the jungle canopy with an oversized colourful bill, hopping on the leaves and flitting between the trees; tame one with melon slices |
+
+### Mammals
+
+| | Mod | What it adds |
+|---|---|---|
+| ![](docs/models/elephant-elephant-front.png) | [Elephant](mods/elephant/README.md) | A savanna elephant you tame with sugar cane, ride with a friend, load with two chests a flank, breed and raise from baby to adult |
+
+### Sea creatures
+
+| | Mod | What it adds |
+|---|---|---|
+| ![](docs/models/jellyfish-jellyfish-front.png) | [Jellyfish](mods/jellyfish/README.md) | Stinging jellyfish drifting in blooms through the oceans, some glowing in the deep; catch them in a bucket for an aquarium |
+| ![](docs/models/flying_fish-flying_fish-front.png) | [Flying Fish](mods/flying_fish/README.md) | Shoals of flying fish in warm seas that burst out of the water and glide over the waves when frightened; catch them in a bucket or cook them |
+
+### Special creatures
+
+| | Mod | What it adds |
+|---|---|---|
+| ![](docs/models/cyclops-cyclops-front.png) | [Cyclops](mods/cyclops/README.md) | A one-eyed giant shepherd at cave mouths, with its flock, its club and its boulders |
+| ![](docs/models/fairies-fairy-front.png) | [Fairies](mods/fairies/README.md) | Shy glowing fairies you befriend with glow berries: they circle your head, lighten your step and leave you fairy dust |
+| ![](docs/models/storm_spirits-storm_spirit-front.png) | [Storm Spirits](mods/storm_spirits/README.md) | Spirits of living lightning born in thunderstorms: hit one and it zaps you and calls lightning down on you; their sparks call lightning where you aim |
 | ![](docs/models/sporelins-sporelin-front.png) | [Sporelins](mods/sporelins/README.md) | Shy mushroom sprites that hide as mushrooms; befriend one with a mushroom and it tends a patch and makes you stew |
 | ![](docs/models/magma_golem-magma_golem-front.png) | [Magma Golem](mods/magma_golem/README.md) | A six-block giant of living magma asleep in the Nether: a mini-boss that slams, leaps and throws magma, cooled with snow; its heart makes a pickaxe that smelts ores |
-| ![](docs/models/elephant-elephant-front.png) | [Elephant](mods/elephant/README.md) | A savanna elephant you tame with sugar cane, ride with a friend, load with two chests a flank, breed and raise from baby to adult |
-| ![](docs/models/toucan-toucan-front.png) | [Toucan](mods/toucan/README.md) | A tropical bird of the jungle canopy with an oversized colourful bill, hopping on the leaves and flitting between the trees; tame one with melon slices |
+
+### Minecraft's creatures
+
+| | Mod | What it adds |
+|---|---|---|
 | ![](common/assets/creature/textures/item/guide.png) | [Vanilla Bestiary](mods/vanilla_bestiary/README.md) | Minecraft's own creatures in the creature guide's bestiary, found out as you meet them |
 
 Every mod needs **[Sunrise Creatures](common/README.md)**, the library: it adds the glass jar, the creature guide and
 the "Sunrise Creatures" creative tab, where all the series' items are.
 
 <details>
-<summary><b>Planned</b></summary>
+<summary><b>In progress and planned</b></summary>
 
-- [Living Flowers](mods/living_flowers/README.md): every small and tall vanilla flower come alive, to ambush you or
-  guard you.
-- [Mice](mods/mice/README.md): small, peaceful field mice with no capture, taming, feeding or breeding in v1; cats hunt
-  them, and they drop mouse meat.
-- [Blackbirds](mods/blackbirds/README.md): Eurasian blackbirds of woods, meadows and gardens that hop on the grass,
-  sing at dawn and dusk, and peck berries and earthworms.
-- [Auk](mods/auk/README.md): the great auk, a flightless seabird of cold shores that stands upright, swims out to sea
-  and dives for fish.
-- [Zebra](mods/zebra/README.md): a savanna zebra that tames, breeds and rides like a horse, but runs faster and jumps
-  lower.
+- Birds:
+  - [Blackbirds](mods/blackbirds/README.md) (in progress): Eurasian blackbirds of woods, meadows and gardens that hop on
+    the grass, sing at dawn and dusk, and peck berries and earthworms.
+  - [Auk](mods/auk/README.md) (in progress): the great auk, a flightless seabird of cold shores that stands upright,
+    swims out to sea and dives for fish.
+- Mammals:
+  - [Mice](mods/mice/README.md): small, peaceful field mice with no capture, taming, feeding or breeding in v1; cats hunt
+    them, and they drop mouse meat.
+  - [Zebra](mods/zebra/README.md): a savanna zebra that tames, breeds and rides like a horse, but runs faster and jumps
+    lower.
+- Special creatures:
+  - [Living Flowers](mods/living_flowers/README.md): every small and tall vanilla flower come alive, to ambush you or
+    guard you.
 
 </details>
 

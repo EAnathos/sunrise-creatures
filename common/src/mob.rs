@@ -8,7 +8,10 @@
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
-use mod_api::{ActiveEffect, EntitySizeEvent, EntityTickPostEvent, Host, HostSide, MobRef, ServerHost, Tag};
+use mod_api::{
+    ActiveEffect, EntityRef, EntitySizeEvent, EntityTickPostEvent, Host, HostSide, LevelRef, MobCategory, MobRef,
+    ServerHost, Tag,
+};
 
 use crate::colours::Random;
 use crate::sync::Locked;
@@ -174,6 +177,37 @@ pub fn nearest_player(host: &dyn ServerHost, dimension: &str, at: [f64; 3]) -> f
         .filter_map(|p| p.entity().position(host))
         .map(|p| crate::body::distance(p, at))
         .fold(f64::MAX, f64::min)
+}
+
+/// Where the nearest entity within `range` blocks of `at` that `keep` takes is (a monster, a fox or a wolf), if any.
+pub fn nearest(
+    host: &dyn Host,
+    level: LevelRef,
+    at: [f64; 3],
+    range: f64,
+    keep: impl Fn(EntityRef) -> bool,
+) -> Option<[f64; 3]> {
+    let r = range;
+    let distance = |p: [f64; 3]| crate::body::distance(p, at);
+    level
+        .entities_in(
+            host,
+            [at[0] - r, at[1] - r, at[2] - r],
+            [at[0] + r, at[1] + r, at[2] + r],
+        )
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|e| keep(*e))
+        .filter_map(|e| e.position(host))
+        .filter(|p| distance(*p) <= r)
+        .min_by(|a, b| distance(*a).total_cmp(&distance(*b)))
+}
+
+/// Where the nearest monster within `range` blocks of `at` is (what the toucan and the blackbird flee).
+pub fn nearest_monster(host: &dyn Host, level: LevelRef, at: [f64; 3], range: f64) -> Option<[f64; 3]> {
+    nearest(host, level, at, range, |e| {
+        e.classification(host) == Some(MobCategory::Monster)
+    })
 }
 
 /// Despawning, as vanilla's `Mob.checkDespawn` for ambient creatures: gone at once with no player within `GONE`

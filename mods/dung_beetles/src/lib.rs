@@ -151,20 +151,30 @@ static BESTIARY: Species = Species {
     icon: "dung_beetles:dung_beetle_spawn_egg",
     scheme: None,
     rarity: creature::bestiary::Rarity::Common,
+    // In a jar (SPECS §4): upright against the glass, its head up, in the middle of the jar, without its ball.
     draw: |draw, _| {
+        draw.push();
+        draw.translate([0.0, JAR_LIFT, -JAR_MIDDLE[2]]);
+        draw.rotate_about([1.0, 0.0, 0.0], -90.0, JAR_MIDDLE);
         creature::model::draw_shown(
             draw,
             &model_dung_beetle::DUNG_BEETLE,
             TEXTURE,
             &|_| [0.0; 3],
-            &|name| name != "ball_small",
+            &|name| name != "ball" && name != "ball_small",
             creature::model::WHITE,
         );
+        draw.pop();
     },
-    draw_scale: 1.0,
+    draw_scale: 1.3,
     draw_lift: 0.0,
     ..Species::DEFAULT
 };
+
+/// The middle of its body without its ball (blocks, from its model's origin), which it stands up about in a jar, and how
+/// far it is lifted there to stand halfway up the glass.
+const JAR_MIDDLE: [f32; 3] = [0.0, 4.75 / 16.0, 1.25 / 16.0];
+const JAR_LIFT: f32 = 4.0 / 16.0;
 
 /// Where it crawls about between its balls (SPECS §2): around where it is, or for a settled one over its pasture's
 /// ground (the tops of the blocks around its anchor).

@@ -30,8 +30,8 @@ on it.
 | Toucan | `mods/toucan/` | `toucan` | playable | [mods/toucan/SPECS.md](../mods/toucan/SPECS.md) |
 | Elephant | `mods/elephant/` | `elephant` | playable | [mods/elephant/SPECS.md](../mods/elephant/SPECS.md) |
 | Mice | `mods/mice/` | `mice` | planned | [mods/mice/SPECS.md](../mods/mice/SPECS.md) |
-| Blackbirds | `mods/blackbirds/` | `blackbirds` | planned | [mods/blackbirds/SPECS.md](../mods/blackbirds/SPECS.md) |
-| Auk | `mods/auk/` | `auk` | planned | [mods/auk/SPECS.md](../mods/auk/SPECS.md) |
+| Blackbirds | `mods/blackbirds/` | `blackbirds` | in progress | [mods/blackbirds/SPECS.md](../mods/blackbirds/SPECS.md) |
+| Auk | `mods/auk/` | `auk` | in progress | [mods/auk/SPECS.md](../mods/auk/SPECS.md) |
 | Zebra | `mods/zebra/` | `zebra` | planned | [mods/zebra/SPECS.md](../mods/zebra/SPECS.md) |
 
 `cargo creature list` prints the same table from the modules' `module.toml`.
@@ -84,7 +84,7 @@ day a second mod needs it (the move is part of that second mod's work, not a cop
 
 | In the library (`creature`) | In a mod |
 |---|---|
-| Generic systems, configured by data or by Rust parameters: glass jar and territories, the small fliers' flight and spawning, the big fliers' flight (soaring, following a friend), friends and the whistle that tells them to sit, wander or follow, food on the ground, colours and patterns, model drawing, glowing creatures' lights, fighting back, the locks on shared state (`creature::sync`), water creatures, touches, hunters, mob sounds, monsters sparing our creatures, the bestiary; small helpers several mods use (an item stack from its id, a puff of particles, a boat test) | The species: entity types, models, textures, sounds, items, recipes, loot, spawns, AI tuning, balance numbers |
+| Generic systems, configured by data or by Rust parameters: glass jar and territories, the small fliers' flight and spawning, the big fliers' flight (soaring, following a friend), perching birds (hopping, flitting between trees), seabirds floating on the water, friends and the whistle that tells them to sit, wander or follow, food on the ground, colours and patterns, model drawing, glowing creatures' lights, fighting back, the locks on shared state (`creature::sync`), water creatures, touches, hunters, mob sounds, monsters sparing our creatures, the bestiary; small helpers several mods use (an item stack from its id, a puff of particles, a boat test) | The species: entity types, models, textures, sounds, items, recipes, loot, spawns, AI tuning, balance numbers |
 | Shared blocks and items (`creature:glass_jar`, `creature:guide`) | The mod's own blocks and items (`cyclops:club`) |
 | The series' creative tab | The list of its items for that tab (`module.toml`) |
 | Shared translations (`creature` lang files) | Its own translations |

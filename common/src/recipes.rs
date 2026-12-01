@@ -5,6 +5,12 @@ use crate::items::{Recipe, Station};
 pub static RECIPES: &[Recipe] = &[
     Recipe { station: Station::Crafting, grid: [&[], &["minecraft:oak_slab"], &[], &["minecraft:glass"], &[], &["minecraft:glass"], &["minecraft:glass"], &["minecraft:glass"], &["minecraft:glass"]], result: "creature:glass_jar", count: 2 },
     Recipe { station: Station::Crafting, grid: [&["minecraft:book"], &["minecraft:feather"], &["minecraft:leather"], &[], &[], &[], &[], &[], &[]], result: "creature:guide", count: 1 },
+    Recipe { station: Station::Campfire, grid: [&[], &[], &[], &[], &["auk:raw_auk"], &[], &[], &[], &[]], result: "auk:cooked_auk", count: 1 },
+    Recipe { station: Station::Furnace, grid: [&[], &[], &[], &[], &["auk:raw_auk"], &[], &[], &[], &[]], result: "auk:cooked_auk", count: 1 },
+    Recipe { station: Station::Smoker, grid: [&[], &[], &[], &[], &["auk:raw_auk"], &[], &[], &[], &[]], result: "auk:cooked_auk", count: 1 },
+    Recipe { station: Station::Campfire, grid: [&[], &[], &[], &[], &["blackbirds:raw_blackbird"], &[], &[], &[], &[]], result: "blackbirds:cooked_blackbird", count: 1 },
+    Recipe { station: Station::Furnace, grid: [&[], &[], &[], &[], &["blackbirds:raw_blackbird"], &[], &[], &[], &[]], result: "blackbirds:cooked_blackbird", count: 1 },
+    Recipe { station: Station::Smoker, grid: [&[], &[], &[], &[], &["blackbirds:raw_blackbird"], &[], &[], &[], &[]], result: "blackbirds:cooked_blackbird", count: 1 },
     Recipe { station: Station::Crafting, grid: [&["minecraft:paper"], &["butterflies:butterfly_dust"], &[], &[], &[], &[], &[], &[], &[]], result: "butterflies:confetti", count: 8 },
     Recipe { station: Station::Crafting, grid: [&[], &["minecraft:oak_log"], &["minecraft:oak_log"], &[], &["minecraft:oak_log"], &["minecraft:oak_log"], &["minecraft:stick"], &[], &[]], result: "cyclops:club", count: 1 },
     Recipe { station: Station::Crafting, grid: [&[], &["minecraft:stick"], &["minecraft:stick"], &[], &["minecraft:stick"], &["cyclops:cyclops_eye"], &["minecraft:white_wool"], &["minecraft:stick"], &[]], result: "cyclops:shepherds_crook", count: 1 },

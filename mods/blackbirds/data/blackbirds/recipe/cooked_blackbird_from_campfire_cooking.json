@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": "blackbirds:raw_blackbird",
+  "result": {
+    "id": "blackbirds:cooked_blackbird"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

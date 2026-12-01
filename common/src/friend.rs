@@ -8,7 +8,10 @@
 //! territory); a change (`befriend`, `set_staying`) is saved by the next `tick`. A glass jar keeps the friend
 //! of the creature it holds (`jar`).
 
-use mod_api::{AttachmentCodec, AttachmentError, AttachmentType, Compound, Holder, Registrar, ServerHost, Tag};
+use mod_api::{
+    AttachmentCodec, AttachmentError, AttachmentType, Compound, EntityInteractEvent, Holder, HostSide,
+    InteractionResult, LevelRef, Registrar, ServerHost, Tag,
+};
 
 use crate::body::{Behaviour, Body, Vec3, World, distance};
 use crate::state::EntityMap;
@@ -144,6 +147,79 @@ pub fn befriend(host: &mut dyn ServerHost, entity: u32, player: u128) {
     });
     let saved = FRIEND.set(host, Holder::Entity(entity), friend).is_ok();
     FRIENDS.locked().insert(entity, Known { friend, dirty: !saved });
+}
+
+/// A try to befriend `entity` for `player`, who threw it the food it ate (the seagull's fish, the toucan's melon slice):
+/// one time in `one_in`, rolled from `seed`; it works only on a wild one. When it works, `player` learns fact `learns`
+/// (a species and its fact). Hearts or smoke at `sign_at` (`sign`). Whether it worked.
+pub fn try_befriend(
+    host: &mut dyn ServerHost,
+    entity: u32,
+    player: u128,
+    one_in: u64,
+    seed: u32,
+    learns: (&str, &str),
+    sign_at: Option<(LevelRef, [f64; 3])>,
+) -> bool {
+    if of(entity).is_some() {
+        return false;
+    }
+    let befriended = crate::colours::Random::new(seed).next().is_multiple_of(one_in);
+    if befriended {
+        befriend(host, entity, player);
+        crate::bestiary::learn(host, player, learns.0, learns.1);
+    }
+    if let Some((level, at)) = sign_at {
+        sign(host, level, at, befriended);
+    }
+    befriended
+}
+
+/// From a mod's `entity_interact`, for its creature of type `kind` that a right-click tells to sit or follow (the
+/// seagull, the auk, the blackbird): its friend's right-click tells it to sit, or to follow again (happy particles
+/// `sign_height` blocks over its feet); a name tag names it as vanilla's would; nothing else, never the trading screen
+/// its template would open, on both sides.
+pub fn right_click(
+    host: HostSide,
+    event: &EntityInteractEvent<'_>,
+    kind: &str,
+    sign_height: f64,
+) -> Option<InteractionResult> {
+    if event.kind != kind {
+        return None;
+    }
+    let host = match host {
+        HostSide::Server(host) => host,
+        HostSide::Client(client) => {
+            let name_tag = event
+                .stack
+                .is_some_and(|s| crate::hand::is(&*client, s, "minecraft:name_tag"));
+            return (!name_tag).then_some(InteractionResult::Consume);
+        }
+    };
+    if event
+        .stack
+        .is_some_and(|s| crate::hand::is(&*host, s, "minecraft:name_tag"))
+    {
+        return None;
+    }
+    if let (Some(player), Ok(id)) = (host.players().acting_player(), u32::try_from(event.entity))
+        && let Some(f) = of(id).filter(|f| f.is(player.uuid()))
+    {
+        set_staying(id, !f.sitting());
+        let e = host.entity(id);
+        if let (Some(level), Some(at)) = (e.and_then(|e| e.level(&*host)), e.and_then(|e| e.position(&*host))) {
+            crate::particles::puff(
+                host,
+                level,
+                "minecraft:happy_villager",
+                [at[0], at[1] + sign_height, at[2]],
+                0.3,
+                6,
+            );
+        }
+    }
+    Some(InteractionResult::Consume)
 }
 
 /// Whether `entity`'s save has been read (`tick`): until then, `of` says nothing about it.

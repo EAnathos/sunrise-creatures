@@ -1,0 +1,14 @@
+{
+  "template": "minecraft:wandering_trader",
+  "attributes": {
+    "minecraft:max_health": 6.0,
+    "minecraft:movement_speed": 0.2
+  },
+  "sounds": {
+    "hurt": "blackbirds:entity.blackbird.hurt",
+    "death": "blackbirds:entity.blackbird.death",
+    "ambient": "none",
+    "step": "none"
+  },
+  "shadow_radius": 0.25
+}

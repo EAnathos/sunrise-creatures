@@ -1,0 +1,9 @@
+{
+  "template": "minecraft:cooked_chicken",
+  "components": {
+    "minecraft:item_model": "auk:cooked_auk",
+    "minecraft:item_name": {
+      "translate": "item.auk.cooked_auk"
+    }
+  }
+}

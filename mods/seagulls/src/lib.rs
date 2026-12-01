@@ -326,16 +326,16 @@ fn act(host: &mut dyn ServerHost, dimension: &str, action: Action) {
             }
             creature::sounds::queue(gull, "minecraft:entity.generic.eat", 1.0, 1.0);
             if let Some(player) = befriends {
-                let befriended = creature::colours::Random::new(gull ^ item)
-                    .next()
-                    .is_multiple_of(FRIEND_CHANCE);
-                if befriended {
-                    creature::friend::befriend(host, gull, player);
-                    creature::bestiary::learn(host, player, KIND, FISH_FACT);
-                }
-                if let Some((level, at)) = place(&*host, gull) {
-                    creature::friend::sign(host, level, at, befriended);
-                }
+                let sign_at = place(&*host, gull);
+                creature::friend::try_befriend(
+                    host,
+                    gull,
+                    player,
+                    FRIEND_CHANCE,
+                    gull ^ item,
+                    (KIND, FISH_FACT),
+                    sign_at,
+                );
             }
         }
         Action::GiveFish { gull, at } => {
@@ -562,36 +562,9 @@ impl Hooks for Seagulls {
         event.renderers.register(KIND.into(), Arc::new(Draw));
     }
 
-    /// Right-click by its friend: it stays, or follows again. A name tag names it as vanilla's would. Never a trading
-    /// screen, which its template would open, on both sides.
+    /// Right-click by its friend: it stays, or follows again (the library's `friend::right_click`).
     fn entity_interact(&self, host: HostSide, event: &mut EntityInteractEvent<'_>) -> Option<InteractionResult> {
-        if event.kind != KIND {
-            return None;
-        }
-        let host = match host {
-            HostSide::Server(host) => host,
-            HostSide::Client(client) => {
-                let name_tag = event
-                    .stack
-                    .is_some_and(|s| creature::hand::is(&*client, s, "minecraft:name_tag"));
-                return (!name_tag).then_some(InteractionResult::Consume);
-            }
-        };
-        if event
-            .stack
-            .is_some_and(|s| creature::hand::is(&*host, s, "minecraft:name_tag"))
-        {
-            return None;
-        }
-        if let (Some(player), Ok(id)) = (host.players().acting_player(), u32::try_from(event.entity))
-            && let Some(f) = creature::friend::of(id).filter(|f| f.is(player.uuid()))
-        {
-            creature::friend::set_staying(id, !f.sitting());
-            if let Some((level, at)) = place(&*host, id) {
-                creature::particles::puff(host, level, "minecraft:happy_villager", at, 0.3, 6);
-            }
-        }
-        Some(InteractionResult::Consume)
+        creature::friend::right_click(host, event, KIND, 0.6)
     }
 
     fn entity_tick_post(&self, host: HostSide, event: &mut EntityTickPostEvent<'_>) {

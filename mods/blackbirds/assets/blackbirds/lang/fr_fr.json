@@ -1,0 +1,20 @@
+{
+  "entity.blackbirds.blackbird": "Merle",
+  "item.blackbirds.blackbird_spawn_egg": "Œuf d'apparition de merle",
+  "item.blackbirds.raw_blackbird": "Merle cru",
+  "item.blackbirds.cooked_blackbird": "Merle cuit",
+  "look.blackbirds.colour.plain": "Uni",
+  "look.blackbirds.pattern.male": "Mâle",
+  "look.blackbirds.pattern.female": "Femelle",
+  "bestiary.blackbirds.song": "Chant",
+  "bestiary.blackbirds.worm": "Ver",
+  "bestiary.blackbirds.befriend": "Amitié",
+  "bestiary.blackbirds.item.raw_blackbird.use": "Nourriture, comme le poulet cru ; se cuit en merle cuit",
+  "bestiary.blackbirds.item.cooked_blackbird.use": "Nourriture, comme le poulet cuit",
+  "subtitles.entity.blackbird.song": "Un merle chante",
+  "subtitles.entity.blackbird.call": "Un merle pépie",
+  "subtitles.entity.blackbird.alarm": "Un merle lance son cri d'alarme",
+  "subtitles.entity.blackbird.flap": "Un merle bat des ailes",
+  "subtitles.entity.blackbird.hurt": "Un merle est blessé",
+  "subtitles.entity.blackbird.death": "Un merle meurt"
+}

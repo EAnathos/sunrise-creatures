@@ -18,7 +18,7 @@ creatures, `creature::flutter::spawns_on_leaves`), despawning far from players u
 blocks off, each after a rest of 5 to 10 seconds on its perch (hopping about, not fleeing a player meanwhile) (only a perch with a clear way there, flown on beating wings straight to the point over it
 then down onto it; a flight that stops getting nearer for 1.5 s is given up), a flight to the nearest perch when it falls or lands in water, fleeing 8 to 16 blocks to a
 perch away from a monster within 8 blocks or, wild, a player within 6 (3 when they sneak), all on the library's
-flight (`creature::flight`); a melon slice on the ground within 10 blocks, flown straight down to and eaten, one thrown by a
+perching and flight (`creature::perch`, moved there for the Blackbirds, and `creature::flight`); a melon slice on the ground within 10 blocks, flown straight down to and eaten, one thrown by a
 player taming it for them one time in four (hearts or smoke), the tamed one following (the library's `Follow`) or
 staying on its friend's right-click: staying, it sits back on its rump and keeps still (not fleeing, not eating)
 until told to follow, when it gets up (the library's whistle, common/SPECS.md §3.19, also tells it to wander: it flits

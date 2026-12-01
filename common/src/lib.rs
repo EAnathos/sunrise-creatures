@@ -11,7 +11,10 @@
 //! - `territory`: where a released creature settles and stays (SPECS §4.2).
 //! - `crawl`: how small crawlers move (worms, scorpions): a slow crawl on the ground, wandering or over a patch (SPECS §3.6).
 //! - `body`: behaviours that move a creature by hand from its server tick (flight, following, carrying).
+//! - `floating`: seabirds that sit on the water, bobbing and paddling (the seagull, the auk; SPECS §3.10).
 //! - `flutter`: how small fliers move (butterflies, moths, fireflies): short flights, landing, resting (SPECS §3.5).
+//! - `perch`: perching birds hopping about and flitting between trees, fleeing, flying down to food (the toucan, the
+//!   blackbird; SPECS §3.5).
 //! - `friend`: a creature befriended by a player, following them, sitting or wandering where told (SPECS §6.2).
 //! - `whistle`: the key that tells the player's friends to sit, wander or follow, tapped or held for its wheel
 //!   (SPECS §3.19).
@@ -33,6 +36,7 @@ pub mod colours;
 pub mod crawl;
 pub mod creep;
 pub mod flight;
+pub mod floating;
 pub mod flutter;
 pub mod food;
 pub mod friend;
@@ -47,6 +51,7 @@ pub mod mob;
 pub mod model;
 pub mod pack;
 pub mod particles;
+pub mod perch;
 pub mod pick;
 pub mod prey;
 pub mod projectile;

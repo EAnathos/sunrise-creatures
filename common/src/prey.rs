@@ -15,11 +15,12 @@ use crate::state::EntityMap;
 use crate::sync::Locked;
 
 /// A hunter of a prey: its entity type, how far it sees the prey (blocks) and its speed going for it (its navigation's
-/// multiplier).
+/// multiplier), and whether it spares a settled prey (`wild_only`: the blackbird spares a garden's worms).
 pub struct Hunter {
     pub kind: &'static str,
     pub range: f64,
     pub speed: f64,
+    pub wild_only: bool,
 }
 
 impl Hunter {
@@ -29,6 +30,7 @@ impl Hunter {
         kind: "",
         range: 0.0,
         speed: 1.0,
+        wild_only: false,
     };
 }
 
@@ -87,12 +89,14 @@ pub fn add_hunter(prey: &'static str, hunter: &'static Hunter) {
     }
 }
 
-/// The hunters of `prey`: its own, then those added by other mods.
-fn hunters(prey: &Prey) -> Vec<&'static Hunter> {
+/// The hunters of `prey`: its own, then those added by other mods; for a settled prey (`settled`), only those that
+/// don't spare it (`Hunter::wild_only`).
+fn hunters(prey: &Prey, settled: bool) -> Vec<&'static Hunter> {
     let added = ADDED.locked();
     prey.hunters
         .iter()
         .chain(added.iter().filter(|(p, _)| *p == prey.kind).map(|(_, h)| *h))
+        .filter(|h| !(settled && h.wild_only))
         .collect()
 }
 
@@ -124,7 +128,7 @@ pub fn tick(host: &mut dyn ServerHost, dimension: &str, entity: u32, kind: &str)
     let (Some(at), Some(level)) = (e.position(&*host), e.level(&*host)) else {
         return false;
     };
-    let hunters = hunters(prey);
+    let hunters = hunters(prey, crate::territory::settled(entity));
     let kept = kept(entity, |h| {
         let hunter = host.entity(h)?;
         let kind = hunter.kind(&*host)?.id(&*host);

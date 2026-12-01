@@ -1,0 +1,20 @@
+{
+  "entity.blackbirds.blackbird": "Blackbird",
+  "item.blackbirds.blackbird_spawn_egg": "Blackbird Spawn Egg",
+  "item.blackbirds.raw_blackbird": "Raw Blackbird",
+  "item.blackbirds.cooked_blackbird": "Cooked Blackbird",
+  "look.blackbirds.colour.plain": "Plain",
+  "look.blackbirds.pattern.male": "Male",
+  "look.blackbirds.pattern.female": "Female",
+  "bestiary.blackbirds.song": "Song",
+  "bestiary.blackbirds.worm": "Worm",
+  "bestiary.blackbirds.befriend": "Befriend",
+  "bestiary.blackbirds.item.raw_blackbird.use": "Food, as raw chicken; cooks into a cooked blackbird",
+  "bestiary.blackbirds.item.cooked_blackbird.use": "Food, as cooked chicken",
+  "subtitles.entity.blackbird.song": "Blackbird sings",
+  "subtitles.entity.blackbird.call": "Blackbird chirps",
+  "subtitles.entity.blackbird.alarm": "Blackbird chatters in alarm",
+  "subtitles.entity.blackbird.flap": "Blackbird flaps",
+  "subtitles.entity.blackbird.hurt": "Blackbird hurts",
+  "subtitles.entity.blackbird.death": "Blackbird dies"
+}

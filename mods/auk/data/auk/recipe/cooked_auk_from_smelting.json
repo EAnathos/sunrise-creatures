@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": "auk:raw_auk",
+  "result": {
+    "id": "auk:cooked_auk"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

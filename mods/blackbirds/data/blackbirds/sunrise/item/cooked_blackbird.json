@@ -1,0 +1,9 @@
+{
+  "template": "minecraft:cooked_chicken",
+  "components": {
+    "minecraft:item_model": "blackbirds:cooked_blackbird",
+    "minecraft:item_name": {
+      "translate": "item.blackbirds.cooked_blackbird"
+    }
+  }
+}

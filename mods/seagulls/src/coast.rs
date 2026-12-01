@@ -4,8 +4,8 @@
 //!
 //! In priority order: `Carry` (off with stolen food), `Snatch` (the food thief), `Hunt` (a gliding flying fish),
 //! `Dive` (fishing for its friend), `FollowBoat` (a wild one behind a boat), `LuckySpot` (circling over a lucky spot
-//! for its friend), following its friend (the library's `Follow`, as `FOLLOWING` says), `Stay`, `Eat` (food on the ground), the library's `Soar`, `Float` (bobbing on the
-//! water), `Walk`; `Upkeep` watches every tick (no fall damage, its calls).
+//! for its friend), following its friend (the library's `Follow`, as `FOLLOWING` says), `Stay`, `Eat` (food on the ground), the library's `Soar`, the library's `Float`
+//! (bobbing on the water), `Walk`; `Upkeep` watches every tick (no fall damage, its calls).
 use std::sync::Mutex;
 
 use creature::body::{Behaviour, Body, Vec3, World};
@@ -118,7 +118,7 @@ pub(crate) fn behaviours() -> Vec<Box<dyn Behaviour>> {
         Box::new(Stay),
         Box::new(Eat::default()),
         Box::new(creature::flight::Soar::roaming(&crate::SOARING, &WINGS, crate::ROAMING)),
-        Box::new(Float::default()),
+        Box::new(creature::floating::Float::new(&FLOATING)),
         Box::new(Walk::default()),
     ]
 }
@@ -673,6 +673,16 @@ pub(crate) static FOLLOWING: Following = Following {
     ..Following::DEFAULT
 };
 
+/// Bobbing on the waves (SPECS §2), the library's `creature::floating`: it sits a little deep, drifting slowly.
+static FLOATING: creature::floating::Floating = creature::floating::Floating {
+    depth: 0.15,
+    bob: 0.03,
+    pace: 0.1,
+    drift: 0.01,
+    turn: (60, 180),
+    ..creature::floating::Floating::DEFAULT
+};
+
 /// Told to sit: it stays where it is. Told to wander, it soars along the coast as a wild one does.
 #[derive(Debug)]
 struct Stay;
@@ -743,42 +753,6 @@ impl Behaviour for Eat {
         } else {
             fly_to(&mut self.flight, m, [at[0], at[1] + 2.0, at[2]]);
         }
-    }
-}
-
-/// How deep it sits in the water (blocks of its feet under the surface), and how it drifts.
-const FLOAT_DEPTH: f64 = 0.15;
-const DRIFT: f64 = 0.01;
-
-/// Bobbing on the waves (SPECS §2): it floats at the surface, drifting slowly, turning now and then.
-#[derive(Debug, Default)]
-struct Float {
-    drift: [f64; 2],
-    wait: i32,
-}
-
-impl Behaviour for Float {
-    fn can_use(&mut self, m: &mut Body, _: &World<'_>) -> bool {
-        m.in_water
-    }
-    fn tick(&mut self, m: &mut Body, cx: &World<'_>) {
-        m.no_gravity = true;
-        // The top of the water, its last tenth left out as vanilla's water is drawn.
-        let surface = m.position.y + creature::aquatic::water_over(cx, m.position.array(), 4) - 0.1;
-        let bob = (f64::from(m.age) * 0.1).sin() * 0.03;
-        self.wait -= 1;
-        if self.wait <= 0 {
-            self.wait = 60 + m.random.next_int_bound(120).unwrap_or(0);
-            let angle = f64::from(m.random.next_float()) * std::f64::consts::TAU;
-            self.drift = [angle.cos() * DRIFT, angle.sin() * DRIFT];
-            m.yaw = heading_of(self.drift[0], self.drift[1]);
-            m.body_yaw = m.yaw;
-        }
-        m.velocity = Vec3 {
-            x: self.drift[0],
-            y: ((surface - FLOAT_DEPTH + bob - m.position.y) * 0.3).clamp(-0.1, 0.1),
-            z: self.drift[1],
-        };
     }
 }
 

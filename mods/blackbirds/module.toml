@@ -1,5 +1,12 @@
 # Blackbirds' description for the repository's tools (docs/ARCHITECTURE.md); not shipped in the mod.
 id = "blackbirds"
 name = "Blackbirds"
-status = "planned"
-creative = []
+status = "in progress"
+# Its items in the series' creative tab, in order.
+creative = [
+  "blackbirds:blackbird_spawn_egg",
+  "blackbirds:raw_blackbird",
+  "blackbirds:cooked_blackbird",
+]
+# Its Rust is built on Sunrise's mod_api.
+ported = true

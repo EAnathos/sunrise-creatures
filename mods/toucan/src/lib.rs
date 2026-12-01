@@ -21,7 +21,7 @@ use creature::flight::Wings;
 use creature::state::EntityMap;
 use mod_api::{
     BlockEntityDrawContext, EntityInteractEvent, EntityRenderState, EntityRenderer, EntityTickPostEvent, Hooks,
-    HostSide, InteractionResult, MobCategory, RegisterEntityRenderersEvent, Registrar, RegistrationContext, ServerHost,
+    HostSide, InteractionResult, RegisterEntityRenderersEvent, Registrar, RegistrationContext, ServerHost,
 };
 
 pub const KIND: &str = "toucan:toucan";
@@ -221,19 +221,7 @@ fn look_around(host: &mut dyn ServerHost, id: u32) {
         return;
     };
     let food = creature::food::nearest(&*host, level, at, FOOD_RANGE, |item| item == canopy::FOOD);
-    let r = MONSTER_RANGE;
-    let monster = level
-        .entities_in(
-            &*host,
-            [at[0] - r, at[1] - r, at[2] - r],
-            [at[0] + r, at[1] + r, at[2] + r],
-        )
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|m| m.classification(&*host) == Some(MobCategory::Monster))
-        .filter_map(|m| m.position(&*host))
-        .filter(|p| creature::body::distance(*p, at) <= r)
-        .min_by(|a, b| creature::body::distance(*a, at).total_cmp(&creature::body::distance(*b, at)));
+    let monster = creature::mob::nearest_monster(&*host, level, at, MONSTER_RANGE);
     canopy::set_around(id, Around { food, monster });
 }
 
@@ -256,19 +244,16 @@ fn act(host: &mut dyn ServerHost, action: Action) {
             let Some(player) = thrower.and_then(|t| creature::mob::player_of(&*host, t)) else {
                 return;
             };
-            if creature::friend::of(toucan).is_some() {
-                return;
-            }
-            let befriended = creature::colours::Random::new(toucan ^ item)
-                .next()
-                .is_multiple_of(FRIEND_CHANCE);
-            if befriended {
-                creature::friend::befriend(host, toucan, player);
-                creature::bestiary::learn(host, player, KIND, FEED_FACT);
-            }
-            if let Some((level, at)) = place(&*host, toucan) {
-                creature::friend::sign(host, level, at, befriended);
-            }
+            let sign_at = place(&*host, toucan);
+            creature::friend::try_befriend(
+                host,
+                toucan,
+                player,
+                FRIEND_CHANCE,
+                toucan ^ item,
+                (KIND, FEED_FACT),
+                sign_at,
+            );
         }
     }
 }

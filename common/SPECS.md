@@ -35,17 +35,22 @@ Everything below works and was tested in game, single player, unless said otherw
 - **Food on the ground** (§3.15, `creature::food`): the vulture's meat, the seagull's fish and stolen food.
 - **Mob helpers** (`creature::mob`): `ours` (muted, own box, own goals, spared), `resize`, `Muted`, `despawn_far` (small
   wild creatures far from players, as vanilla's ambient mobs), `nearest_player`, `player_of`, `give_effect` (an effect
-  on a mob or a player; `give_effect_level` at a level above the first: the ladybugs' Luck II), `is_boat` (a boat or a raft: the jellyfish, the flying fish, the seagull). Particles:
+  on a mob or a player; `give_effect_level` at a level above the first: the ladybugs' Luck II), `is_boat` (a boat or a raft: the jellyfish, the flying fish, the seagull), `nearest` and `nearest_monster` (the nearest
+  entity a mod picks within a range: the auk's foxes and wolves, the monsters the toucan and the blackbird flee). Particles:
   `particles::puff` (a puff of particles around a point); friends: `friend::sign` (hearts or smoke after a try to
-  befriend: the fairies, the seagull).
+  befriend: the fairies, the seagull), `friend::try_befriend` (a thrown food eaten, one time in so many: the seagull,
+  the toucan, the auk, the blackbird), `friend::right_click` (a friend's right-click tells it to sit or follow, a name
+  tag names it, never the trading screen: the seagull, the auk, the blackbird).
 - **Body helpers** (`creature::body`): `distance`, `flat_distance` (across, heights left out: the seagull, the dung
   beetle), `turned` and `unit` (a heading turned, made a unit: the flying fish, the dung beetle), `Rand::between` (a
   number of ticks in a range).
 - **The item in hand** (`creature::hand`): items whose right-click only the server's hooks handle (the jar, the guide,
   the mods' throwables) skip the off hand's turn, `use_one` uses one up, `stack` makes a stack of an item by its id.
 - **Creature guide book and bestiary** (§7).
-- Coded, not yet tried in game: **the whistle** (§3.19, the friends' three modes: sitting, wandering, following) and
-  the book's **Hide creatures not met** setting (§7).
+- Coded, not yet tried in game: **floating seabirds** (§3.10, `creature::floating`: the seagull's floating, moved here
+  for the Auk), **perching birds** (§3.5, `creature::perch`: the toucan's, moved here for the Blackbirds) and the
+  hunters that spare a settled prey (§3.7, `Hunter::wild_only`), **the whistle** (§3.19, the friends' three modes: sitting, wandering, following) and the book's
+  **Hide creatures not met** setting (§7).
 
 Limits: single player only (the drawing reads render state from statics, kept on the server's side); the systems of §6
 stay in the vulture until a second mod needs them, except friends (§6.2) and the flight (§6.1).
@@ -138,6 +143,16 @@ open blocks over them (`spawns_on`, flying its own way: mods/toucan/SPECS.md §2
 and spawning, mods/ladybugs/SPECS.md §3). A kind of given blocks comes out on the highest of them in the column with
 air over it, under leaves too: a sporelin on the soil under a dark forest's canopy, a phasmid on the canopy's top.
 
+**Perching birds** ✅ (`creature::perch`): small birds that hop about where they perch and flit between trees, moved
+from the Toucan for the Blackbirds. A mod gives a `Perching` (its wings, its rest after a flight, how often and how far
+it flits, how far it flees and how near a walking, sneaking or sprinting player frightens a wild one, its hops, which
+blocks it likes to perch on) and puts its behaviours among its own: `Flee` (from players, or from what the mod finds:
+monsters), `Eat` (food on the ground the mod finds, taken by the mod once reached), `Flit` (a short flight to a perch
+it likes, or down when it finds itself falling or in water), `Hop`, and a `Trip` to a spot of its own (the blackbird's
+worm); its passive behaviour calls `upkeep` (no fall damage, its rest). Users: the **Toucan** (leaves,
+mods/toucan/SPECS.md §2) and the **Blackbirds** (leaves, logs and fences, mods/blackbirds/SPECS.md §2). Both spawn with
+`spawns_on` and fly with `creature::flight`.
+
 ### 3.6 Small crawlers (`creature::crawl`) ✅
 
 The slow crawl on the ground of worms, scorpions and the other ground creatures: the worm's `Crawl` goal moved here as
@@ -166,6 +181,10 @@ walked to its prey: it goes for it itself (its flight), asking which one is its 
   dolphin is fed, as by a player.
 - **Seagulls** (a mod's hunter, `add_hunter`) swoop on gliding flying fish within 16 blocks and snatch them in the air,
   when both mods are installed ✅. Users: **Flying Fish** and **Seagulls** (mods/seagulls/SPECS.md §2).
+- **Wild only** ✅ (`Hunter::wild_only`): a hunter that spares a settled prey. The **Blackbirds** hunt wild earthworms
+  within 8 blocks and spare a garden's (mods/blackbirds/SPECS.md §2), when Worms is installed.
+- **Cats and foxes** hunt wild blackbirds, **foxes and wolves** wild auks ✅ (mods/blackbirds/SPECS.md §2,
+  mods/auk/SPECS.md §2).
 
 ### 3.8 Feathers ✅
 
@@ -199,12 +218,13 @@ A mod gives its kind, its bucket item and its drying delay (`Aquatic`), and how 
 spawns in groups of one look, rolled once for the group's biome). Users:
 **Jellyfish** (mods/jellyfish/SPECS.md §3, §5) and **Flying Fish** (mods/flying_fish/SPECS.md §3, §5).
 
-- **Floating seabirds** ❓ (planned with the [Auk](../mods/auk/SPECS.md) §1): a small system beside `creature::aquatic`
-  for air-breathing birds that land on water. The seagull ([seagulls/SPECS.md](../mods/seagulls/SPECS.md) §2) has this
-  behaviour in its own code today; when Auk is implemented, it moves here so neither bird copies it. The library keeps
-  a bird at the surface (no sinking), bobs it with the waves and lets the mod's behaviour paddle it; a mod gives the
-  bob height and pace, the paddle speed and its own model pose on water. It gives no breathing, bucket or drying out:
-  a bird that leaves the water walks on land. Moving the seagull's code here must leave its look and coasts unchanged.
+- **Floating seabirds** ✅ (`creature::floating`): air-breathing birds that sit on the water, the seagull
+  ([seagulls/SPECS.md](../mods/seagulls/SPECS.md) §2, its own code until the Auk) and the
+  [auk](../mods/auk/SPECS.md) §2. The library holds a bird at the surface (no sinking, `hold`), bobs it with the waves,
+  lets it drift and turn now and then (the `Float` behaviour) and paddles it where its mod's behaviour means to go
+  (`paddle`); a mod gives how deep it sits, the bob's height and pace, its drift and turns and its paddling speed
+  (`Floating`), and draws its own pose on the water. It gives no breathing, bucket or drying out: a bird that leaves the
+  water walks on land. The seagull's look and coasts are unchanged (its values are the defaults).
 
 ### 3.11 Lights of glowing creatures (`creature::glow`) ✅
 

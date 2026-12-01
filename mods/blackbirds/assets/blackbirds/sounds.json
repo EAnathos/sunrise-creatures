@@ -1,0 +1,38 @@
+{
+  "entity.blackbird.song": {
+    "subtitle": "subtitles.entity.blackbird.song",
+    "sounds": [
+      { "name": "minecraft:block.note_block.flute", "type": "event", "volume": 0.5 }
+    ]
+  },
+  "entity.blackbird.call": {
+    "subtitle": "subtitles.entity.blackbird.call",
+    "sounds": [
+      { "name": "minecraft:entity.parrot.ambient", "type": "event", "pitch": 1.4, "volume": 0.6 }
+    ]
+  },
+  "entity.blackbird.alarm": {
+    "subtitle": "subtitles.entity.blackbird.alarm",
+    "sounds": [
+      { "name": "minecraft:entity.parrot.ambient", "type": "event", "pitch": 1.8 }
+    ]
+  },
+  "entity.blackbird.flap": {
+    "subtitle": "subtitles.entity.blackbird.flap",
+    "sounds": [
+      { "name": "minecraft:entity.parrot.fly", "type": "event", "volume": 0.6 }
+    ]
+  },
+  "entity.blackbird.hurt": {
+    "subtitle": "subtitles.entity.blackbird.hurt",
+    "sounds": [
+      { "name": "minecraft:entity.parrot.hurt", "type": "event", "pitch": 1.3 }
+    ]
+  },
+  "entity.blackbird.death": {
+    "subtitle": "subtitles.entity.blackbird.death",
+    "sounds": [
+      { "name": "minecraft:entity.parrot.death", "type": "event", "pitch": 1.3 }
+    ]
+  }
+}

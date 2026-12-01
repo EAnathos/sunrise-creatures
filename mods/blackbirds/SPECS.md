@@ -10,7 +10,7 @@ wild earthworms, perches in trees and bushes, and fills dawn and dusk with a flu
 
 ## 0. Status
 
-Planned: the approved specification and blackbird model (male and female textures), no mod implementation yet.
+In progress: the mod is coded (`ported = true`), builds and passes its checks, and is not yet tried in game (§7).
 
 - **The blackbird model** (`sources/models/blackbird.bbmodel`; [front](../../docs/models/blackbirds-blackbird-front.png)
   and [back](../../docs/models/blackbirds-blackbird-back.png) previews): a compact songbird with a plump chest, a
@@ -23,7 +23,19 @@ Planned: the approved specification and blackbird model (male and female texture
   - **Female** (`assets/blackbirds/textures/entity/blackbird/female.png`): warm dark-brown plumage with a paler
     speckled breast, dull horn-brown beak and subtle pale eye-ring.
 
-Next: implement Blackbirds on Sunrise (including CC0 song recordings in `sources/sounds.toml`).
+- **Coded** (`src/lib.rs`, `src/life.rs`): the entity, its items, drops and recipes, the two looks rolled 50/50, spawning
+  on grass and leaves (§2), hopping, short flights to leaves, logs and fences, fleeing players (within 5 blocks, 10
+  sprinting, 2.5 sneaking) and monsters with an alarm chatter (the library's perching, `creature::perch`, moved there
+  from the Toucan, [common/SPECS.md](../../common/SPECS.md) §3.5), its song at dawn, at dusk and after rain (its beak
+  opening, a note particle), pausing with its head cocked to listen on soil, hunting wild earthworms and sparing a
+  garden's (`Hunter::wild_only`, common §3.7), roosting in leaves at night, berry bushes' thorns sparing it, cats and
+  foxes hunting wild ones, befriending with thrown sweet berries, following, staying and the whistle (§3), and the
+  guide's page with both looks (§5). It sings more readily near its friend.
+- **Stand-ins**: its sounds are the game's own (its song a run of flute notes at its own pitches, a parrot's chirp,
+  alarm, wings, hurt and death) until its CC0 recordings are chosen; its raw and cooked blackbird icons are the
+  toucan's, to be drawn (the spawn egg is its own: black, with the male's orange-yellow spots).
+
+Next: try it in game (§7), then its sounds and icons.
 
 ## 1. Technical context
 

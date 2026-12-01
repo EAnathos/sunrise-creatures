@@ -10,18 +10,26 @@ sea and dives for fish. A thrown fish can make one your friend.
 
 ## 0. Status
 
-Planned: the approved species, ids and v1 scope, and the first model. No mod implementation yet.
+In progress: the mod is coded (`ported = true`), builds and passes its checks, and is not yet tried in game (§7).
 
 - **The auk model** (`sources/models/auk.bbmodel`; [front](../../docs/models/auk-auk-front.png) and
   [back](../../docs/models/auk-auk-back.png) previews): an upright, plump bird with a black back, head and folded
   wings, a white breast and belly that fades up the flanks, a tall pale-and-dark bill, small white patches on the
   sides of the head, and short dark webbed feet. Its groups are `body`, `neck`, `head`, `bill`, `wing_left`,
-  `wing_right`, `tail`, `leg_left` and `leg_right`. The model uses a 64 × 64 pixel texture.
-- The model's shape and proportions are approved from the preview; texture details can be refined later.
+  `wing_right`, `tail`, `leg_left` and `leg_right`. The model uses a 64 × 64 pixel texture
+  (`assets/auk/textures/entity/auk.png`, the model's own).
+- **Coded** (`src/lib.rs`, `src/shore.rs`): the entity, its items, drops and recipes, spawning (§2), walking and
+  waddling, going to sea by day and back ashore at night or after a while at sea, floating with the library's
+  `creature::floating` (moved there from the Seagulls, [common/SPECS.md](../../common/SPECS.md) §3.10), diving for a
+  fish of its own, fleeing players, foxes and wolves (each at its own angle, so a group scatters), roaming across the
+  water, resting at night, foxes and wolves hunting wild ones (the library's `prey`), befriending with a thrown fish,
+  following, staying and the whistle (§3), and the guide's page (§5). Each picks its own spot among the nearer ones
+  when it makes for the sea or the shore, and its own first dive. Its poses: upright and waddling, lying forward on the water with its head level, pointing down in a dive.
+- **Stand-ins**: its sounds are the game's own (a low frog's croak, a splash, a parrot's hurt and death) until Q11
+  picks its CC0 recordings; its raw and cooked auk icons are the seagull's, to be drawn (the spawn egg is its own: black
+  above, its white breast curving up, two white patches).
 
-The v1 design is decided. Next: implement Auk on Sunrise, including its CC0 sounds in `sources/sounds.toml` and the
-shared floating behaviour in the library ([common/SPECS.md](../../common/SPECS.md) §3.10). Only the choice of sound
-recordings is left open.
+Next: try it in game (§7), then its sounds and icons.
 
 ## 1. Technical context
 
