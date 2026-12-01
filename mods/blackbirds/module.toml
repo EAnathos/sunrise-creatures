@@ -1,7 +1,7 @@
 # Blackbirds' description for the repository's tools (docs/ARCHITECTURE.md); not shipped in the mod.
 id = "blackbirds"
 name = "Blackbirds"
-status = "in progress"
+status = "playable"
 # Its items in the series' creative tab, in order.
 creative = [
   "blackbirds:blackbird_spawn_egg",
@@ -10,3 +10,15 @@ creative = [
 ]
 # Its Rust is built on Sunrise's mod_api.
 ported = true
+
+# Its page in Sunrise's registry (`cargo creature release`, docs/PUBLISHING.md): with its manifest's name, authors and
+# licence, and its README as the description.
+[registry]
+summary = "A lively songbird of woods and meadows that hops on the grass, flits between the trees and sings at dawn and dusk; befriend one with sweet berries."
+categories = ["mobs"]
+icon = "blackbird"
+screenshots = [
+  "mods/blackbirds/page/1-blackbirds.jpg",
+  "docs/models/blackbirds-blackbird-front.png",
+  "docs/models/blackbirds-blackbird-back.png",
+]

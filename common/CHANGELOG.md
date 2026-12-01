@@ -2,6 +2,23 @@
 
 Each version's section says what changed in it (`cargo creature release` needs one before it tags the version).
 
+## 0.4.5
+
+- The whistle (G, rebindable in Controls; `creature::whistle`): a tap sends the friend looked at from sitting to
+  wandering to following, held a wheel for one or all of a player's friends around; the friends' third mode, wandering
+  (saved beside staying: a mod built before it sees a wandering friend sit). The series' keys under the library's title
+  in Controls.
+- The guide's "Hide creatures not met" setting; the creature a player rides is never picked (a right-click while riding
+  the vulture reached it, not the guide).
+- `creature::floating`: seabirds sitting on the water, bobbing, drifting and paddling, moved from the Seagulls for the
+  Auk.
+- `creature::perch`: perching birds hopping about, flitting between trees, fleeing and flying down to food, moved from
+  the Toucan for the Blackbirds.
+- `prey::Hunter::wild_only`: a hunter that spares a settled prey (the blackbird, a garden's worms).
+- `friend::try_befriend`, `friend::right_click`, `mob::nearest` and `mob::nearest_monster`: what the Seagulls, the
+  Toucan, the Auk and the Blackbirds each did their own way.
+- The Auk's and the Blackbirds' items in the creative tab, and their recipes in the guide's Items tab.
+
 ## 0.4.4
 
 - The creature guide: a Minecraft creature given a size smaller than its view (a fish) is shown larger, no longer

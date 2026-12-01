@@ -10,7 +10,7 @@ sea and dives for fish. A thrown fish can make one your friend.
 
 ## 0. Status
 
-In progress: the mod is coded (`ported = true`), builds and passes its checks, and is not yet tried in game (§7).
+Playable, released (0.1.0): seen in game on a frozen ocean (its page's picture); the rest of §7 to go through.
 
 - **The auk model** (`sources/models/auk.bbmodel`; [front](../../docs/models/auk-auk-front.png) and
   [back](../../docs/models/auk-auk-back.png) previews): an upright, plump bird with a black back, head and folded
@@ -29,7 +29,7 @@ In progress: the mod is coded (`ported = true`), builds and passes its checks, a
   picks its CC0 recordings; its raw and cooked auk icons are the seagull's, to be drawn (the spawn egg is its own: black
   above, its white breast curving up, two white patches).
 
-Next: try it in game (§7), then its sounds and icons.
+Next: the rest of §7 in game, then its sounds and its meat icons.
 
 ## 1. Technical context
 

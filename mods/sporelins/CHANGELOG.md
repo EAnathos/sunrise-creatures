@@ -2,6 +2,10 @@
 
 Each version's section says what changed in it (`cargo creature release` needs one before it tags the version).
 
+## 0.1.5
+
+- Answers the library's whistle (sit, wander, follow). Needs Sunrise Creatures 0.4.5.
+
 ## 0.1.4
 
 - Following its friend is the library's (`creature::friend::Follow`, shared with the Elephant), unchanged. Needs

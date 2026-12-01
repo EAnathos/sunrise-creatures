@@ -10,7 +10,8 @@ wild earthworms, perches in trees and bushes, and fills dawn and dusk with a flu
 
 ## 0. Status
 
-In progress: the mod is coded (`ported = true`), builds and passes its checks, and is not yet tried in game (§7).
+Playable, released (0.1.0): seen in game in a forest, a male and a female singing (its page's picture); the rest of §7
+to go through.
 
 - **The blackbird model** (`sources/models/blackbird.bbmodel`; [front](../../docs/models/blackbirds-blackbird-front.png)
   and [back](../../docs/models/blackbirds-blackbird-back.png) previews): a compact songbird with a plump chest, a
@@ -35,7 +36,7 @@ In progress: the mod is coded (`ported = true`), builds and passes its checks, a
   alarm, wings, hurt and death) until its CC0 recordings are chosen; its raw and cooked blackbird icons are the
   toucan's, to be drawn (the spawn egg is its own: black, with the male's orange-yellow spots).
 
-Next: try it in game (§7), then its sounds and icons.
+Next: the rest of §7 in game, then its sounds and its meat icons.
 
 ## 1. Technical context
 

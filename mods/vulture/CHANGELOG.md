@@ -2,6 +2,11 @@
 
 Each version's section says what changed in it (`cargo creature release` needs one before it tags the version).
 
+## 0.2.7
+
+- Answers the library's whistle (sit, wander, follow); its talons' key under the library's title in Controls. Needs
+  Sunrise Creatures 0.4.5.
+
 ## 0.2.6
 
 - Its screen's buttons say what they are and what a click does (sitting or following, its saddle, its chests).

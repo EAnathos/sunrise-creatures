@@ -30,9 +30,10 @@ on it.
 | Toucan | `mods/toucan/` | `toucan` | playable | [mods/toucan/SPECS.md](../mods/toucan/SPECS.md) |
 | Elephant | `mods/elephant/` | `elephant` | playable | [mods/elephant/SPECS.md](../mods/elephant/SPECS.md) |
 | Mice | `mods/mice/` | `mice` | planned | [mods/mice/SPECS.md](../mods/mice/SPECS.md) |
-| Blackbirds | `mods/blackbirds/` | `blackbirds` | in progress | [mods/blackbirds/SPECS.md](../mods/blackbirds/SPECS.md) |
-| Auk | `mods/auk/` | `auk` | in progress | [mods/auk/SPECS.md](../mods/auk/SPECS.md) |
+| Blackbirds | `mods/blackbirds/` | `blackbirds` | playable | [mods/blackbirds/SPECS.md](../mods/blackbirds/SPECS.md) |
+| Auk | `mods/auk/` | `auk` | playable | [mods/auk/SPECS.md](../mods/auk/SPECS.md) |
 | Zebra | `mods/zebra/` | `zebra` | planned | [mods/zebra/SPECS.md](../mods/zebra/SPECS.md) |
+| Gecko | `mods/gecko/` | `gecko` | planned | [mods/gecko/SPECS.md](../mods/gecko/SPECS.md) |
 
 `cargo creature list` prints the same table from the modules' `module.toml`.
 

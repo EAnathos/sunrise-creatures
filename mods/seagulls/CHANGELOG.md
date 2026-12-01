@@ -4,7 +4,9 @@ Each version's section says what changed in it (`cargo creature release` needs o
 
 ## 0.1.4
 
-- Drops vanilla feathers instead of a Seagull-specific item. Needs Sunrise Creatures 0.4.2.
+- Drops vanilla feathers instead of a Seagull-specific item.
+- Answers the library's whistle (sit, wander, follow). Its floating on the water is the library's
+  (`creature::floating`), unchanged in game. Needs Sunrise Creatures 0.4.5.
 
 ## 0.1.3
 

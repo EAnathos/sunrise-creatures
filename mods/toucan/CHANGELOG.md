@@ -2,6 +2,11 @@
 
 Each version's section says what changed in it (`cargo creature release` needs one before it tags the version).
 
+## 0.1.1
+
+- Answers the library's whistle (sit, wander, follow). Its perching, flits, hops and fleeing are the library's
+  (`creature::perch`), unchanged in game. Needs Sunrise Creatures 0.4.5.
+
 ## 0.1.0
 
 - First version: the toucan, out by day on the leaves of the jungles, hopping about the branches, resting, then

@@ -20,7 +20,7 @@
 
 **Creature mods for [Sunrise](https://playsunrise.net)**, the Rust reimplementation of Minecraft Java 26.3 (formerly
 Horizon). Butterflies and moths, fireflies, ladybugs, stick and leaf insects, dung beetles, earthworms for your garden
-and scorpions; a vulture to tame and fly, seagulls and a toucan; an elephant to ride; jellyfish and flying fish; a
+and scorpions; a vulture to tame and fly, seagulls, a toucan, blackbirds and the great auk; an elephant to ride; jellyfish and flying fish; a
 one-eyed giant shepherd, shy fairies, spirits of living lightning, mushroom sprites and a magma golem; and Minecraft's
 own creatures in the guide.
 
@@ -84,6 +84,8 @@ own creatures in the guide.
 | ![](docs/models/vulture-vulture-front.png) | [Vulture](mods/vulture/README.md) | A desert vulture you tame with raw chicken, saddle and fly like a plane, with chests and talons |
 | ![](docs/models/seagulls-seagull-front.png) | [Seagulls](mods/seagulls/README.md) | Noisy gulls of the coasts that float on the waves, follow your boat and snatch food from your hand; befriend one with fish and it dives for fish for you |
 | ![](docs/models/toucan-toucan-front.png) | [Toucan](mods/toucan/README.md) | A tropical bird of the jungle canopy with an oversized colourful bill, hopping on the leaves and flitting between the trees; tame one with melon slices |
+| ![](docs/models/blackbirds-blackbird-front.png) | [Blackbirds](mods/blackbirds/README.md) | Lively songbirds of woods and meadows that hop on the grass, flit between the trees and sing at dawn and dusk; they hunt earthworms but spare your garden's; befriend one with sweet berries |
+| ![](docs/models/auk-auk-front.png) | [Auk](mods/auk/README.md) | The great auk, a flightless seabird of cold shores that stands upright, floats on the waves and dives for fish; befriend one with a fish |
 
 ### Mammals
 
@@ -118,18 +120,16 @@ Every mod needs **[Sunrise Creatures](common/README.md)**, the library: it adds 
 the "Sunrise Creatures" creative tab, where all the series' items are.
 
 <details>
-<summary><b>In progress and planned</b></summary>
+<summary><b>Planned</b></summary>
 
-- Birds:
-  - [Blackbirds](mods/blackbirds/README.md) (in progress): Eurasian blackbirds of woods, meadows and gardens that hop on
-    the grass, sing at dawn and dusk, and peck berries and earthworms.
-  - [Auk](mods/auk/README.md) (in progress): the great auk, a flightless seabird of cold shores that stands upright,
-    swims out to sea and dives for fish.
 - Mammals:
   - [Mice](mods/mice/README.md): small, peaceful field mice with no capture, taming, feeding or breeding in v1; cats hunt
     them, and they drop mouse meat.
   - [Zebra](mods/zebra/README.md): a savanna zebra that tames, breeds and rides like a horse, but runs faster and jumps
     lower.
+- Reptiles:
+  - [Gecko](mods/gecko/README.md): a small green gecko with a first model blockout; its species and behaviour are still
+    to be decided.
 - Special creatures:
   - [Living Flowers](mods/living_flowers/README.md): every small and tall vanilla flower come alive, to ambush you or
     guard you.

@@ -2,6 +2,11 @@
 
 Each version's section says what changed in it (`cargo creature release` needs one before it tags the version).
 
+## 0.1.1
+
+- Answers the library's whistle, and wanders about where it is told (its screen's button goes from following to
+  sitting to wandering). Needs Sunrise Creatures 0.4.5.
+
 ## 0.1.0
 
 - First version: the elephant, roaming the savannas in small herds, drawn with its own models (baby, juvenile, adult)

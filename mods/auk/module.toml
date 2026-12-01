@@ -1,7 +1,7 @@
 # Auk's description for the repository's tools (docs/ARCHITECTURE.md); not shipped in the mod.
 id = "auk"
 name = "Auk"
-status = "in progress"
+status = "playable"
 # Its items in the series' creative tab, in order.
 creative = [
   "auk:auk_spawn_egg",
@@ -10,3 +10,15 @@ creative = [
 ]
 # Its Rust is built on Sunrise's mod_api.
 ported = true
+
+# Its page in Sunrise's registry (`cargo creature release`, docs/PUBLISHING.md): with its manifest's name, authors and
+# licence, and its README as the description.
+[registry]
+summary = "The great auk, a flightless seabird of cold shores that stands upright, floats on the waves and dives for fish; befriend one with a fish."
+categories = ["mobs"]
+icon = "auk"
+screenshots = [
+  "mods/auk/page/1-auk.jpg",
+  "docs/models/auk-auk-front.png",
+  "docs/models/auk-auk-back.png",
+]

@@ -47,9 +47,10 @@ Everything below works and was tested in game, single player, unless said otherw
 - **The item in hand** (`creature::hand`): items whose right-click only the server's hooks handle (the jar, the guide,
   the mods' throwables) skip the off hand's turn, `use_one` uses one up, `stack` makes a stack of an item by its id.
 - **Creature guide book and bestiary** (§7).
-- Coded, not yet tried in game: **floating seabirds** (§3.10, `creature::floating`: the seagull's floating, moved here
-  for the Auk), **perching birds** (§3.5, `creature::perch`: the toucan's, moved here for the Blackbirds) and the
-  hunters that spare a settled prey (§3.7, `Hunter::wild_only`), **the whistle** (§3.19, the friends' three modes: sitting, wandering, following) and the book's
+- **Floating seabirds** (§3.10, `creature::floating`: the seagull's floating, moved here for the Auk) and **perching
+  birds** (§3.5, `creature::perch`: the toucan's, moved here for the Blackbirds), seen in game with the Auk and the
+  Blackbirds.
+- Coded, not yet tried in game: the hunters that spare a settled prey (§3.7, `Hunter::wild_only`), **the whistle** (§3.19, the friends' three modes: sitting, wandering, following) and the book's
   **Hide creatures not met** setting (§7).
 
 Limits: single player only (the drawing reads render state from statics, kept on the server's side); the systems of §6
