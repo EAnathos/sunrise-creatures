@@ -80,12 +80,18 @@ Next: implement Zebra on Sunrise, including its CC0 sounds in `sources/sounds.to
   it dies.
 - **Horse armour** ✅: a tamed zebra accepts vanilla horse armour, drawn over its body. It protects its wearer and
   drops on death like a horse's. It is specific to this mod; no other series mob uses it.
-- **Speed** ✅: each zebra rolls a running speed of **0.36 to 0.45 blocks per tick**, above the vanilla horse's 0.1125
-  to 0.3375. The roll is saved on the creature with `creature::stats` and inherited by foals (§5). These are starting
-  values, to balance in game.
-- **Jump** ✅: each zebra rolls a jump strength of **0.3 to 0.7**, below the vanilla horse's 0.4 to 1.0. In vanilla
-  terms that is roughly 0.7 to 3.5 blocks instead of about 1.15 to 5.92. It cannot clear the fences a strong horse can.
-  The value is saved with the creature and inherited by foals. These are starting values, to balance in game.
+- **Speed** ✅: each zebra rolls a running speed of **0.5 to 0.7 blocks per tick** while sprinting, above the
+  vanilla horse's 0.1125 to 0.3375. Under a rider it walks at the same speed and gallops at **0.5 to 0.7 blocks per
+  tick** while sprinting, above the vanilla horse's 0.1125 to 0.3375. Backward and sideways are vanilla's 0.25 and 0.5
+  of the forward speed. Its first five ridden footfalls use the horse's step sound, then every third is a gallop. The
+  roll is saved on the creature with `creature::stats` and inherited by foals (§5). These are starting values, to balance
+  in game.
+- **Jump** ✅: each zebra rolls a jump strength of **0.5 to 1.0**, below the vanilla horse's 0.4 to 1.0. In vanilla
+  terms that is roughly 1.0 to 5.0 blocks instead of about 0.7 to 3.5. It can clear a full block when ridden.
+  The value is saved with the creature and inherited by foals through the same pace roll. A rider charges the leap by
+  holding Space: the bar rises a tenth a tick for ten ticks and a tap gives the horse's 0.4 minimum; releasing writes
+  the pending charge into the upward velocity on the next grounded tick, with the horse's 0.4 forward push, so a full
+  bar gives exactly the zebra's saved strength. These are starting values, to balance in game.
 - **Ridden controls** ✅: the rider's keys come from the server `player_input` hook as in the library's other mounts;
   dismounting is handled the same way. No ridden special attack in v1.
 
