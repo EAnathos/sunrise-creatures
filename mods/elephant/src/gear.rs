@@ -40,7 +40,7 @@ const DYES: [(&str, u32); 16] = [
 ];
 /// Riding (SPECS §3): its speed under its owner (blocks a tick, times its pace), backward and sideways a share of it,
 /// and how fast it turns toward where its rider looks (degrees a tick).
-const RIDE_SPEED: f64 = 0.26;
+const RIDE_SPEED: f64 = 0.39;
 const BACKWARD: f64 = 0.4;
 const SIDEWAYS: f64 = 0.4;
 const TURN: f32 = 9.0;
@@ -419,14 +419,77 @@ impl Screens for ElephantScreens {
     }
 }
 
-/// Ridden (SPECS §3): its owner in front steers, toward where they look, forward and back, sideways a little; with
-/// another in front (its owner got off), it stands.
+/// Its charge forward under its rider (SPECS §3, the library's special ability key): how long it lasts and until the
+/// next (ticks), how fast it runs (blocks a tick, times its pace), how far ahead of its middle it strikes and how wide
+/// (blocks).
+const RUSH_FOR: i32 = 30;
+const RUSH_COOLDOWN: i32 = 80;
+const RUSH_SPEED: f64 = 0.63;
+const RUSH_AHEAD: f64 = 2.2;
+const RUSH_WIDE: f64 = 1.6;
+
+/// Ridden (SPECS §3): its owner in front steers, toward where they look, forward and back, sideways a little; their
+/// special ability key (the library's `ride::ability`, R) sends it charging forward, trumpeting, and the first
+/// creature in its way takes its blow (`crate::charge`). With another in front (its owner got off), it stands.
 #[derive(Debug, Default)]
-pub(crate) struct Ride;
+pub(crate) struct Ride {
+    /// Ticks left of its charge, and until it may charge again.
+    rush: i32,
+    cooldown: i32,
+    /// How far it has got up to its full pace under its rider, and into its charge's (0 to 1).
+    pace: f64,
+    rush_pace: f64,
+}
+
+/// Its pace under its rider (SPECS §3): it starts at `RIDE_START` of its full speed and gets up to it over
+/// `1 / RIDE_ACCEL` ticks (2.5 seconds) while its rider steers it on, slowing down over `1 / RIDE_SLOW` ticks with no
+/// key held; a charge reaches its own speed over `1 / RUSH_ACCEL` ticks, and leaves it tired: back to its start.
+const RIDE_START: f64 = 0.25;
+const RIDE_ACCEL: f64 = 1.0 / 50.0;
+const RIDE_SLOW: f64 = 1.0 / 15.0;
+const RUSH_ACCEL: f64 = 1.0 / 10.0;
+
+/// Its speed at `pace` into its stride (blocks a tick, before its own pace), and at `rush_pace` into a charge from it.
+fn ride_speed(pace: f64, rush_pace: f64) -> f64 {
+    let ride = RIDE_SPEED * (RIDE_START + (1.0 - RIDE_START) * pace);
+    ride + (RUSH_SPEED - ride) * rush_pace
+}
+
+/// The first living creature in its way, charging: within `RUSH_AHEAD` before its middle and `RUSH_WIDE` across, not
+/// itself nor one riding it.
+fn in_the_way(m: &Body, cx: &World<'_>) -> Option<u32> {
+    let host = cx.host();
+    let (sin, cos) = f64::from(m.yaw).to_radians().sin_cos();
+    let ahead = [
+        m.position.x - sin * RUSH_AHEAD,
+        m.position.y + 1.0,
+        m.position.z + cos * RUSH_AHEAD,
+    ];
+    let r = RUSH_WIDE;
+    cx.ground
+        .level
+        .entities_in(
+            host,
+            [ahead[0] - r, ahead[1] - 1.5, ahead[2] - r],
+            [ahead[0] + r, ahead[1] + 1.5, ahead[2] + r],
+        )
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|e| e.id() != m.id && host.living(*e).is_some())
+        .filter(|e| e.vehicle(host).is_none_or(|v| v.id() != m.id))
+        .map(|e| e.id())
+        .next()
+}
 
 impl Behaviour for Ride {
     fn can_use(&mut self, m: &mut Body, _: &World<'_>) -> bool {
         creature::ride::of(m.id).is_some()
+    }
+    fn stop(&mut self, m: &mut Body, _: &World<'_>) {
+        if self.rush > 0 {
+            self.rush = 0;
+            crate::charge::set_charging(m.id, false);
+        }
     }
     fn tick(&mut self, m: &mut Body, cx: &World<'_>) {
         m.stop_walking = true;
@@ -434,29 +497,81 @@ impl Behaviour for Ride {
             return;
         };
         let steering = creature::friend::of(m.id).is_some_and(|f| f.is(rider.player));
+        self.cooldown = (self.cooldown - 1).max(0);
         if !steering {
+            if self.rush > 0 {
+                crate::charge::set_charging(m.id, false);
+            }
+            self.rush = 0;
             m.velocity.x = 0.0;
             m.velocity.z = 0.0;
             return;
+        }
+        if creature::ride::ability(rider.player) && self.rush == 0 && self.cooldown == 0 && m.on_ground {
+            self.rush = RUSH_FOR;
+            crate::charge::set_charging(m.id, true);
+            creature::sounds::queue(m.id, crate::charge::TRUMPET, 1.5, 0.9 + m.random.next_float() * 0.2);
         }
         let turn = creature::flight::wrap(rider.yaw - m.yaw).clamp(-TURN, TURN);
         m.yaw = creature::flight::wrap(m.yaw + turn);
         m.body_yaw = m.yaw;
         m.head_yaw = m.yaw;
-        let speed = RIDE_SPEED * creature::stats::pace(m.id);
-        let forward = f64::from(rider.forward) * if rider.forward < 0.0 { BACKWARD } else { 1.0 };
-        let sideways = f64::from(rider.strafe) * SIDEWAYS;
+        crate::steered(m.id, m.yaw);
+        if self.rush > 0 {
+            self.rush -= 1;
+            if let Some(target) = in_the_way(m, cx) {
+                crate::charge::land(m.id, target);
+                self.rush = 0;
+            }
+            if self.rush == 0 {
+                self.cooldown = RUSH_COOLDOWN;
+                crate::charge::set_charging(m.id, false);
+                // Tired: back to its slowest, to get up to speed again.
+                self.pace = 0.0;
+            }
+        }
+        let rushing = self.rush > 0;
+        let moving = rider.forward != 0.0 || rider.strafe != 0.0;
+        if rushing {
+            self.rush_pace = (self.rush_pace + RUSH_ACCEL).min(1.0);
+        } else {
+            self.rush_pace = 0.0;
+            self.pace = if moving {
+                (self.pace + RIDE_ACCEL).min(1.0)
+            } else {
+                (self.pace - RIDE_SLOW).max(0.0)
+            };
+        }
+        let speed = ride_speed(self.pace, self.rush_pace) * creature::stats::pace(m.id);
+        let forward = if rushing {
+            1.0
+        } else {
+            f64::from(rider.forward) * if rider.forward < 0.0 { BACKWARD } else { 1.0 }
+        };
+        let sideways = if rushing {
+            0.0
+        } else {
+            f64::from(rider.strafe) * SIDEWAYS
+        };
         let (sin, cos) = f64::from(m.yaw).to_radians().sin_cos();
         // Facing (-sin, cos); its left (cos, sin).
         m.velocity.x = (-sin * forward + cos * sideways) * speed;
         m.velocity.z = (cos * forward + sin * sideways) * speed;
-        crate::hop(m, cx, [m.velocity.x, m.velocity.z]);
+        crate::step_up(m, cx, [m.velocity.x, m.velocity.z]);
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ridden_it_gets_up_to_speed_and_a_charge_to_its_own() {
+        assert_eq!(ride_speed(0.0, 0.0), RIDE_SPEED * RIDE_START);
+        assert_eq!(ride_speed(1.0, 0.0), RIDE_SPEED);
+        assert_eq!(ride_speed(0.3, 1.0), RUSH_SPEED);
+        assert!(ride_speed(0.5, 0.5) > ride_speed(0.5, 0.0));
+    }
 
     #[test]
     fn its_gear_is_saved_and_read_back() {

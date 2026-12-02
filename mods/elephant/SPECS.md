@@ -107,7 +107,8 @@ Not tried in game yet.
   a one-in-four chance to tame it for the player who threw it. A tamed elephant follows its owner or stays on right-click,
   and does not despawn.
 - **Variable stats** ✅: each elephant rolls maximum health from 40 to 60 HP and walking speed from 0.8 to 1.2 times
-  its base speed of 0.16 blocks per tick, following the Vulture's system ([vulture/SPECS.md](../vulture/SPECS.md) §2).
+  its base speed of 0.24 (raised by half from 0.16 after a try in game: ridden, its charges and its flight are as much
+  faster), following the Vulture's system ([vulture/SPECS.md](../vulture/SPECS.md) §2).
   At birth, each baby inherits each stat as the average of both parents' values and one random value from the species'
   range, divided by three, exactly as on the Vulture. Stats are hidden from players, as on the Vulture.
 
@@ -116,6 +117,25 @@ Not tried in game yet.
 - **Saddle and two riders** ✅: a tamed elephant has no blanket until equipped. The owner fits a vanilla saddle; it appears
   as a woven blanket and permits up to two riders. Any player may mount. Only the owner may use the front seat and steer;
   other riders use the rear seat as passengers.
+- **Getting up to speed** (coded, not yet tried in game): ridden, it starts at a quarter of its full speed and gets up
+  to it over 2.5 seconds while its rider steers it on, slowing down with no key held; its charge reaches its own speed
+  over half a second, and leaves it tired: back to its slowest, to get up to speed again.
+- **Charging forward** (coded, not yet tried in game): its rider's "Special ability" key (R, the library's,
+  common/SPECS.md §3.20) sends it running straight ahead for 1.5 seconds, faster than its walk, trumpeting; the first
+  living creature in its way (not one riding it) takes its charge's blow (§2: 4 damage, thrown back and up) and the
+  charge ends. It charges again 4 seconds later at the earliest.
+- **Stepping up** (tried in game ✅): its step height is a horse's (1 block), so it walks up a one-block
+  step without a jump; where its wide box fits only partly over the step, stuck going roughly forward against it for a
+  few ticks, it hops (never sideways along a wall). Leaf litter, carpets, petals and the like are no steps.
+- **Facing** (coded, not yet tried in game): steered by its own behaviours (ridden, charging, fleeing), it is drawn
+  along the heading they give it each tick, not its body's turn as a client sees it (turned toward where it slides: up
+  a step at its edge, strafing) nor its head's (its vanilla goals turn its head alone: at its own rider, the nearest
+  player); otherwise along its body's turn. Either is followed over about a fifth of a second.
+- **Camera** (tried in game ✅): riding it, the third-person camera (F5) stands 12 blocks back instead of
+  4, to see it whole.
+- **Its charge, seen** (coded, not yet tried in game), at an attacker (§2) or forward: it eases into its charge pose,
+  its head lowered and thrust forward with its tusks, its trunk curled up and forward, its ears spread wide, its tail up,
+  its body leaning in and its strides longer; dust from the ground's own block (and a few puffs) rises behind it.
 - **Dyeable saddle blanket** ✅: use any of the 16 vanilla dyes on the equipped saddle to recolour the blanket in place.
   There is no separate carpet item. Render the `saddle` group with a neutral-colour texture tinted by its saved dye, so
   the elephant's body texture stays unchanged. A saddle is required to ride.

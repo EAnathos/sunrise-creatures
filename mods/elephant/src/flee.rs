@@ -11,7 +11,7 @@ const MOUSE: &str = "mice:mouse";
 const NEAR: f64 = 8.0;
 const FOR: i32 = 100;
 const SCAN: i64 = 10;
-const SPEED: f64 = 0.3;
+const SPEED: f64 = 0.45;
 
 /// Each frightened elephant: where the mouse was, and the ticks it has left to flee.
 static FRIGHT: EntityMap<([f64; 3], i32)> = EntityMap::new();
@@ -74,10 +74,11 @@ impl Behaviour for Flee {
         m.stop_walking = true;
         m.velocity.x = dx / away * SPEED;
         m.velocity.z = dz / away * SPEED;
-        crate::hop(m, cx, [dx, dz]);
+        crate::step_up(m, cx, [dx, dz]);
         let yaw = creature::flight::heading_of(dx, dz);
         m.yaw = yaw;
         m.body_yaw = yaw;
         m.head_yaw = yaw;
+        crate::steered(m.id, m.yaw);
     }
 }

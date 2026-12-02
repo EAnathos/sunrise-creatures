@@ -5,7 +5,9 @@ Each version's section says what changed in it (`cargo creature release` needs o
 ## 0.1.1
 
 - Answers the library's whistle, and wanders about where it is told (its screen's button goes from following to
-  sitting to wandering). Needs Sunrise Creatures 0.4.5.
+  sitting to wandering).
+- Ridden, its rider's "Special ability" key (the library's, R) sends it charging forward, trumpeting: the first
+  creature in its way takes its blow. Needs Sunrise Creatures 0.4.6.
 
 ## 0.1.0
 

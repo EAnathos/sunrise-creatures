@@ -9,7 +9,7 @@ use mod_api::ServerHost;
 /// How near its attacker must be (blocks), how fast it runs at them (blocks a tick), how near it strikes (blocks from
 /// its middle: half its width and a little), how long a charge may last and how long until the next (ticks).
 const NEAR: f64 = 8.0;
-const SPEED: f64 = 0.32;
+const SPEED: f64 = 0.48;
 const REACH: f64 = 3.8;
 const LONGEST: i32 = 50;
 const COOLDOWN: i32 = 60;
@@ -23,6 +23,73 @@ pub(crate) const TRUMPET: &str = "elephant:entity.elephant.trumpet";
 
 /// The blows its charges landed, for its tick to deal (a behaviour can't hurt): the elephant's id, its target's.
 static BLOWS: EntityMap<u32> = EntityMap::new();
+/// The elephants charging now (at an attacker, or forward under their rider): for their drawing (single player) and
+/// the dust their tick kicks up.
+static CHARGING: EntityMap<()> = EntityMap::new();
+
+/// Whether elephant `id` charges now.
+pub(crate) fn charging(id: u32) -> bool {
+    CHARGING.locked().contains_key(&id)
+}
+
+/// Elephant `id` starts or stops charging.
+pub(crate) fn set_charging(id: u32, on: bool) {
+    let mut all = CHARGING.locked();
+    if on {
+        all.insert(id, ());
+    } else {
+        all.remove(&id);
+    }
+}
+
+/// How far behind its middle its dust rises (blocks), how wide it spreads, and how many grains a tick.
+const DUST_BEHIND: f64 = 2.0;
+const DUST_SPREAD: [f64; 3] = [1.0, 0.2, 1.0];
+const DUST: i32 = 8;
+
+/// From its tick: charging, it kicks up dust from the ground behind it (the ground's own block, as a sprinting player's
+/// feet do, and a few puffs).
+pub(crate) fn dust(host: &mut dyn ServerHost, id: u32) {
+    if !charging(id) {
+        return;
+    }
+    let Some(e) = host.entity(id) else {
+        return;
+    };
+    let (Some(at), Some([yaw, _]), Some(level)) = (e.position(&*host), e.rotation(&*host), e.level(&*host)) else {
+        return;
+    };
+    let (sin, cos) = f64::from(yaw).to_radians().sin_cos();
+    // Facing (-sin, cos): behind it, the other way.
+    let behind = [at[0] + sin * DUST_BEHIND, at[1] + 0.2, at[2] - cos * DUST_BEHIND];
+    let ground = [
+        behind[0].floor() as i32,
+        (at[1] - 0.5).floor() as i32,
+        behind[2].floor() as i32,
+    ];
+    if let (Some(state), Some(k)) = (
+        level.block_state(&*host, ground),
+        creature::particles::key("minecraft:block"),
+    ) {
+        level.send_particles(
+            host,
+            &mod_api::ParticleOptions::simple(k),
+            Some(state),
+            behind,
+            DUST_SPREAD,
+            0.15,
+            DUST,
+        );
+    }
+    creature::particles::puff(
+        host,
+        level,
+        "minecraft:poof",
+        [behind[0], behind[1] + 0.3, behind[2]],
+        0.8,
+        2,
+    );
+}
 
 #[derive(Debug, Default)]
 pub(crate) struct Charge {
@@ -52,6 +119,7 @@ impl Behaviour for Charge {
         };
         if self.ticks == 0 {
             creature::sounds::queue(m.id, TRUMPET, 1.5, 0.9 + m.random.next_float() * 0.2);
+            set_charging(m.id, true);
         }
         self.ticks += 1;
         let (dx, dz) = (t[0] - m.position.x, t[2] - m.position.z);
@@ -60,6 +128,7 @@ impl Behaviour for Charge {
         m.yaw = yaw;
         m.body_yaw = yaw;
         m.head_yaw = yaw;
+        crate::steered(m.id, m.yaw);
         if across <= REACH || self.ticks >= LONGEST {
             if across <= REACH {
                 BLOWS.locked().insert(m.id, who);
@@ -70,7 +139,7 @@ impl Behaviour for Charge {
         m.stop_walking = true;
         m.velocity.x = dx / across * SPEED;
         m.velocity.z = dz / across * SPEED;
-        crate::hop(m, cx, [dx, dz]);
+        crate::step_up(m, cx, [dx, dz]);
     }
 
     fn stop(&mut self, m: &mut Body, _: &World<'_>) {
@@ -83,12 +152,18 @@ impl Behaviour for Charge {
 impl Charge {
     /// The charge over: its target let go, its cooldown begun.
     fn done(&mut self, m: &mut Body) {
+        set_charging(m.id, false);
         creature::anger::forget(m.id);
         self.ticks = 0;
         self.cooldown = COOLDOWN;
         m.velocity.x = 0.0;
         m.velocity.z = 0.0;
     }
+}
+
+/// A blow from its charge forward under its rider (`gear::Ride`), on `target`, for its tick to deal (`strike`).
+pub(crate) fn land(elephant: u32, target: u32) {
+    BLOWS.locked().insert(elephant, target);
 }
 
 /// Players hit, and by whom (an entity id), for the elephant they ride (from the damage hook, which can't look up a

@@ -20,14 +20,16 @@ mod tame;
 mod trumpet;
 
 use std::sync::Arc;
+use std::time::Instant;
 
 use creature::bestiary::{Fact, Species};
 use creature::state::EntityMap;
 use mod_api::{
-    BlockEntityDrawContext, EntityInteractEvent, EntityJoinLevelEvent, EntityMountEvent, EntityRenderState,
-    EntityRenderer, EntityTickPostEvent, Flow, GoalSpec, HitHost, Hooks, Host, HostSide, InteractionResult,
-    LivingDeathEvent, LivingDropsEvent, LivingIncomingDamageEvent, MobSpawnPlacementCheckEvent,
-    RegisterEntityRenderersEvent, Registrar, RegistrationContext, ServerHost, SoundSource, SpawnCheck,
+    BlockEntityDrawContext, CameraDistanceEvent, ClientHost, EntityInteractEvent, EntityJoinLevelEvent,
+    EntityMountEvent, EntityRenderState, EntityRenderer, EntityTickPostEvent, Flow, GoalSpec, HitHost, Hooks, Host,
+    HostSide, InteractionResult, LivingDeathEvent, LivingDropsEvent, LivingIncomingDamageEvent,
+    MobSpawnPlacementCheckEvent, RegisterEntityRenderersEvent, Registrar, RegistrationContext, ServerHost, SoundSource,
+    SpawnCheck,
 };
 
 pub const ELEPHANT: &str = "elephant:elephant";
@@ -51,7 +53,7 @@ const OUTLINE: creature::pick::Outline = creature::pick::Outline {
 };
 /// Its health and pace, as its content file sets them, until its own stats are rolled (SPECS §2).
 const HEALTH: f64 = 50.0;
-const SPEED: f64 = 0.16;
+const SPEED: f64 = 0.24;
 /// Its own stats (SPECS §2, the library's `creature::stats`): its maximum health, and its walking speed's share.
 const STATS: creature::stats::Ranges = creature::stats::Ranges {
     health: (40.0, 60.0),
@@ -245,6 +247,8 @@ struct Frame {
     walk: f32,
     speed: f32,
     age: f32,
+    /// How far into its charge pose it is: 0 not charging, 1 charging (eased in and out, `charge_pose`).
+    charge: f32,
 }
 
 impl Frame {
@@ -254,8 +258,28 @@ impl Frame {
             walk: mob.map_or(0.0, |m| m.walk_animation_pos),
             speed: mob.map_or(0.0, |m| m.walk_animation_speed),
             age: entity.age,
+            charge: charge_pose(entity.id, entity.age),
         }
     }
+}
+
+/// How long it takes to go into its charge pose and out of it (ticks of its age).
+const CHARGE_EASE: f32 = 6.0;
+
+/// When each elephant last started or stopped charging (its age then) and which, for its drawing (single player).
+static CHARGE_SINCE: EntityMap<(f32, bool)> = EntityMap::new();
+
+/// How far into its charge pose elephant `id` is at `age`: eased toward 1 while it charges, back to 0 after.
+fn charge_pose(id: u32, age: f32) -> f32 {
+    let on = charge::charging(id);
+    let mut all = CHARGE_SINCE.locked();
+    let since = all.entry(id).or_insert((age - CHARGE_EASE, on));
+    if since.1 != on || age < since.0 {
+        *since = (age, on);
+    }
+    let t = ((age - since.0) / CHARGE_EASE).clamp(0.0, 1.0);
+    let t = t * t * (3.0 - 2.0 * t);
+    if on { t } else { 1.0 - t }
 }
 
 /// Its walk (SPECS §2): an elephant's, one foot at a time, hind left, front left, hind right, front right, each a
@@ -279,6 +303,15 @@ fn leg(u: f32) -> f32 {
     }
 }
 
+/// Its charge pose (SPECS §2, §3): its head lowered and thrust forward with its tusks, its trunk curled up and forward
+/// over them, its ears spread wide, its tail up, its body leaning in, its strides longer (degrees, at full charge).
+const CHARGE_HEAD: f32 = 16.0;
+const CHARGE_TRUNK: f32 = -55.0;
+const CHARGE_EARS: f32 = 40.0;
+const CHARGE_TAIL: f32 = 45.0;
+const CHARGE_LEAN: f32 = 5.0;
+const CHARGE_STRIDE: f32 = 1.4;
+
 /// How it holds itself this frame (SPECS §2): its walk (`leg`), the body dipping and rolling with it; its ears fanning
 /// slowly, now and then a wide flap; its trunk swaying and swinging as it walks; its tail flicking; its head nodding
 /// with its steps (its tusks and trunk, beside its head in the model, with it: the whole elephant turns rather than its
@@ -286,7 +319,9 @@ fn leg(u: f32) -> f32 {
 fn pose(name: &str, now: &Frame) -> [f32; 3] {
     let amount = (now.speed / FULL_STRIDE_AT).min(1.0);
     let u = now.walk / STRIDE;
-    let swing = |offset: f32| -leg(u + offset) * LEG_SWING * amount;
+    let c = now.charge;
+    let stride = 1.0 + (CHARGE_STRIDE - 1.0) * c;
+    let swing = |offset: f32| -leg(u + offset) * LEG_SWING * amount * stride;
     let tau = std::f32::consts::TAU;
     // Four footfalls a stride: a dip at each; its weight on its left feet for the first half, its right the second.
     let dip = (u * 4.0 * tau).cos() * 1.5 * amount;
@@ -301,18 +336,64 @@ fn pose(name: &str, now: &Frame) -> [f32; 3] {
         "leg_front_left" => [swing(0.25), 0.0, 0.0],
         "leg_back_right" => [swing(0.5), 0.0, 0.0],
         "leg_front_right" => [swing(0.75), 0.0, 0.0],
-        "body" => [dip, 0.0, roll],
-        "head" | "tusk_left" | "tusk_right" => [nod, 0.0, 0.0],
-        "ear_left" => [0.0, fan, 0.0],
-        "ear_right" => [0.0, -fan, 0.0],
+        "body" => [dip + CHARGE_LEAN * c, 0.0, roll * (1.0 - c)],
+        "head" | "tusk_left" | "tusk_right" => [nod + CHARGE_HEAD * c, 0.0, 0.0],
+        "ear_left" => [0.0, fan * (1.0 - c) + CHARGE_EARS * c, 0.0],
+        "ear_right" => [0.0, -(fan * (1.0 - c) + CHARGE_EARS * c), 0.0],
         "trunk" => [
-            nod + (u * tau).cos() * 8.0 * amount + (now.age * 0.04).sin() * 3.0,
+            (nod + (u * tau).cos() * 8.0 * amount + (now.age * 0.04).sin() * 3.0) * (1.0 - c)
+                + (CHARGE_HEAD + CHARGE_TRUNK) * c,
             0.0,
-            sway,
+            sway * (1.0 - c),
         ],
-        "tail" => [10.0 + amount * 10.0, 0.0, (now.age * 0.12).sin() * 12.0],
+        "tail" => [
+            (10.0 + amount * 10.0) * (1.0 - c) + CHARGE_TAIL * c,
+            0.0,
+            (now.age * 0.12).sin() * 12.0 * (1.0 - c * 0.7),
+        ],
         _ => [0.0; 3],
     }
+}
+
+/// How fast its drawn facing follows its heading (a share of the way a tick of its age: about a fifth of a second to
+/// turn).
+const TURN_FOLLOW: f32 = 0.25;
+
+/// Each elephant's facing as last drawn, and its age then (single player: the renderer's own).
+static DRAWN: EntityMap<(f32, f32)> = EntityMap::new();
+
+/// The heading its own behaviours (ridden, charging, fleeing) last gave each elephant, and when (single player: the
+/// renderer reads it). Neither its body's turn as a client sees it (turned toward where it slides) nor its head's
+/// (its vanilla goals turn its head alone: to look at its own rider, the nearest player) are its way.
+static HEADING: EntityMap<(f32, Instant)> = EntityMap::new();
+/// How long a heading given is drawn after it was last given (seconds): it is given every tick while steered.
+const HEADING_FOR: f32 = 0.25;
+
+/// From a behaviour steering elephant `id` this tick: its heading (degrees).
+pub(crate) fn steered(id: u32, yaw: f32) {
+    HEADING.locked().insert(id, (yaw, Instant::now()));
+}
+
+/// The way elephant `id` is drawn facing at `age`: the heading its behaviours give it while they steer it, else its
+/// body's turn, followed smoothly: over a fifth of a second, a few ticks' swing is gone, and a turn barely slower.
+fn facing(id: u32, age: f32, body_rot: f32) -> f32 {
+    let given = HEADING
+        .locked()
+        .get(&id)
+        .copied()
+        .filter(|(_, at)| at.elapsed().as_secs_f32() < HEADING_FOR);
+    let target = given.map_or(body_rot, |(yaw, _)| yaw);
+    let mut all = DRAWN.locked();
+    let (drawn, at) = all.entry(id).or_insert((target, age));
+    let ticks = (age - *at).clamp(0.0, 20.0);
+    let share = 1.0 - (1.0 - TURN_FOLLOW).powf(ticks);
+    let mut turn = (target - *drawn).rem_euclid(360.0);
+    if turn > 180.0 {
+        turn -= 360.0;
+    }
+    *drawn += turn * share;
+    *at = age;
+    *drawn
 }
 
 /// Its own model, posed (`pose`), without the gear it doesn't wear.
@@ -323,6 +404,11 @@ impl EntityRenderer for Draw {
         let mob = entity.living.as_ref();
         draw.push();
         creature::model::living_pose(draw, entity);
+        // Turned as `facing` says rather than by its body's turn alone (`living_pose`'s).
+        if let Some(m) = mob.filter(|_| entity.id != creature::model::IN_A_SCREEN) {
+            let yaw = facing(entity.id, entity.age, m.body_rot);
+            draw.rotate_about([0.0, 1.0, 0.0], m.body_rot - yaw, [0.0, 0.0, 0.0]);
+        }
         // Its scale is for its box only (its client box, `creature::mob::scale_client_box`, and its stage's size): the
         // model keeps its size, each stage's its own.
         let scale = mob.map_or(1.0, |m| m.scale);
@@ -365,26 +451,55 @@ impl EntityRenderer for Draw {
     }
 }
 
-/// Moving itself (ridden, charging, fleeing) along `dir`, it climbs a step of one block: on the ground, with a block
-/// at its feet just past its front edge and room over it, it hops (the game's step height lifts a creature this wide
-/// only where all its box fits at once).
-pub(crate) fn hop(m: &mut creature::body::Body, cx: &creature::body::World<'_>, dir: [f64; 2]) {
+/// Moving itself (ridden, charging, fleeing) along `dir`: the game's step height (`STEP`, set as it joins) carries it
+/// up a step of one block as it walks, without a jump. Where that can't (its box, this wide, fits only partly over the
+/// step), stuck going roughly forward against a block with room over it for `STUCK_FOR` ticks, it hops.
+pub(crate) fn step_up(m: &mut creature::body::Body, cx: &creature::body::World<'_>, dir: [f64; 2]) {
     let len = dir[0].hypot(dir[1]);
     if !m.on_ground || len < 1e-3 {
         return;
     }
+    // Only going forward (not sideways along a wall, where the step would be beside it): the block before its face.
+    let (sin, cos) = f64::from(m.yaw).to_radians().sin_cos();
+    let facing = [-sin, cos];
+    if (dir[0] * facing[0] + dir[1] * facing[1]) / len < HOP_AHEAD {
+        return;
+    }
     let reach = f64::from(SIZE.width) / 2.0 * Stage::of(m.id).size() + 0.4;
-    let x = (m.position.x + dir[0] / len * reach).floor() as i32;
-    let z = (m.position.z + dir[1] / len * reach).floor() as i32;
+    let x = (m.position.x + facing[0] * reach).floor() as i32;
+    let z = (m.position.z + facing[1] * reach).floor() as i32;
     let y = m.position.y.floor() as i32;
     let open = |p: [i32; 3]| creature::creep::passable(cx, p);
-    if !open([x, y, z]) && open([x, y + 1, z]) && open([x, y + 2, z]) {
+    let step = !open([x, y, z]) && open([x, y + 1, z]) && open([x, y + 2, z]);
+    let here = m.position.array();
+    let stuck = {
+        let mut all = STUCK.locked();
+        let (at, ticks) = all.entry(m.id).or_insert((here, 0));
+        let moved = (here[0] - at[0]).hypot(here[2] - at[2]);
+        *ticks = if step && moved < STUCK_MOVE { *ticks + 1 } else { 0 };
+        *at = here;
+        *ticks >= STUCK_FOR
+    };
+    if stuck {
         m.velocity.y = HOP;
+        STUCK.locked().remove(&m.id);
     }
 }
 
-/// Its hop up a step (blocks a tick up: a little over a block).
+/// How nearly forward it must be going to step up (the cosine of the angle between its way and its facing).
+const HOP_AHEAD: f64 = 0.7;
+/// Its hop up a step where its step height (`STEP`) can't carry it (blocks a tick up), and after how long stuck against
+/// one (ticks; moving less than `STUCK_MOVE` blocks a tick).
 const HOP: f64 = 0.5;
+const STUCK_FOR: i32 = 4;
+const STUCK_MOVE: f64 = 0.02;
+
+/// Where each elephant was last tick and for how many ticks it has been stuck against a step.
+static STUCK: EntityMap<([f64; 3], i32)> = EntityMap::new();
+
+/// How far behind its rider's eyes the camera stands in third person while they ride one (blocks; the game's own is
+/// 4).
+const RIDDEN_CAMERA: f32 = 12.0;
 
 /// In water as a horse (SPECS §2): where the water is shallower than its eyes it wades along the bottom; deeper, its
 /// eyes under, it rises (`RISE` a tick, at most `RISE_MOST`) and swims with its head out, and its riders fall off. It
@@ -470,7 +585,11 @@ impl Hooks for Elephant {
         );
         let _ = r.modify_entity_attributes(
             ELEPHANT,
-            vec![("minecraft:knockback_resistance".into(), Some(KNOCKBACK_RESISTANCE))],
+            vec![
+                ("minecraft:knockback_resistance".into(), Some(KNOCKBACK_RESISTANCE)),
+                // Its step height in its row, which its join sets (`STEP`): without it there, the join's is lost.
+                ("minecraft:step_height".into(), Some(STEP)),
+            ],
         );
         let trumpet = r.item_key(trumpet::TRUMPET);
         r.item_part(trumpet, trumpet::Trumpet);
@@ -482,6 +601,18 @@ impl Hooks for Elephant {
 
     fn register_entity_renderers(&self, _: &RegistrationContext, event: &mut RegisterEntityRenderersEvent<'_>) {
         event.renderers.register(ELEPHANT.into(), Arc::new(Draw));
+    }
+
+    /// Riding one, the third-person camera stands further back, to see the elephant whole and around it (SPECS §3).
+    fn camera_distance(&self, host: &dyn ClientHost, event: &mut CameraDistanceEvent<'_>) {
+        let riding = host
+            .local_player()
+            .and_then(|p| p.entity().vehicle(host))
+            .and_then(|v| v.kind(host))
+            .is_some_and(|k| k.id(host) == ELEPHANT);
+        if riding {
+            event.distance = event.distance.max(RIDDEN_CAMERA);
+        }
     }
 
     /// An elephant joining: its client box as tall as it is, and vanilla's goals for its wandering and looking about.
@@ -631,7 +762,7 @@ impl Hooks for Elephant {
                 vec![
                     Box::new(charge::Charge::default()),
                     Box::new(flee::Flee),
-                    Box::new(gear::Ride),
+                    Box::new(gear::Ride::default()),
                     Box::new(tame::Stay),
                     Box::new(tame::Roam::default()),
                     Box::new(tame::Eat),
@@ -640,6 +771,7 @@ impl Hooks for Elephant {
                 ]
             });
             charge::strike(host, id);
+            charge::dust(host, id);
             swim(host, id);
             charge::riders_hit(&*host, id);
             tame::eat(host, id);
@@ -651,6 +783,34 @@ impl Hooks for Elephant {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn its_drawn_facing_follows_its_heading_smoothly_the_short_way() {
+        let id = 9_000_001;
+        assert_eq!(facing(id, 0.0, 10.0), 10.0);
+        let after = facing(id, 1.0, 40.0);
+        assert!(after > 10.0 && after < 40.0, "a share of the way: {after}");
+        let id = 9_000_002;
+        facing(id, 0.0, 170.0);
+        let after = facing(id, 1.0, -170.0);
+        assert!(after > 170.0, "across 180, the short way: {after}");
+    }
+
+    #[test]
+    fn charging_it_lowers_its_head_trunk_forward_ears_spread() {
+        let calm = Frame::default();
+        let charging = Frame {
+            charge: 1.0,
+            ..Frame::default()
+        };
+        assert_eq!(pose("head", &charging)[0], CHARGE_HEAD);
+        assert!(
+            pose("trunk", &charging)[0] < pose("trunk", &calm)[0],
+            "trunk up and forward"
+        );
+        assert_eq!(pose("ear_left", &charging)[1], CHARGE_EARS);
+        assert_eq!(pose("tail", &charging)[0], CHARGE_TAIL);
+    }
 
     #[test]
     fn it_stands_still_at_rest_and_puts_one_foot_down_at_a_time() {
