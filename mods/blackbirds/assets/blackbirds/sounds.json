@@ -2,37 +2,48 @@
   "entity.blackbird.song": {
     "subtitle": "subtitles.entity.blackbird.song",
     "sounds": [
-      { "name": "minecraft:block.note_block.flute", "type": "event", "volume": 0.5 }
+      "blackbirds:blackbird/song1",
+      "blackbirds:blackbird/song2",
+      "blackbirds:blackbird/song3",
+      "blackbirds:blackbird/song4",
+      "blackbirds:blackbird/song5",
+      "blackbirds:blackbird/song6",
+      "blackbirds:blackbird/song7"
     ]
   },
   "entity.blackbird.call": {
     "subtitle": "subtitles.entity.blackbird.call",
     "sounds": [
-      { "name": "minecraft:entity.parrot.ambient", "type": "event", "pitch": 1.4, "volume": 0.6 }
+      "blackbirds:blackbird/call1",
+      "blackbirds:blackbird/call2",
+      "blackbirds:blackbird/call3"
     ]
   },
   "entity.blackbird.alarm": {
     "subtitle": "subtitles.entity.blackbird.alarm",
     "sounds": [
-      { "name": "minecraft:entity.parrot.ambient", "type": "event", "pitch": 1.8 }
+      "blackbirds:blackbird/alarm1",
+      "blackbirds:blackbird/alarm2"
     ]
   },
   "entity.blackbird.flap": {
     "subtitle": "subtitles.entity.blackbird.flap",
     "sounds": [
-      { "name": "minecraft:entity.parrot.fly", "type": "event", "volume": 0.6 }
+      "blackbirds:blackbird/flap1",
+      "blackbirds:blackbird/flap2"
     ]
   },
   "entity.blackbird.hurt": {
     "subtitle": "subtitles.entity.blackbird.hurt",
     "sounds": [
-      { "name": "minecraft:entity.parrot.hurt", "type": "event", "pitch": 1.3 }
+      "blackbirds:blackbird/hurt1",
+      "blackbirds:blackbird/hurt2"
     ]
   },
   "entity.blackbird.death": {
     "subtitle": "subtitles.entity.blackbird.death",
     "sounds": [
-      { "name": "minecraft:entity.parrot.death", "type": "event", "pitch": 1.3 }
+      "blackbirds:blackbird/death"
     ]
   }
 }

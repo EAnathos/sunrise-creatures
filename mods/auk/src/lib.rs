@@ -36,8 +36,9 @@ const SIZE: creature::mob::Size = creature::mob::Size {
     eye_height: 0.85,
 };
 
-/// Its sounds (SPECS §2): its croak, its quiet call while it rests, its splash in and out of the water; hurt and death
-/// are its entity type's. For now the game's own sounds stand in (`sounds.json`), until its CC0 recordings are chosen.
+/// Its sounds (SPECS §2, `sources/sounds.toml`, cut from CC0 freesound recordings of penguins, the great auk being
+/// extinct): its croak, its quiet call while it rests, its splash in and out of the water; hurt and death are its
+/// entity type's.
 pub(crate) const CROAK: &str = "auk:entity.auk.croak";
 pub(crate) const CALL: &str = "auk:entity.auk.call";
 pub(crate) const SPLASH: &str = "auk:entity.auk.splash";

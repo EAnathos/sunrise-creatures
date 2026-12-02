@@ -1,0 +1,188 @@
+# The blackbird's sounds, made by `cargo creature sounds blackbirds` from freesound downloads (all CC0, nothing to credit).
+# A downloaded file keeps the name freesound gives it: it is found by its number. Each clip: a slice of a source
+# (`start` and `length` in seconds of the output), resampled by `pitch`, faded out over `fade` seconds, `gain` in dB,
+# cut below `low_cut` Hz.
+out = "sounds/blackbird"
+
+[sources]
+song = 116791      # nigelcoop, Blackbird 252 (its phrases, the gaps between them shortened)
+alarm = 737204     # Sadiquecat, Black bird 1 (its alarm call)
+wings = 670509     # 2create, Huge wing flaps (the vulture's)
+
+
+# Its song: seven fluting phrases, played one after another while it sings.
+[[clip]]
+name = "song1"
+source = "song"
+start = 5.45
+length = 2.7
+pitch = 1.0
+fade = 0.3
+gain = -4.0
+low_cut = 1000.0
+
+[[clip]]
+name = "song2"
+source = "song"
+start = 9.75
+length = 2.25
+pitch = 1.0
+fade = 0.3
+gain = -4.0
+low_cut = 1000.0
+
+[[clip]]
+name = "song3"
+source = "song"
+start = 13.25
+length = 3.1
+pitch = 1.0
+fade = 0.3
+gain = -4.0
+low_cut = 1000.0
+
+[[clip]]
+name = "song4"
+source = "song"
+start = 22.6
+length = 1.65
+pitch = 1.0
+fade = 0.3
+gain = -4.0
+low_cut = 1000.0
+
+[[clip]]
+name = "song5"
+source = "song"
+start = 26.65
+length = 1.9
+pitch = 1.0
+fade = 0.3
+gain = -4.0
+low_cut = 1000.0
+
+[[clip]]
+name = "song6"
+source = "song"
+start = 51.6
+length = 1.65
+pitch = 1.0
+fade = 0.3
+gain = -4.0
+low_cut = 1000.0
+
+[[clip]]
+name = "song7"
+source = "song"
+start = 57.35
+length = 1.9
+pitch = 1.0
+fade = 0.3
+gain = -4.0
+low_cut = 1000.0
+
+
+# Its call: a chink or two.
+[[clip]]
+name = "call1"
+source = "alarm"
+start = 0.9
+length = 0.45
+pitch = 1.0
+fade = 0.1
+gain = -6.0
+low_cut = 1000.0
+
+[[clip]]
+name = "call2"
+source = "alarm"
+start = 10.28
+length = 0.34
+pitch = 1.0
+fade = 0.1
+gain = -6.0
+low_cut = 1000.0
+
+[[clip]]
+name = "call3"
+source = "alarm"
+start = 1.45
+length = 0.3
+pitch = 1.0
+fade = 0.1
+gain = -6.0
+low_cut = 1000.0
+
+
+# Its alarm as it takes off: a run of chinks.
+[[clip]]
+name = "alarm1"
+source = "alarm"
+start = 0.25
+length = 1.7
+pitch = 1.0
+fade = 0.3
+gain = -3.0
+low_cut = 1000.0
+
+[[clip]]
+name = "alarm2"
+source = "alarm"
+start = 10.2
+length = 1.4
+pitch = 1.0
+fade = 0.3
+gain = -3.0
+low_cut = 1000.0
+
+
+# Its wing beats: the vulture's recording, much higher for a small bird.
+[[clip]]
+name = "flap1"
+source = "wings"
+start = 1.0
+length = 0.3
+pitch = 1.5
+fade = 0.1
+gain = -10.0
+
+[[clip]]
+name = "flap2"
+source = "wings"
+start = 2.42
+length = 0.35
+pitch = 1.5
+fade = 0.1
+gain = -10.0
+
+
+# Hurt and dying: a sharp chink higher when hurt, a lower one for its death.
+[[clip]]
+name = "hurt1"
+source = "alarm"
+start = 10.68
+length = 0.2
+pitch = 1.15
+fade = 0.08
+gain = -3.0
+low_cut = 1000.0
+
+[[clip]]
+name = "hurt2"
+source = "alarm"
+start = 0.95
+length = 0.18
+pitch = 1.2
+fade = 0.08
+gain = -3.0
+low_cut = 1000.0
+
+[[clip]]
+name = "death"
+source = "alarm"
+start = 10.3
+length = 0.5
+pitch = 0.8
+fade = 0.25
+gain = -3.0
+low_cut = 1000.0

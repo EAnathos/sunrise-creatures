@@ -2,31 +2,37 @@
   "entity.auk.croak": {
     "subtitle": "subtitles.entity.auk.croak",
     "sounds": [
-      { "name": "minecraft:entity.frog.ambient", "type": "event", "pitch": 0.7 }
+      "auk:auk/croak1",
+      "auk:auk/croak2",
+      "auk:auk/croak3",
+      "auk:auk/croak4"
     ]
   },
   "entity.auk.call": {
     "subtitle": "subtitles.entity.auk.call",
     "sounds": [
-      { "name": "minecraft:entity.frog.ambient", "type": "event", "pitch": 0.9, "volume": 0.4 }
+      "auk:auk/call1",
+      "auk:auk/call2"
     ]
   },
   "entity.auk.splash": {
     "subtitle": "subtitles.entity.auk.splash",
     "sounds": [
-      { "name": "minecraft:entity.generic.splash", "type": "event", "volume": 0.5 }
+      "auk:auk/splash1",
+      "auk:auk/splash2"
     ]
   },
   "entity.auk.hurt": {
     "subtitle": "subtitles.entity.auk.hurt",
     "sounds": [
-      { "name": "minecraft:entity.parrot.hurt", "type": "event", "pitch": 0.6 }
+      "auk:auk/hurt1",
+      "auk:auk/hurt2"
     ]
   },
   "entity.auk.death": {
     "subtitle": "subtitles.entity.auk.death",
     "sounds": [
-      { "name": "minecraft:entity.parrot.death", "type": "event", "pitch": 0.6 }
+      "auk:auk/death"
     ]
   }
 }

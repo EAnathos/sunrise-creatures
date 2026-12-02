@@ -322,14 +322,16 @@ impl Behaviour for Roost {
 
 /// Its song (SPECS §2): when, how long a song lasts and the rest between two (ticks), and how often a wild one starts
 /// one when it may (one tick in so many; near its friend, a befriended one more readily).
-const SONG_FOR: (i32, i32) = (100, 220);
+const SONG_FOR: (i32, i32) = (180, 420);
 const SONG_REST: (i32, i32) = (200, 600);
 const SING_ONE_IN: i32 = 120;
 const SING_NEAR_FRIEND_ONE_IN: i32 = 40;
-/// The gaps between its notes (ticks).
-const NOTE_EVERY: (i32, i32) = (4, 9);
-/// The pitches of its phrases: a fluting run, each bird its own way through them.
-const NOTES: [f32; 8] = [0.94, 1.06, 1.19, 1.26, 1.41, 1.33, 1.12, 1.0];
+/// From one phrase to the next (ticks: a phrase lasts 1.6 to 3 seconds, then a short pause), and how long its beak
+/// moves with one.
+const PHRASE_EVERY: (i32, i32) = (55, 85);
+const PHRASE_FOR: i32 = 40;
+/// How far each bird's voice is from the recording's (its own pitch, a fraction either way).
+const VOICE: f32 = 0.05;
 
 /// Whether it is singing time: around sunrise and sunset, and for a while after rain.
 fn song_time(m: &Body, cx: &World<'_>) -> bool {
@@ -340,14 +342,20 @@ fn song_time(m: &Body, cx: &World<'_>) -> bool {
     (dawn || dusk || after_rain) && !cx.raining
 }
 
-/// Singing on its perch (SPECS §2): a run of fluting notes, its beak opening with each (`crate::pose`), a note
-/// particle over it; then a rest.
+/// Singing on its perch (SPECS §2): fluting phrases one after another (`SONG`, a phrase at random each time, in its
+/// own voice), its beak moving with each (`crate::pose`), a note particle over it; then a rest.
 #[derive(Debug, Default)]
 struct Sing {
     left: i32,
     rest: i32,
-    next_note: i32,
-    note: usize,
+    next_phrase: i32,
+    /// The ticks left of its beak moving with the phrase it sings.
+    beak: i32,
+}
+
+/// Bird `id`'s own pitch.
+fn voice(id: u32) -> f32 {
+    1.0 + ((id % 11) as f32 / 10.0 - 0.5) * 2.0 * VOICE
 }
 
 impl Behaviour for Sing {
@@ -374,9 +382,7 @@ impl Behaviour for Sing {
             return false;
         }
         self.left = m.random.between(SONG_FOR);
-        self.next_note = 0;
-        self.note = m.random.next_int_bound(NOTES.len() as i32).unwrap_or(0) as usize;
-        set(&SINGING, m.id, true);
+        self.next_phrase = 0;
         true
     }
     fn stop(&mut self, m: &mut Body, _: &World<'_>) {
@@ -391,25 +397,23 @@ impl Behaviour for Sing {
             self.end(m);
             return;
         }
-        self.next_note -= 1;
-        if self.next_note > 0 {
+        self.beak -= 1;
+        set(&SINGING, m.id, self.beak > 0);
+        self.next_phrase -= 1;
+        if self.next_phrase > 0 {
             return;
         }
-        self.next_note = m.random.between(NOTE_EVERY);
-        // On along its run, now and then back a step or two: its own phrases.
-        let step = match m.random.next_int_bound(5) {
-            Some(0) => NOTES.len() - 2,
-            Some(1) => NOTES.len() - 1,
-            _ => 1,
-        };
-        self.note = (self.note + step) % NOTES.len();
-        creature::sounds::queue(m.id, SONG, 0.8, NOTES[self.note]);
+        self.next_phrase = m.random.between(PHRASE_EVERY);
+        self.beak = PHRASE_FOR;
+        set(&SINGING, m.id, true);
+        creature::sounds::queue(m.id, SONG, 1.0, voice(m.id));
         queue(Action::Note { bird: m.id });
     }
 }
 
 impl Sing {
     fn end(&mut self, m: &mut Body) {
+        self.beak = 0;
         if self.left > 0 || singing(m.id) {
             self.rest = m.random.between(SONG_REST);
         }

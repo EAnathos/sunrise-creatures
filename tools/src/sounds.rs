@@ -1,5 +1,5 @@
 //! Makes a mod's sounds from freesound downloads, as its `sources/sounds.toml` says: its sources (freesound numbers) and
-//! its clips (a slice of a source, pitch, fade, gain). The sources are CC0 (public domain: nothing to credit).
+//! its clips (a slice of a source, pitch, fade, gain, the frequencies cut under `low_cut`). The sources are CC0 (public domain: nothing to credit).
 //!
 //! The downloaded files keep the name freesound gives them (`740195__el_boss__goose-hiss.wav`): they are found by
 //! their number, in `sounds-src/` or the folder given. Output: `assets/<mod>/<out>/*.ogg` (`out` from the
@@ -35,6 +35,9 @@ struct Clip {
     fade: f64,
     #[serde(default)]
     gain: f64,
+    /// Below this many Hz the clip is cut (a recording's drone of wind or sea: the auk's penguin colony); 60 by default.
+    #[serde(default = "default_low_cut")]
+    low_cut: f64,
 }
 
 fn one() -> f64 {
@@ -43,6 +46,10 @@ fn one() -> f64 {
 
 fn default_fade() -> f64 {
     0.15
+}
+
+fn default_low_cut() -> f64 {
+    60.0
 }
 
 pub fn run(module: &str, folder: Option<&str>) -> crate::Result {
@@ -79,7 +86,7 @@ fn find(folder: &Path, number: u32) -> crate::Result<PathBuf> {
         .ok_or_else(|| format!("freesound sound {number} is missing from {}", folder.display()))
 }
 
-/// The ffmpeg filters that make `clip`: its slice, its pitch, a low cut, normalized loudness, its gain and its fade.
+/// The ffmpeg filters that make `clip`: its slice, its pitch, its low cut, normalized loudness, its gain and its fade.
 fn filters(clip: &Clip) -> Vec<String> {
     let mut filters = vec![format!(
         "atrim=start={}{}",
@@ -93,7 +100,7 @@ fn filters(clip: &Clip) -> Vec<String> {
     // slower and lower than `pitch` says.
     filters.push("aresample=44100".into());
     filters.push(format!("asetrate=44100*{},aresample=44100", clip.pitch));
-    filters.push("highpass=f=60".into());
+    filters.push(format!("highpass=f={}", clip.low_cut));
     filters.push("loudnorm=I=-16:TP=-1.5".into());
     if clip.gain != 0.0 {
         filters.push(format!("volume={}dB", clip.gain));
@@ -168,6 +175,7 @@ mod tests {
             pitch,
             fade: 0.2,
             gain: -6.0,
+            low_cut: 60.0,
         }
     }
 

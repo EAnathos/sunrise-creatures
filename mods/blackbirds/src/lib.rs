@@ -40,9 +40,8 @@ const SIZE: creature::mob::Size = creature::mob::Size {
     eye_height: 0.4,
 };
 
-/// Its sounds (SPECS §2): its song (a note at a time, at its own pitch), its chirp, its alarm chatter as it takes off,
-/// its wing beats; hurt and death are its entity type's. For now the game's own sounds stand in (`sounds.json`), until
-/// its CC0 recordings are chosen.
+/// Its sounds (SPECS §2, `sources/sounds.toml`, cut from CC0 freesound recordings): its song (a phrase at a time, in its
+/// own voice), its call, its alarm chatter as it takes off, its wing beats; hurt and death are its entity type's.
 pub(crate) const SONG: &str = "blackbirds:entity.blackbird.song";
 pub(crate) const CALL: &str = "blackbirds:entity.blackbird.call";
 const ALARM: &str = "blackbirds:entity.blackbird.alarm";

@@ -32,11 +32,13 @@ to go through.
   garden's (`Hunter::wild_only`, common §3.7), roosting in leaves at night, berry bushes' thorns sparing it, cats and
   foxes hunting wild ones, befriending with thrown sweet berries, following, staying and the whistle (§3), and the
   guide's page with both looks (§5). It sings more readily near its friend.
-- **Stand-ins**: its sounds are the game's own (its song a run of flute notes at its own pitches, a parrot's chirp,
-  alarm, wings, hurt and death) until its CC0 recordings are chosen; its raw and cooked blackbird icons are the
-  toucan's, to be drawn (the spawn egg is its own: black, with the male's orange-yellow spots).
+- **Sounds** (`sources/sounds.toml`, CC0 freesound recordings): seven phrases of a blackbird's song (nigelcoop), sung one
+  after another in each bird's own voice, a little higher or lower; its call, alarm, hurt and death cut from a
+  blackbird's alarm "chinks" (Sadiquecat); its wings the vulture's recording, much higher.
+- **Stand-ins**: its raw and cooked blackbird icons are the toucan's, to be drawn (the spawn egg is its own: black,
+  with the male's orange-yellow spots).
 
-Next: the rest of §7 in game, then its sounds and its meat icons.
+Next: the rest of §7 in game, then its meat icons.
 
 ## 1. Technical context
 

@@ -24,12 +24,15 @@ Playable, released (0.1.0): seen in game on a frozen ocean (its page's picture);
   fish of its own, fleeing players, foxes and wolves (each at its own angle, so a group scatters), roaming across the
   water, resting at night, foxes and wolves hunting wild ones (the library's `prey`), befriending with a thrown fish,
   following, staying and the whistle (§3), and the guide's page (§5). Each picks its own spot among the nearer ones
-  when it makes for the sea or the shore, and its own first dive. Its poses: upright and waddling, lying forward on the water with its head level, pointing down in a dive.
-- **Stand-ins**: its sounds are the game's own (a low frog's croak, a splash, a parrot's hurt and death) until Q11
-  picks its CC0 recordings; its raw and cooked auk icons are the seagull's, to be drawn (the spawn egg is its own: black
-  above, its white breast curving up, two white patches).
+  when it makes for the sea or the shore, and its own first dive. Its poses: upright and waddling, lying forward on
+  the water with its head level, pointing down in a dive.
+- **Sounds** (`sources/sounds.toml`, CC0 freesound recordings): the great auk is extinct, so its croak, quiet call,
+  hurt and death are penguins' (a colony's brays and soft pips, its drone of wind and sea cut out, and a squeak), its
+  splashes the seagull's.
+- **Stand-ins**: its raw and cooked auk icons are the seagull's, to be drawn (the spawn egg is its own: black above,
+  its white breast curving up, two white patches).
 
-Next: the rest of §7 in game, then its sounds and its meat icons.
+Next: the rest of §7 in game, then its meat icons.
 
 ## 1. Technical context
 
@@ -67,8 +70,8 @@ Next: the rest of §7 in game, then its sounds and its meat icons.
   wings held close, then **dives for fish**: a short plunge, a moment underwater, and it surfaces with a raw cod or
   salmon and swallows it. It returns to the shore to rest, and at night it rests on rocks. It calls now and then with
   a short croak, louder when it takes to the water. It flees from players who come within 6 blocks.
-- **Sounds** ❓: a croak, a splash on entering and leaving the water, and a quiet call while resting, from freesound
-  (CC0, listed in `sources/sounds.toml`).
+- **Sounds** ✅: a croak, a splash on entering and leaving the water, and a quiet call while resting, from freesound
+  (CC0, listed in `sources/sounds.toml`): penguins' calls (the great auk was never recorded) and the seagull's splashes.
 - **Predators** ✅: vanilla foxes and wolves stalk wild auks; no new predator system is needed.
 
 ## 3. Player interactions ✅
@@ -134,4 +137,5 @@ Once implemented, test in a survival world with `creature` and `auk` enabled:
 - ~~Q9: Are the drops and food values in §4 right?~~ Yes: 0 to 2 feathers, 1 raw auk (cooked when burned), increased by
   Looting, with the series' ordinary meat values.
 - ~~Q10: Are the three bestiary facts in §5 the ones worth recording?~~ Yes: `Dive`, `Fish` and `Float`.
-- Q11: Which CC0 recordings should the croak, the splashes and the quiet resting call use in `sources/sounds.toml`?
+- ~~Q11: Which CC0 recordings should the croak, the splashes and the quiet resting call use?~~ A penguin colony's brays
+  and pips and a penguin's squeak (al.barbosa, Breviceps), the seagull's splashes (paulprit) (§0).

@@ -1,0 +1,128 @@
+# The auk's sounds, made by `cargo creature sounds auk` from freesound downloads (all CC0, nothing to credit).
+# A downloaded file keeps the name freesound gives it: it is found by its number. Each clip: a slice of a source
+# (`start` and `length` in seconds of the output), resampled by `pitch`, faded out over `fade` seconds, `gain` in dB,
+# cut below `low_cut` Hz.
+out = "sounds/auk"
+
+[sources]
+colony = 150865    # al.barbosa, Penguin Colony at Danco Island at Antarctica Peninsula (the great auk is extinct: penguins,
+                   # its southern look-alikes, call much as it must have)
+squeak = 705839    # Breviceps, Penguin Squeak
+jump = 507091      # paulprit, Fish Jumping Splash 2 (the seagull's)
+release = 507094   # paulprit, Fish Splashing Release 1 (the seagull's)
+
+
+# Its croak: penguins' brays, lowered a little for a larger bird, the colony's drone of wind and sea cut out.
+[[clip]]
+name = "croak1"
+source = "colony"
+start = 12.15
+length = 1.45
+pitch = 0.9
+fade = 0.35
+gain = -3.0
+low_cut = 450.0
+
+[[clip]]
+name = "croak2"
+source = "colony"
+start = 13.85
+length = 0.6
+pitch = 0.9
+fade = 0.2
+gain = -3.0
+low_cut = 450.0
+
+[[clip]]
+name = "croak3"
+source = "colony"
+start = 14.65
+length = 0.6
+pitch = 0.9
+fade = 0.2
+gain = -3.0
+low_cut = 450.0
+
+[[clip]]
+name = "croak4"
+source = "colony"
+start = 61.2
+length = 0.7
+pitch = 0.9
+fade = 0.2
+gain = -3.0
+low_cut = 450.0
+
+
+# Its quiet call while it rests: a run of soft pips.
+[[clip]]
+name = "call1"
+source = "colony"
+start = 0.1
+length = 2.0
+pitch = 0.9
+fade = 0.4
+gain = -8.0
+low_cut = 450.0
+
+[[clip]]
+name = "call2"
+source = "colony"
+start = 105.8
+length = 1.6
+pitch = 0.9
+fade = 0.4
+gain = -8.0
+low_cut = 450.0
+
+
+# Into and out of the water.
+[[clip]]
+name = "splash1"
+source = "jump"
+start = 0.95
+length = 0.8
+pitch = 0.95
+fade = 0.3
+gain = -5.0
+
+[[clip]]
+name = "splash2"
+source = "release"
+start = 0.45
+length = 0.8
+pitch = 1.0
+fade = 0.3
+gain = -5.0
+
+
+# Hurt and dying: the squeak and a short bray higher when hurt, the long bray lower for its death.
+[[clip]]
+name = "hurt1"
+source = "squeak"
+start = 0.0
+length = 0.6
+pitch = 0.85
+fade = 0.15
+gain = -3.0
+low_cut = 300.0
+
+[[clip]]
+name = "hurt2"
+source = "colony"
+start = 13.85
+length = 0.35
+pitch = 1.15
+fade = 0.12
+gain = -3.0
+low_cut = 450.0
+
+[[clip]]
+name = "death"
+source = "colony"
+start = 12.15
+length = 1.6
+pitch = 0.8
+fade = 0.5
+gain = -3.0
+low_cut = 450.0
