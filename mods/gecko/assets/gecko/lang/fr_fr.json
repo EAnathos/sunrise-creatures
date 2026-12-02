@@ -1,0 +1,18 @@
+{
+  "entity.gecko.gecko": "Gecko",
+  "entity.gecko.gecko_egg": "Œuf de gecko",
+  "item.gecko.gecko_spawn_egg": "Œuf d'apparition de gecko",
+  "item.gecko.gecko_egg": "Œuf de gecko",
+  "item.gecko.raw_gecko": "Gecko cru",
+  "item.gecko.cooked_gecko": "Gecko cuit",
+  "bestiary.gecko.climb": "Grimpeur",
+  "bestiary.gecko.hunt": "Chasse",
+  "bestiary.gecko.friend": "Amitié",
+  "bestiary.gecko.hatch": "Éclosion",
+  "bestiary.gecko.item.raw_gecko.use": "Nourriture, comme le poulet cru ; se cuit en gecko cuit",
+  "bestiary.gecko.item.cooked_gecko.use": "Nourriture, comme le poulet cuit",
+  "bestiary.gecko.item.gecko_egg.use": "Posé au sol, éclot au bout d'un jour en un jeune gecko, votre ami",
+  "subtitles.entity.gecko.chirp": "Un gecko pépie",
+  "subtitles.entity.gecko.hurt": "Un gecko est blessé",
+  "subtitles.entity.gecko.death": "Un gecko meurt"
+}

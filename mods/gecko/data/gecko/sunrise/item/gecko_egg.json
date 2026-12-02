@@ -1,0 +1,9 @@
+{
+  "template": "minecraft:paper",
+  "components": {
+    "minecraft:item_model": "gecko:gecko_egg",
+    "minecraft:item_name": {
+      "translate": "item.gecko.gecko_egg"
+    }
+  }
+}

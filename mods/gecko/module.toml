@@ -1,5 +1,13 @@
 # The Gecko's description for the repository's tools (docs/ARCHITECTURE.md); not shipped in the mod.
 id = "gecko"
 name = "Gecko"
-status = "planned"
-creative = []
+status = "in progress"
+# Its items in the series' creative tab, in order.
+creative = [
+  "gecko:gecko_spawn_egg",
+  "gecko:gecko_egg",
+  "gecko:raw_gecko",
+  "gecko:cooked_gecko",
+]
+# Its Rust is built on Sunrise's mod_api.
+ported = true

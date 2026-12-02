@@ -1,0 +1,9 @@
+{
+  "template": "minecraft:chicken",
+  "components": {
+    "minecraft:item_model": "gecko:raw_gecko",
+    "minecraft:item_name": {
+      "translate": "item.gecko.raw_gecko"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": "gecko:raw_gecko",
+  "result": {
+    "id": "gecko:cooked_gecko"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

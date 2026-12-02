@@ -1,0 +1,14 @@
+{
+  "template": "minecraft:wandering_trader",
+  "attributes": {
+    "minecraft:max_health": 8.0,
+    "minecraft:movement_speed": 0.2
+  },
+  "sounds": {
+    "hurt": "gecko:entity.gecko.hurt",
+    "death": "gecko:entity.gecko.death",
+    "ambient": "none",
+    "step": "none"
+  },
+  "shadow_radius": 0.2
+}

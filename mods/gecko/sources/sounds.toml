@@ -1,0 +1,89 @@
+# The gecko's sounds, made by `cargo creature sounds gecko` from freesound downloads (all CC0, nothing to credit).
+# A downloaded file keeps the name freesound gives it: it is found by its number. Each clip: a slice of a source
+# (`start` and `length` in seconds of the output), resampled by `pitch`, faded out over `fade` seconds, `gain` in dB,
+# cut below `low_cut` Hz.
+out = "sounds/gecko"
+
+[sources]
+tokay = 351301     # mopedmetzger, gekko.mp3 (a tokay's "gek-ko")
+barking = 649685   # noisymichael, barking-gecko.wav (barking geckos' clicks, Namibia)
+croc = 511430      # iwanPlays, Tiny Croc Chirp
+
+# Its chirp: the tokay's call, higher for a small gecko, and the barking geckos' clicks.
+[[clip]]
+name = "chirp1"
+source = "tokay"
+start = 1.3
+length = 0.6
+pitch = 1.35
+fade = 0.2
+gain = -8.0
+low_cut = 200.0
+
+[[clip]]
+name = "chirp2"
+source = "tokay"
+start = 3.92
+length = 0.6
+pitch = 1.4
+fade = 0.2
+gain = -8.0
+low_cut = 200.0
+
+[[clip]]
+name = "chirp3"
+source = "tokay"
+start = 6.52
+length = 0.6
+pitch = 1.3
+fade = 0.2
+gain = -8.0
+low_cut = 200.0
+
+[[clip]]
+name = "chirp4"
+source = "barking"
+start = 0.85
+length = 0.8
+pitch = 1.0
+fade = 0.2
+gain = -8.0
+low_cut = 1000.0
+
+[[clip]]
+name = "chirp5"
+source = "barking"
+start = 18.3
+length = 1.0
+pitch = 1.0
+fade = 0.3
+gain = -8.0
+low_cut = 1000.0
+
+# Hurt: a sharp rising chirp; dying: three, lower.
+[[clip]]
+name = "hurt1"
+source = "croc"
+start = 0.43
+length = 0.17
+pitch = 1.25
+fade = 0.06
+gain = -4.0
+
+[[clip]]
+name = "hurt2"
+source = "croc"
+start = 0.95
+length = 0.18
+pitch = 1.2
+fade = 0.06
+gain = -4.0
+
+[[clip]]
+name = "death"
+source = "croc"
+start = 0.43
+length = 0.85
+pitch = 0.95
+fade = 0.3
+gain = -4.0

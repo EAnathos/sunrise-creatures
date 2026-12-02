@@ -2,8 +2,9 @@
 
 ![](../../docs/models/gecko-gecko-front.png)
 
-A mod of the [Sunrise Creatures](../../README.md) series, **planned**: a small green gecko with broad toe pads and a long,
-tapering tail. Its species, home and behaviour are still to be decided. **Requires**
-[Sunrise Creatures](https://playsunrise.net/mods/creature), the series' library.
+A mod of the [Sunrise Creatures](../../README.md) series, **in progress**: a small green gecko of warm lands that comes out
+at night, climbs walls and ceilings, hunts insects and licks its eye. Befriend one with a spider eye; a
+pair of friends lays eggs that hatch. **Requires** [Sunrise Creatures](https://playsunrise.net/mods/creature), the
+series' library.
 
-The first model blockout and design proposals are in [SPECS.md](SPECS.md).
+Not playable yet: coded, not yet tried in game. Its design is in [SPECS.md](SPECS.md).

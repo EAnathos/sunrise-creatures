@@ -1,0 +1,25 @@
+{
+  "entity.gecko.chirp": {
+    "subtitle": "subtitles.entity.gecko.chirp",
+    "sounds": [
+      "gecko:gecko/chirp1",
+      "gecko:gecko/chirp2",
+      "gecko:gecko/chirp3",
+      "gecko:gecko/chirp4",
+      "gecko:gecko/chirp5"
+    ]
+  },
+  "entity.gecko.hurt": {
+    "subtitle": "subtitles.entity.gecko.hurt",
+    "sounds": [
+      "gecko:gecko/hurt1",
+      "gecko:gecko/hurt2"
+    ]
+  },
+  "entity.gecko.death": {
+    "subtitle": "subtitles.entity.gecko.death",
+    "sounds": [
+      "gecko:gecko/death"
+    ]
+  }
+}
