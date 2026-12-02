@@ -32,17 +32,17 @@ mod talons;
 mod tame;
 mod wild;
 
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex};
 
 use creature::body::{Behaviour, Body, World};
 use creature::flight::{Controls, Flight, Wings};
 use creature::state::EntityMap;
 use creature::sync::Locked;
 use mod_api::{
-    BlockEntityDrawContext, ClientHost, ClientTickPostEvent, EntityInteractEvent, EntityJoinLevelEvent,
-    EntityMountEvent, EntityRenderState, EntityRenderer, EntityTickPostEvent, Flow, GoalSpec, HitHost, Hooks, HostSide,
-    InteractionResult, LivingDeathEvent, LivingIncomingDamageEvent, LivingRenderState, PayloadCodec, PayloadId,
-    RegisterEntityRenderersEvent, Registrar, RegistrationContext, ServerHost, SoundSource, ToServer,
+    BlockEntityDrawContext, EntityInteractEvent, EntityJoinLevelEvent, EntityMountEvent, EntityRenderState,
+    EntityRenderer, EntityTickPostEvent, Flow, GoalSpec, HitHost, Hooks, HostSide, InteractionResult, LivingDeathEvent,
+    LivingIncomingDamageEvent, LivingRenderState, RegisterEntityRenderersEvent, Registrar, RegistrationContext,
+    ServerHost, SoundSource,
 };
 
 pub const KIND: &str = "vulture:vulture";
@@ -220,7 +220,7 @@ impl Behaviour for Fly {
             ..Controls::DEFAULT
         };
         self.flight.tick(m, &controls, &WINGS);
-        if talons::take_press(r.player) {
+        if creature::ride::ability(r.player) {
             talons::toggle(m, cx);
         }
         talons::follow(m);
@@ -558,14 +558,6 @@ impl EntityRenderer for Draw {
     }
 }
 
-/// The talons key, sent from the client to the server.
-#[derive(PayloadCodec)]
-struct TalonsPress {
-    key: String,
-}
-
-static TALONS: OnceLock<ToServer<TalonsPress>> = OnceLock::new();
-
 #[mod_api::sunrise_mod]
 impl Hooks for Vulture {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
@@ -578,16 +570,6 @@ impl Hooks for Vulture {
         creature::bestiary::register(&BESTIARY);
         creature::bestiary::register_item(&RAW_PAGE);
         creature::bestiary::register_item(&COOKED_PAGE);
-        let mut payloads = r.payload_handlers();
-        let mut view = payloads.registrar("1");
-        // A press is the sender's: it moves only the vulture they ride.
-        let token = view.play_to_server_typed::<TalonsPress>(PayloadId("vulture:talons".into()), |_, cx| {
-            if let Ok(player) = cx.player() {
-                talons::press(player.uuid());
-            }
-            Ok(())
-        });
-        let _ = TALONS.set(token);
     }
 
     fn register_entity_renderers(&self, _: &RegistrationContext, event: &mut RegisterEntityRenderersEvent<'_>) {
@@ -651,13 +633,8 @@ impl Hooks for Vulture {
         }
         if let Some(player) = creature::mob::player_of(&*host, event.entity) {
             creature::ride::left(player);
-            talons::left(player);
         }
         Flow::Continue
-    }
-
-    fn player_logged_out(&self, _: &mut dyn ServerHost, event: &mut mod_api::PlayerLoggedOutEvent<'_>) {
-        talons::left(event.player);
     }
 
     /// Hits on and by its owner, for `defend`.
@@ -678,21 +655,6 @@ impl Hooks for Vulture {
             talons::release(event.entity);
         }
         Flow::Continue
-    }
-
-    /// The talons key (SPECS §6.4), sent to the server, where the ridden vulture takes it. A mod's own mapping is read
-    /// from its clicks (`consume_click`): `key_mapping_pre` tells only vanilla's.
-    fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
-        while host.consume_click(creature::keys::MOD_ID, talons::KEY) {
-            if let Some(token) = TALONS.get() {
-                let _ = token.send(
-                    host,
-                    &TalonsPress {
-                        key: talons::KEY.into(),
-                    },
-                );
-            }
-        }
     }
 
     fn entity_tick_post(&self, host: HostSide, event: &mut EntityTickPostEvent<'_>) {

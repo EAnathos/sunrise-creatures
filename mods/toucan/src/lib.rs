@@ -161,7 +161,9 @@ const SIT_DROP: f32 = 4.2 / 16.0;
 /// How sat toucan `id` is: 1 while it stays, 0 standing, between as it sits down or gets up. One staying since it
 /// was loaded sits.
 fn sitting(id: u32) -> f32 {
-    match TOLD.locked().get(&id).copied() {
+    // Copied out first: a `match` on the lock would hold it while the library's friend is asked.
+    let told = TOLD.locked().get(&id).copied();
+    match told {
         Some((at, staying)) => sit_at(at.elapsed().as_secs_f32(), staying),
         None => creature::friend::of(id).map_or(0.0, |f| if f.sitting() { 1.0 } else { 0.0 }),
     }

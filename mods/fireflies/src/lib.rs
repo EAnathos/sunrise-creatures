@@ -137,6 +137,14 @@ static SPAWNING: creature::flutter::Spawning = creature::flutter::Spawning {
     ..creature::flutter::Spawning::DEFAULT
 };
 
+/// Fireflies are prey of other mods' hunters (common/SPECS.md §3.7: the Gecko's, when it is installed); none of its own.
+static PREY: creature::prey::Prey = creature::prey::Prey {
+    kind: FIREFLY,
+    hunters: &[],
+    fact: None,
+    ..creature::prey::Prey::DEFAULT
+};
+
 #[derive(Default)]
 struct Fireflies;
 
@@ -185,6 +193,7 @@ impl EntityRenderer for Draw {
 impl Hooks for Fireflies {
     fn register(&self, _: &mut dyn Registrar, _: &RegistrationContext) {
         creature::flutter::register(FIREFLY, SIZE);
+        creature::prey::register(&PREY);
         creature::flutter::spawns(&SPAWNING);
         creature::jar::register(&IN_JAR);
         creature::bestiary::register(&BESTIARY);
@@ -201,7 +210,7 @@ impl Hooks for Fireflies {
 
     fn entity_tick_post(&self, host: HostSide, event: &mut EntityTickPostEvent<'_>) {
         creature::mob::each_ticked(host, event, |host, event| {
-            if event.kind != FIREFLY {
+            if event.kind != FIREFLY || creature::prey::tick(host, event.dimension, event.entity, FIREFLY) {
                 return;
             }
             creature::flutter::tick_post(host, event.dimension, event.kind, event.entity, || {

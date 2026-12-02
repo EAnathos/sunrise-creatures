@@ -4,7 +4,9 @@
 //! would), and eats it once it reaches it: the creature is gone, with no drop, and the players near learn the mod's
 //! fact. A creature in a jar or a bucket isn't in the world, so it is safe. A hunter of the series' mods (a seagull)
 //! isn't walked there: it goes for its prey itself (its flight), asking which one is its own (`quarry`). A mod can add
-//! its creature as a hunter of another mod's prey (`add_hunter`: the seagull, of the flying fish).
+//! its creature as a hunter of another mod's prey (`add_hunter`: the seagull, of the flying fish; the blackbird, of the
+//! worms; the gecko, of the insects and the worms). A hunter may spare a settled prey (`Hunter::wild_only`: a garden's
+//! worms, a settled ladybug).
 //!
 //! Single player: the hooks share the mob's id (as the rest of the series).
 use std::sync::Mutex;

@@ -89,6 +89,15 @@ pub fn scale_client_box(kind: &'static str) -> f32 {
     scale
 }
 
+/// `scale_client_box` with the client box's height given: for a creature much lower than its template (the gecko), a
+/// box its own height would be too narrow to hit (the template's width scaled as much), so a client gets one a little
+/// taller and about its width.
+pub fn scale_client_box_to(kind: &'static str, height: f32) -> f32 {
+    let scale = height / TEMPLATE_HEIGHT;
+    CLIENT_SCALE.locked().insert(kind, scale);
+    scale
+}
+
 /// The base scale `scale_client_box` gave `kind`, 1 for the others.
 pub fn client_box_scale(kind: &str) -> f32 {
     CLIENT_SCALE.locked().get(kind).copied().unwrap_or(1.0)

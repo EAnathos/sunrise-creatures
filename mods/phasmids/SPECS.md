@@ -77,6 +77,8 @@ night it walks about its tree. When it walks it **sways** side to
   the bestiary counts it (§4). Wild ones keep still while a player is within 6 blocks, unless spotted.
 - **Plays dead** (thanatosis): hit, or a player running into its tree, it **drops** to the ground with its legs folded
   and lies still for 10 to 20 s, then climbs back up to the nearest leaves. A dropped one is easy to catch.
+- **Prey** (common/SPECS.md §3.7): stick and leaf insects are the library's prey with no hunter of its own, so another mod's hunter can
+  add itself (the Gecko's, when it is installed, which spares settled ones); one eaten is gone, with no drop.
 - **Drops**: a stick insect drops 1 stick ✅; a leaf insect nothing.
 
 ## 4. Bestiary page ✅

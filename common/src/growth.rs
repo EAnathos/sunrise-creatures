@@ -4,6 +4,11 @@
 //! a baby, tamed to the first one's owner and inheriting their stats (`creature::stats`), and wait. Feeding a young one
 //! makes it grow faster (`feed_young`). Users: the Vulture, the Elephant.
 //!
+//! A kind that **lays** (`Breeding::lays`: the Gecko) brings an egg instead of a baby: its mod's egg entity, carrying its
+//! owner (the friend attachment) and its age (counting up from `-hatch` to 0, as a young one's), so that it hatches
+//! after a reload too. The mod ticks its eggs (`tick`, `friend::tick`) and, when one is due, `hatch`es it into a young
+//! one; `lay` lays one from the mod's own item.
+//!
 //! A mod calls `tick` from its creature's tick (its age read the first time, or taken from an older save of the mod's,
 //! `legacy`), `births` from its kind's tick, and reads `age`, `growth`, `is_young`.
 use std::sync::Mutex;
@@ -28,6 +33,10 @@ pub struct Breeding {
     pub near: f64,
     pub pace: f64,
     pub stats: Option<&'static crate::stats::Ranges>,
+    /// The egg entity it lays instead of bearing a baby, if it lays (`gecko:gecko_egg`), and how long the egg takes to
+    /// hatch (ticks).
+    pub lays: Option<&'static str>,
+    pub hatch: i32,
 }
 
 impl Breeding {
@@ -42,6 +51,8 @@ impl Breeding {
         near: 2.0,
         pace: 1.0,
         stats: None,
+        lays: None,
+        hatch: 24_000,
     };
 }
 
@@ -206,20 +217,60 @@ pub fn births(host: &mut dyn ServerHost, dimension: &str, how: &Breeding) -> Vec
     };
     let mut born = Vec::new();
     for b in births {
-        let Some(id) = host.summon(dimension, b.how.kind, b.at, Compound::new()) else {
-            continue;
-        };
-        let _ = AGE.set(host, Holder::Entity(id), -b.how.young);
-        KNOWN.locked().remove(&id);
-        if let Some(owner) = b.owner {
-            crate::friend::befriend(host, id, owner);
+        let kind = b.how.lays.unwrap_or(b.how.kind);
+        let wait = if b.how.lays.is_some() { b.how.hatch } else { b.how.young };
+        if let Some(id) = bring(host, dimension, kind, b.at, wait, b.owner, b.stats) {
+            born.push((id, b.owner));
         }
-        if let Some(stats) = b.stats {
-            crate::stats::set(host, id, stats);
-        }
-        born.push((id, b.owner));
     }
     born
+}
+
+/// A creature (or an egg) of `kind` brought into the world at `at`, its age `-wait`, befriended to `owner`, with
+/// `stats`.
+fn bring(
+    host: &mut dyn ServerHost,
+    dimension: &str,
+    kind: &str,
+    at: [f64; 3],
+    wait: i32,
+    owner: Option<u128>,
+    stats: Option<crate::stats::Stats>,
+) -> Option<u32> {
+    let id = host.summon(dimension, kind, at, Compound::new())?;
+    let _ = AGE.set(host, Holder::Entity(id), -wait);
+    KNOWN.locked().remove(&id);
+    if let Some(owner) = owner {
+        crate::friend::befriend(host, id, owner);
+    }
+    if let Some(stats) = stats {
+        crate::stats::set(host, id, stats);
+    }
+    Some(id)
+}
+
+/// An egg of a kind that lays (`how.lays`) put at `at` (its mod's egg item placed), owned by `owner`: it hatches after
+/// `how.hatch` ticks. Its id.
+pub fn lay(
+    host: &mut dyn ServerHost,
+    dimension: &str,
+    how: &Breeding,
+    at: [f64; 3],
+    owner: Option<u128>,
+) -> Option<u32> {
+    bring(host, dimension, how.lays?, at, how.hatch, owner, None)
+}
+
+/// Egg `egg`, due (its `tick` said `Grew::Up`), hatches: a young one of `how.kind` where it was, befriended to its owner,
+/// with its stats; the egg is gone. The young one's id.
+pub fn hatch(host: &mut dyn ServerHost, dimension: &str, how: &Breeding, egg: u32) -> Option<u32> {
+    let e = host.entity(egg)?;
+    let at = e.position(&*host)?;
+    let owner = crate::friend::of(egg).map(|f| crate::friend::uuid(f.uuid));
+    let stats = crate::stats::of(egg);
+    e.discard(host);
+    crate::state::forget(egg);
+    bring(host, dimension, how.kind, at, how.young, owner, stats)
 }
 
 /// Breeding (`Breeding`): grown, tamed and in love, it walks to the nearest other of its kind in love and tamed;

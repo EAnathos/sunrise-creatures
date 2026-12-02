@@ -26,6 +26,8 @@ Done and tested in game (single player).
   filled jar placed as a block shows it inside.
 - **Butterfly dust** (§4): dropped by both; thrown, a shimmering cloud; with paper, 8 confetti, a party popper: right-click pops it
   with a bang and a spark, and a cone of coloured bits flies out ahead and falls.
+- **Prey** (common/SPECS.md §3.7): butterflies and moths are the library's prey with no hunter of its own, so another mod's hunter can
+  add itself (the Gecko's, when it is installed, which spares settled ones); one eaten is gone, with no drop.
 - **Bestiary pages**: the biomes met in, "Catch", "Settles", the butterfly's morphs.
 - **Sounds**: a soft flutter when one takes off (a moth's is duller), from CC0 freesound recordings
   (`assets/sounds.toml`).

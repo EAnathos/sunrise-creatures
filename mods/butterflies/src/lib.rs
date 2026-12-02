@@ -356,6 +356,22 @@ static CONFETTI_PAGE: creature::items::ItemPage = creature::items::ItemPage {
     ..creature::items::ItemPage::DEFAULT
 };
 
+/// Butterflies are prey of other mods' hunters (common/SPECS.md §3.7: the Gecko's, when it is installed); none of its own.
+static BUTTERFLY_PREY: creature::prey::Prey = creature::prey::Prey {
+    kind: BUTTERFLY,
+    hunters: &[],
+    fact: None,
+    ..creature::prey::Prey::DEFAULT
+};
+
+/// Moths are prey of other mods' hunters (common/SPECS.md §3.7: the Gecko's, when it is installed); none of its own.
+static MOTH_PREY: creature::prey::Prey = creature::prey::Prey {
+    kind: MOTH,
+    hunters: &[],
+    fact: None,
+    ..creature::prey::Prey::DEFAULT
+};
+
 #[derive(Default)]
 struct Butterflies;
 
@@ -416,6 +432,8 @@ impl EntityRenderer for Draw {
 impl Hooks for Butterflies {
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         creature::flutter::register(BUTTERFLY, SIZE);
+        creature::prey::register(&BUTTERFLY_PREY);
+        creature::prey::register(&MOTH_PREY);
         creature::flutter::register(MOTH, SIZE);
         creature::bestiary::register_item(&DUST_PAGE);
         creature::bestiary::register_item(&CONFETTI_PAGE);
@@ -450,6 +468,9 @@ impl Hooks for Butterflies {
 
     fn entity_tick_post(&self, host: HostSide, event: &mut EntityTickPostEvent<'_>) {
         creature::mob::each_ticked(host, event, |host, event| {
+            if ours(event.kind) && creature::prey::tick(host, event.dimension, event.entity, event.kind) {
+                return;
+            }
             if event.kind == BUTTERFLY {
                 creature::colours::tick(host, event.entity, &SCHEME);
             }

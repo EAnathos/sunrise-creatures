@@ -256,7 +256,8 @@ impl Trip {
     /// Its trip over (or given up): it rests before the next.
     pub fn end(&mut self, m: &mut Body) {
         if self.to.take().is_some() {
-            RESTING.locked().insert(m.id, m.random.between(self.how.rest));
+            let rest = m.random.between(self.how.rest);
+            RESTING.locked().insert(m.id, rest);
         }
         self.flight.land(m);
     }

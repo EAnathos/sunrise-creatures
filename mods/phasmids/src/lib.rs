@@ -410,6 +410,9 @@ fn tick(host: &mut dyn ServerHost, dimension: &str, kind: &str, id: u32) {
     let scheme = if kind == STICK { &STICK_SCHEME } else { &LEAF_SCHEME };
     let species = if kind == STICK { STICK } else { LEAF };
     creature::colours::tick(host, id, scheme);
+    if creature::prey::tick(host, dimension, id, kind) {
+        return;
+    }
     creature::flutter::tick_post(host, dimension, kind, id, || {
         vec![
             Box::new(life::Watch::default()),
@@ -570,6 +573,22 @@ impl EntityRenderer for Draw {
     }
 }
 
+/// Stick insects are prey of other mods' hunters (common/SPECS.md §3.7: the Gecko's, when it is installed); none of its own.
+static STICK_PREY: creature::prey::Prey = creature::prey::Prey {
+    kind: STICK,
+    hunters: &[],
+    fact: None,
+    ..creature::prey::Prey::DEFAULT
+};
+
+/// Leaf insects are prey of other mods' hunters (common/SPECS.md §3.7: the Gecko's, when it is installed); none of its own.
+static LEAF_PREY: creature::prey::Prey = creature::prey::Prey {
+    kind: LEAF,
+    hunters: &[],
+    fact: None,
+    ..creature::prey::Prey::DEFAULT
+};
+
 #[derive(Default)]
 struct Phasmids;
 
@@ -578,6 +597,8 @@ impl Hooks for Phasmids {
     fn register(&self, _: &mut dyn Registrar, _: &RegistrationContext) {
         creature::flutter::register(STICK, STICK_SIZE);
         creature::flutter::register(LEAF, LEAF_SIZE);
+        creature::prey::register(&STICK_PREY);
+        creature::prey::register(&LEAF_PREY);
         for s in &SPAWNING {
             creature::flutter::spawns_on_leaves(s);
         }

@@ -128,8 +128,8 @@ the "Sunrise Creatures" creative tab, where all the series' items are.
   - [Zebra](mods/zebra/README.md): a savanna zebra that tames, breeds and rides like a horse, but runs faster and jumps
     lower.
 - Reptiles:
-  - [Gecko](mods/gecko/README.md): a small green gecko with a first model blockout; its species and behaviour are still
-    to be decided.
+  - [Gecko](mods/gecko/README.md) (in progress): a small green gecko of warm lands that climbs walls and ceilings at
+    night and hunts insects; befriend one with a spider eye, and a pair lays eggs that hatch.
 - Special creatures:
   - [Living Flowers](mods/living_flowers/README.md): every small and tall vanilla flower come alive, to ambush you or
     guard you.

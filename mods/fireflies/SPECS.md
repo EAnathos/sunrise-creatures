@@ -22,6 +22,8 @@ Done and tested in game (single player).
   night near players (the library's small fliers' spawning, common/SPECS.md §3.5).
 - **Glass jar** (common/SPECS.md §4): caught and released; released on a flower it settles there; a jar of fireflies on
   display gives light 7.
+- **Prey** (common/SPECS.md §3.7): fireflies are the library's prey with no hunter of its own, so another mod's hunter can
+  add itself (the Gecko's, when it is installed, which spares settled ones); one eaten is gone, with no drop.
 - **Bestiary page**: the biomes met in, "Catch", "Settles".
 
 - **Sounds**: a faint buzz when one takes off, from CC0 freesound recordings (`assets/sounds.toml`).

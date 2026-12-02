@@ -1,23 +1,15 @@
-//! The talons (SPECS §6.4): ridden and in flight, the "talons" key (R, rebindable in Controls: a key mapping the
-//! library registers for the Vulture) catches the creature just below, and lets it go on the next press.
+//! The talons (SPECS §6.4): ridden and in flight, the library's special ability key (R, rebindable in Controls:
+//! `creature::ride::ability`) catches the creature just below, and lets it go on the next press.
 //!
-//! - The key is heard on the client (`consume_click`), sent to the server (the `vulture:talons` payload) and taken by
-//!   the ridden vulture's `Fly` within half a second (`take_press`), which picks the creature: a small mob (at most 1 × 1 block: chicken, rabbit, pig, sheep, fox, cat,
-//!   wolf, babies...) or a tamed animal, at most 4 blocks below and 2.5 around, the nearest, never itself. The legs
+//! - The press is taken by the ridden vulture's `Fly` (`creature::ride::ability`), which picks the creature: a small
+//!   mob (at most 1 × 1 block: chicken, rabbit, pig, sheep, fox, cat, wolf, babies...) or a tamed animal, at most 4 blocks below and 2.5 around, the nearest, never itself. The legs
 //!   thrust down on every try, caught or missed (`state::grabbed`, drawn by `pose`).
 //! - While it carries one, the server tick hook (`carry`) keeps the creature under its talons.
 //! - It lets go on the key, when its rider gets off (`Fly::stop`) or when it dies.
-use std::collections::BTreeMap;
-use std::sync::Mutex;
-use std::time::{SystemTime, UNIX_EPOCH};
-
 use creature::body::{Body, World};
 use creature::state::EntityMap;
-use creature::sync::Locked;
 use mod_api::ServerHost;
 
-/// The key mapping's id: the library registers it (`creature::keys`), so Controls shows it with the series' others.
-pub const KEY: &str = creature::keys::TALONS;
 /// How far below its feet it reaches, and how far around, in blocks (a circle; 1.5 in a square was too tight to aim).
 const REACH_DOWN: f64 = 4.0;
 const REACH_AROUND: f64 = 2.5;
@@ -27,34 +19,8 @@ const MAX_SIZE: f64 = 1.0;
 /// talons.
 const HANG: f64 = 0.7;
 
-/// When each rider last pressed the key, in milliseconds since the epoch: a press moves only the sender's own vulture.
-static PRESSED: Mutex<BTreeMap<u128, u64>> = Mutex::new(BTreeMap::new());
 /// Each vulture's catch, and where to hold it.
 static CARRIED: EntityMap<(u32, [f64; 3])> = EntityMap::new();
-
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_millis() as u64)
-}
-
-/// From the server's `vulture:talons` payload: player `player`, riding a vulture, pressed the talons key.
-pub fn press(player: u128) {
-    PRESSED.locked().insert(player, now());
-}
-
-/// A press by `player` in the last half second, taken once.
-pub fn take_press(player: u128) -> bool {
-    PRESSED
-        .locked()
-        .remove(&player)
-        .is_some_and(|at| now().saturating_sub(at) < 500)
-}
-
-/// From `player_logged_out`.
-pub fn left(player: u128) {
-    PRESSED.locked().remove(&player);
-}
 
 pub fn carrying(id: u32) -> bool {
     CARRIED.locked().contains_key(&id)

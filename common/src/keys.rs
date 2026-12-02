@@ -8,19 +8,20 @@ pub const MOD_ID: &str = "creature";
 
 /// The whistle (`crate::whistle`).
 pub const WHISTLE: &str = "key.creature.whistle";
-/// The Vulture's talons, with the Vulture loaded.
-pub const TALONS: &str = "key.vulture.talons";
+/// The special ability of the creature the player rides (`crate::ride::ability`): the Vulture's talons, the Elephant's
+/// charge. Shown with one of their mods loaded.
+pub const ABILITY: &str = "key.creature.ability";
 
-/// Each key: its id (its label's translation key too), its default, and the mod that needs it (none: always).
-const KEYS: [(&str, &str, Option<&str>); 2] = [
-    (WHISTLE, "key.keyboard.g", None),
-    (TALONS, "key.keyboard.r", Some("vulture")),
+/// Each key: its id (its label's translation key too), its default, and the mods that need it (none: always).
+const KEYS: [(&str, &str, &[&str]); 2] = [
+    (WHISTLE, "key.keyboard.g", &[]),
+    (ABILITY, "key.keyboard.r", &["vulture", "elephant"]),
 ];
 
 /// From the library's `register`.
 pub fn declare(r: &mut dyn Registrar, cx: &RegistrationContext) {
     for (id, key, needs) in KEYS {
-        if needs.is_none_or(|m| cx.mods().get(m).is_some()) {
+        if needs.is_empty() || needs.iter().any(|m| cx.mods().get(m).is_some()) {
             r.register_key_mapping(KeyRegistration::new(id, key).label(id));
         }
     }

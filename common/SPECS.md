@@ -50,7 +50,8 @@ Everything below works and was tested in game, single player, unless said otherw
 - **Floating seabirds** (§3.10, `creature::floating`: the seagull's floating, moved here for the Auk) and **perching
   birds** (§3.5, `creature::perch`: the toucan's, moved here for the Blackbirds), seen in game with the Auk and the
   Blackbirds.
-- Coded, not yet tried in game: the hunters that spare a settled prey (§3.7, `Hunter::wild_only`), **the whistle** (§3.19, the friends' three modes: sitting, wandering, following) and the book's
+- Coded, not yet tried in game: the hunters that spare a settled prey (§3.7, `Hunter::wild_only`), the **wall climber**
+  (§3.16) and **laying** (§6.3) for the Gecko, **the whistle** (§3.19, the friends' three modes: sitting, wandering, following) and the book's
   **Hide creatures not met** setting (§7).
 
 Limits: single player only (the drawing reads render state from statics, kept on the server's side); the systems of §6
@@ -281,7 +282,9 @@ side, crawl and pause lengths, how far around it creeps with no area, its area o
 and climbs while its target is above: up the block in its way, or, under its target, up any side next to it (a trunk),
 through leaves as an insect goes through foliage; a solid ceiling ends the crawl. While it pauses it claims nothing.
 A creature that doesn't climb (a `climb` of 0) gives up at a wall. `too_tall` says a block is taller than a step (a
-fence, a wall, a gate): the dung beetle's roll and the sporelin's run turn aside at it.
+fence, a wall, a gate): the dung beetle's roll and the sporelin's run turn aside at it. `passable` (`open_block`) lets a creature
+through what has no collision or is a sliver on the ground (grass, flowers, leaf litter, carpets, petals, a snow layer,
+saplings, buttons, rails): walked over, never climbed.
 
 A **tree climber** (`Creep::climber`, the Phasmids) holds on to the bark it is on (a log, leaves), with nothing solid
 under its feet, when it pauses or keeps still, its belly to the bark and its middle 0.3 block from it, instead of dropping; under a target more than a block and
@@ -289,6 +292,15 @@ a half above it with nothing to climb beside it, it first goes to the nearest lo
 renderer draws it upright, head up (`creep::clinging`); broken bark lets it fall. Users: **Ladybugs** (between
 flowers), **Phasmids** (over the canopy and up the trunks, clinging), **Dung Beetles** (about their pasture, no
 climbing).
+
+A **wall climber** (`Creep::wall_climber`, the [Gecko](../mods/gecko/SPECS.md), its gap from the wall given): holds on
+to **any solid side** (stone, wood, sandstone; not a liquid), not only bark, and goes **under ceilings** upside down: one
+crawl in three goes up a wall to a spot on it, one in three up into the corner of a wall and a ceiling and on across the
+ceiling (up to 4 blocks out). A block in its way it climbs and steps onto, as a phasmid does; it climbs only the wall
+straight ahead, and that same one up to its top, its feet level with it, before it steps onto it; it keeps still on a
+wall only where the wall reaches up its whole body (about twice its gap), its crawl ending near a wall's top stepping
+it onto it; never rising into the air. `clinging`, `side` and `on_ceiling` tell its renderer how to turn it; `let_go_body` takes
+it down for a behaviour that walks it. Coded, not yet tried in game.
 
 ### 3.17 Where the crosshair finds a creature (`creature::pick`) ✅
 
@@ -342,9 +354,16 @@ of its kind would, unafraid of players; a walker within some blocks of where it 
 
 Controls lists a native mod's keys under the mod's own title (Sunrise's, with its version: "Sunrise Creatures 0.4.5"),
 then under each category the mod gives. So that the series' keys show together, the library registers them all, with
-no category: the whistle (G, §3.19) always, the Vulture's talons (R) only when the Vulture is loaded
-(`RegistrationContext::mods`). The mod reads its key as the library's (`consume_click(keys::MOD_ID, keys::TALONS)`).
-A key moved there loses the player's binding from before (back to its default). Sunrise's title can't be left out.
+no category: the whistle (G, §3.19) always, and **Special ability** (R) when a mod with a ridden ability is loaded (the
+Vulture, the Elephant: `RegistrationContext::mods`). A key moved there loses the player's binding from before (back to
+its default). Sunrise's title can't be left out.
+
+**Special ability** ✅ (`creature::ride`): one key for what the creature a player rides does on demand, in place of a
+key per mod (the Vulture's "Talons" key before). The library hears it on the client, sends it to the server (the
+`creature:ability` payload) and keeps each player's last press for half a second; the ridden creature's behaviour takes
+it (`ride::ability(player)`), so a press moves only the sender's own mount. Users: the **Vulture** (its talons catch
+and release, mods/vulture/SPECS.md §6.4), the **Elephant** (its charge forward, mods/elephant/SPECS.md §3). Coded, not
+yet tried in game.
 
 ## 4. Glass jar and territories ✅
 
@@ -416,7 +435,7 @@ Each moves here when a second mod needs it. Until then it stays in the vulture.
 | 6.1 | **Riding and flight**: mount by right-click, **dynamic ridden flight** (steered by the look, banking into arc turns like a plane, vulture/SPECS.md §6.2), dismount, mount hearts (vanilla's), a saddle | the flight itself (glide, soaring, landing) moved here with the Seagulls ✅ (`creature::flight`, §3.14); the rider and their keys ✅ in the library (`creature::ride`, moved for the Elephant, which walks ridden); mounting by right-click, fitting a saddle and dismounting move here with the Zebra (planned); the ridden flight and the wing poses stay in the mods |
 | 6.2 | **Taming and ownership**: owner on the entity, sit / follow, defend the owner, healing food, only the owner rides | following in flight ✅ in the library (`creature::flight::Follow`, §3.14: the vulture and the seagull); **friends** ✅ in the library (`creature::friend`: the friend's UUID and its mode, sitting, wandering or following, saved on the creature as `creature:friend`, kept in the glass jar; told by a right-click or the whistle, §3.19), used by the **Fairies**, the **Seagulls** (befriended with a fish), the **Sporelins** (with a mushroom), the **Elephant** (with thrown sugar
 cane), the **Toucan** (with a thrown melon slice); **following on foot** ✅ in the library (`creature::friend::Follow`, moved from the Sporelins for the Elephant) and the **Vulture** (its owner and sitting; a save from before, which held them in `vulture:state`, is moved over once, tested in game); defending comes with the Living Flowers (planned); riding is in `creature::ride` (§6.1) |
-| 6.3 | **Babies and growth**: smaller model, growth time, faster when fed; breeding; inherited stats | ✅ in the library (`creature::growth`: the age, love, `Mate`, births; `creature::stats`, §3.18), moved for the Elephant; the young's models and poses stay in the mods |
+| 6.3 | **Babies and growth**: smaller model, growth time, faster when fed; breeding; inherited stats | ✅ in the library (`creature::growth`: the age, love, `Mate`, births; `creature::stats`, §3.18), moved for the Elephant; the young's models and poses stay in the mods. **Laying** (`Breeding::lays`, `hatch`, the [Gecko](../mods/gecko/SPECS.md) §3): a kind may lay its mod's egg entity instead of bearing a baby (its owner and age saved on it), `lay` puts one from the mod's item, `hatch` turns a due egg into a young one, befriended and with inherited stats; coded, not yet tried in game |
 | 6.4 | **Ridden special attack**: a key that makes the mount attack (the vulture's talons) | in the vulture |
 | 6.5 | **Packs and the equipment screen**: storage carried, saved on the creature; the owner's screen (sneak + right-click), every chest click | ✅ in the library (`creature::pack`, moved for the Elephant: the vulture's one page, the elephant's gear page and a 54-slot page per side) |
 
@@ -443,7 +462,9 @@ A book about the series' creatures, given to every player.
   (`@minecraft:the_nether`); a fact with no word is a drop, its item alone, on its own lines below the other facts under
   the heading "Drops", and the facts wrap onto as many lines as they need; `bestiary::players_near` gives the players
   who saw something happen. The right page lists the series' species, then, below a line, Minecraft's own
-  (`minecraft:` ids), and the wheel scrolls it when they don't fit.
+  (`minecraft:` ids), and the wheel scrolls it when they don't fit. A **Sort** toggle, a ribbon above the right page at
+  its far end (the tabs' are above the left one), orders each group as registered, by name (translated) or by rarity (the commonest first, then by name),
+  the species picked staying picked; the order is kept while the game runs. Coded, not yet tried in game.
   A vanilla creature is framed about 1.4 blocks tall; one given a size (`bestiary::view_size`) is framed by it,
   larger for a big one (a ghast) and smaller, so shown larger, for a small one (a fish, a tadpole).
 - **Operators' commands** ✅ (level 2), to check the pages: `/bestiary unlock <species>` (its id, or the part after the
@@ -464,7 +485,7 @@ A book about the series' creatures, given to every player.
 
 ### 7.1 Tabs ✅
 
-The book has **tabs**, as ribbons above its right page ✅ (the open one in the paper's colour): **Creatures** (the
+The book has **tabs**, as ribbons above its left page ✅ (the open one in the paper's colour): **Creatures** (the
 bestiary above) and **Items**. The book opens on the tab last read (while the game runs).
 
 - **Creatures**: the series' creatures, then, below a line, the vanilla ones when the Vanilla Bestiary is installed

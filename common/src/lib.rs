@@ -133,6 +133,7 @@ impl Hooks for Creature {
         territory::declare(r);
         friend::declare(r);
         whistle::declare(r);
+        ride::declare(r);
         keys::declare(r, cx);
         jar::declare(r);
         guide::declare(r);
@@ -274,6 +275,7 @@ impl Hooks for Creature {
     /// The whistle's key: a tap, or held for its wheel (`whistle`).
     fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
         whistle::client_tick(host);
+        ride::client_tick(host);
     }
 
     fn screen_closing(&self, host: &dyn ClientHost, _: &mut ScreenClosingEvent<'_>) {

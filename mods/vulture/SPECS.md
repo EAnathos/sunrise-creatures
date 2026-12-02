@@ -26,8 +26,8 @@ Done and tested in game (single player). What waits for v2 is in §9.
   **saddle** (drawn as a seat and a breast strap) and up to two **chests**; sneak + right-click opens its screen
   (saddle, sit / follow, the chests' slots). Leads work, wild or tamed.
 - **Riding and flight** (§6.2): right-click to mount; it flies like a plane, steered by the look and A / D, Space climbs, sneak
-  descends, getting off only on the ground; only the hearts it has are shown. **Talons** (§6.4): R catches a small
-  creature below and carries it.
+  descends, getting off only on the ground; only the hearts it has are shown. **Talons** (§6.4): R (the library's
+  "Special ability" key) catches a small creature below and carries it.
 - **Breeding** (§8): rotten flesh puts two tamed vultures in love; their baby averages their stats, grows from a chick
   to a juvenile to an adult in 20 minutes, faster when fed raw meat. A chick doesn't follow its owner, a juvenile does.
 - **Bestiary page**: the biomes a wild one was met in, "Feed" (raw chicken) and "Breeding" (rotten flesh).
@@ -171,7 +171,7 @@ by **looking** where it should go ✅ and sets its height with **Space and sneak
 | (neither) | Flies level |
 | Sneak on the ground | Get off ✅: **only on the ground**, never in the air |
 | Water | Ejects its rider and climbs/swims toward the nearest shore |
-| "Talons" key ✅ (R, rebindable in Controls) | Catch / release (§6.4) |
+| "Special ability" key ✅ (R, the library's, rebindable in Controls) | Talons: catch / release (§6.4) |
 
 - **Speed and pitch** trade like a glider's ✅: diving builds speed, climbing spends it. Too slow while climbing, it
   stalls and noses down by itself ✅, so it can't hang in the air.
@@ -197,7 +197,7 @@ by **looking** where it should go ✅ and sets its height with **Space and sneak
 
 ### 6.4 Talons ✅
 
-- In flight, ridden, with the talons key: catches the nearest creature below (up to 4 blocks down, 2.5 around ✅,
+- In flight, ridden, with the library's "Special ability" key (common/SPECS.md §3.20): catches the nearest creature below (up to 4 blocks down, 2.5 around ✅,
   1.5 was too tight). The legs thrust down on every try, caught or missed ✅.
 - It can catch:
   - **small enough mobs** (hitbox ≤ 1 block wide and ≤ 1 block high ✅: chicken, rabbit, pig, sheep, fox, cat, wolf,

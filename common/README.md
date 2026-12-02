@@ -5,7 +5,7 @@ the creatures share:
 
 - **The creature guide**, given to every player the first time they join a world. Right-click it to open the
   **bestiary**: each creature you come across gets a page, turning in 3D, with the biomes you met it in, how rare it is
-  and what you found out about it. A lost one is crafted again from a book, a feather and leather. Operators can fill
+  and what you found out about it. Sort them by name or by rarity (the "Sort" toggle above them). A lost one is crafted again from a book, a feather and leather. Operators can fill
   it to look through it: `/bestiary unlock <species>` (or `all`) writes down everything about a species, and
   `/bestiary reset` empties it. A creature you haven't met yet shows as a shadow, or not at all if you turn on
   **Hide creatures not met** (Options > Mods > Sunrise Creatures > Config).
@@ -13,6 +13,8 @@ the creatures share:
   and it goes from sitting to wandering about where it is to following you, and round again. Hold it for a wheel:
   sit, wander or follow, for the one you look at or for all of yours around (32 blocks). What they do now shows over
   the hotbar. A creature that can't follow isn't offered it.
+- **Special ability** (R, rebindable in Controls), on a creature you ride: the Vulture's talons catch or let go of a
+  small creature, the Elephant charges forward.
 - **The glass jar** (3 glass in a U and an oak slab, makes 2), with Butterflies, Worms, Fireflies, Fairies, Scorpions, Ladybugs, Phasmids or Dung Beetles installed: it
   catches their creatures and releases them where you want them to stay. Sneak + right-click places a filled jar on
   display.

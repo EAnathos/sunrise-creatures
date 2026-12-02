@@ -160,7 +160,7 @@ pub fn received(host: &mut dyn ClientHost, data: &[u8]) {
         std::mem::take(&mut *accum)
     };
     let list = |s: &str| -> Vec<String> { s.split(',').filter(|x| !x.is_empty()).map(String::from).collect() };
-    let entries = text
+    let entries: Vec<Entry> = text
         .lines()
         .filter_map(|line| {
             let mut parts = line.split('|');
@@ -172,10 +172,11 @@ pub fn received(host: &mut dyn ClientHost, data: &[u8]) {
             })
         })
         .collect();
+    // Its slots worked out before the book is locked: they ask the game (the setting, the names).
+    let slots = slots(&*host, &entries);
     {
         let mut book = BOOK.locked();
         book.entries = entries;
-        let slots = slots(&*host, &book.entries);
         book.selected = book.selected.min(slots.len().saturating_sub(1));
         book.morph = 0;
         book.scroll = 0;
@@ -432,6 +433,66 @@ fn millis() -> u128 {
         .map_or(0, |d| d.as_millis())
 }
 
+/// How the right page's species are ordered (the "Sort" toggle above them): as registered, by name, by rarity (the
+/// commonest first); the series' and Minecraft's each in their own group. Kept while the game runs.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Sort {
+    #[default]
+    Added,
+    Name,
+    Rarity,
+}
+
+impl Sort {
+    fn next(self) -> Sort {
+        match self {
+            Sort::Added => Sort::Name,
+            Sort::Name => Sort::Rarity,
+            Sort::Rarity => Sort::Added,
+        }
+    }
+
+    fn key(self) -> &'static str {
+        match self {
+            Sort::Added => "bestiary.creature.sort.added",
+            Sort::Name => "bestiary.creature.sort.name",
+            Sort::Rarity => "bestiary.creature.sort.rarity",
+        }
+    }
+}
+
+static SORT: Mutex<Sort> = Mutex::new(Sort::Added);
+
+fn sort() -> Sort {
+    *SORT.locked()
+}
+
+/// How rare a species is, the commonest first.
+fn rank(rarity: super::Rarity) -> u8 {
+    match rarity {
+        super::Rarity::Common => 0,
+        super::Rarity::Uncommon => 1,
+        super::Rarity::Rare => 2,
+        super::Rarity::VeryRare => 3,
+    }
+}
+
+/// `species` in `order`: by their translated names, or by rarity then name; as given (registered) otherwise.
+fn ordered(host: &dyn ClientHost, mut species: Vec<&'static Species>, order: Sort) -> Vec<&'static Species> {
+    if order != Sort::Added {
+        let mut named: Vec<(String, &'static Species)> = species
+            .into_iter()
+            .map(|sp| (tr(host, &entity_key(sp.id)).to_lowercase(), sp))
+            .collect();
+        named.sort_by(|a, b| match order {
+            Sort::Rarity => rank(a.1.rarity).cmp(&rank(b.1.rarity)).then_with(|| a.0.cmp(&b.0)),
+            _ => a.0.cmp(&b.0),
+        });
+        species = named.into_iter().map(|(_, sp)| sp).collect();
+    }
+    species
+}
+
 /// A species of the right page: every installed one is shown, met (its entry, from the server) or not yet.
 #[derive(Clone, Copy)]
 struct Slot {
@@ -439,16 +500,19 @@ struct Slot {
     entry: Option<usize>,
 }
 
-/// Every installed species, the series' first then Minecraft's, each in the order registered, with its entry when
-/// the player met it; only those met when the player hides the others (the library's setting, `super::hides_unmet`).
+/// Every installed species, the series' first then Minecraft's, each in the order the "Sort" toggle says (`Sort`), with
+/// its entry when the player met it; only those met when the player hides the others (the library's setting,
+/// `super::hides_unmet`).
 fn slots(host: &dyn ClientHost, entries: &[Entry]) -> Vec<Slot> {
     let all = super::all_species();
-    let series = all.iter().filter(|s| !is_vanilla(s.id));
-    let vanilla = all.iter().filter(|s| is_vanilla(s.id));
+    let order = sort();
+    let series = ordered(host, all.iter().copied().filter(|s| !is_vanilla(s.id)).collect(), order);
+    let vanilla = ordered(host, all.iter().copied().filter(|s| is_vanilla(s.id)).collect(), order);
     let hidden = super::hides_unmet(host);
     series
+        .into_iter()
         .chain(vanilla)
-        .map(|&species| Slot {
+        .map(|species| Slot {
             species,
             entry: entries.iter().position(|e| e.species == species.id),
         })
@@ -498,13 +562,21 @@ fn cell(x: f32, y: f32, row: usize, col: usize, scroll: usize) -> Option<[f32; 2
     ])
 }
 
-/// The ribbons above the right page: each tab's box and its label.
+/// The "Sort" toggle of the Creatures tab, a ribbon above the right page at its far end (the tabs' ribbons are above
+/// the left one): its box and its label.
+fn sort_toggle(host: &dyn ClientHost, x: f32, y: f32) -> ([f32; 4], String) {
+    let label = tr(host, sort().key());
+    let w = tw(host, &label) + 8.0;
+    ([x + WIDTH - MARGIN - w, y - 4.0 - RIBBON, w, RIBBON], label)
+}
+
+/// The tabs' ribbons, above the left page: each tab's box and its label.
 fn ribbons(host: &dyn ClientHost, x: f32, y: f32) -> [(Tab, [f32; 4], String); 2] {
     let creatures = tr(host, "bestiary.creature.tab.creatures");
     let items = tr(host, "bestiary.creature.tab.items");
     let w1 = tw(host, &creatures) + 8.0;
     let w2 = tw(host, &items) + 8.0;
-    let left = x + PAGE + MARGIN;
+    let left = x + MARGIN;
     [
         (Tab::Creatures, [left, y - 4.0 - RIBBON, w1, RIBBON], creatures),
         (
@@ -747,6 +819,11 @@ pub fn draw(host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
             let colour = if open { INK } else { 0xEFE4C8 };
             batch.text(&label, [r[0] + 4.0, r[1] + 3.0], ink(colour), false);
         }
+        if book.tab == Tab::Creatures {
+            let (r, label) = sort_toggle(host, x, y);
+            batch.fill([r[0], r[1], r[2], r[3] + 4.0], RIBBON_SHUT);
+            batch.text(&label, [r[0] + 4.0, r[1] + 3.0], ink(0xEFE4C8), false);
+        }
         batch.fill([x - 4.0, y - 4.0, WIDTH + 8.0, HEIGHT + 8.0], COVER);
         batch.fill([x, y, WIDTH, HEIGHT], PAPER);
         batch.fill([x + PAGE - 1.0, y, 2.0, HEIGHT], FOLD);
@@ -965,6 +1042,18 @@ pub fn clicked(host: &dyn ClientHost, event: &ScreenMouseButtonPressedPreEvent<'
                     return true;
                 }
             }
+            return true;
+        }
+        // The sort toggle: the next order, the species picked kept picked.
+        if book.tab == Tab::Creatures && inside(mouse, sort_toggle(host, x, y).0) {
+            let was = slots(host, &book.entries).get(book.selected).map(|s| s.species.id);
+            let next = sort().next();
+            *SORT.locked() = next;
+            let now = slots(host, &book.entries);
+            book.selected = was
+                .and_then(|id| now.iter().position(|s| s.species.id == id))
+                .unwrap_or(0);
+            book.grid_scroll = 0;
             return true;
         }
         let slots = slots(host, &book.entries);

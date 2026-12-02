@@ -385,7 +385,9 @@ impl Fish {
         m.no_gravity = true;
         m.fall_distance = 0.0;
         // It ran into a player or a mob: it bounces off and drops, unhurt.
-        if let Some(away) = BUMPED.locked().remove(&m.id) {
+        // Taken out first: an `if let` on the lock would hold it through `land`, which takes two more.
+        let bumped = BUMPED.locked().remove(&m.id);
+        if let Some(away) = bumped {
             self.dir = away;
             return self.land(m, 0.15, 0.1);
         }
