@@ -185,6 +185,11 @@ struct BookChunk {
 
 static BOOK_PAYLOAD: OnceLock<ToClient<BookChunk>> = OnceLock::new();
 
+/// From the library's `client_player_logging_out`: the book's transfer cut off is dropped (`book::disconnected`).
+pub(crate) fn disconnected() {
+    book::disconnected();
+}
+
 /// From the library's `register`: the book's payload, received by the client (`book::received`).
 pub fn declare(r: &mut dyn Registrar) {
     let hide = SettingSpec::toggle(HIDE_UNMET, "creature.setting.hide_unmet", false)

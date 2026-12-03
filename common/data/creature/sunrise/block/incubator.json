@@ -1,0 +1,19 @@
+{
+  "template": "minecraft:smooth_stone",
+  "properties": {
+    "hardness": 2.0,
+    "push_reaction": "IMMOVEABLE"
+  },
+  "shapes": {
+    "default": [
+      [
+        0,
+        0,
+        0,
+        1,
+        0.9375,
+        1
+      ]
+    ]
+  }
+}

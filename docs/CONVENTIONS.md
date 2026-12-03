@@ -75,8 +75,13 @@ Hooks, behaviours and renderers share per-creature state through `static` mutexe
 - Two locks at once only in one order, everywhere.
 - What is kept about each creature lives in a `creature::state::EntityMap<T>` or `EntitySet` (a static, locked with
   `.locked()`), never a `Mutex<BTreeMap<u32, _>>`: the library's `entity_leave_level` drops an entity from all of them,
-  so a module writes no cleanup of its own for an entity that is gone. What must end at a creature's death (a dying
-  creature still ticks and is drawn until it leaves) is the module's `living_death`'s.
+  so a module writes no cleanup of its own for an entity that is gone; and when a world opens or closes, it empties
+  them all (`state::forget_all`), since entity ids start over with each world. What must end at a creature's death (a dying
+  creature still ticks and is drawn until it leaves) is the module's `living_death`'s. `AROUND.set(id, v)` and
+  `AROUND.get_or_default(id)` write and copy out one entry in a single short lock.
+- What behaviours ask the module's tick to do (eat an item, befriend, teach a fact: what a behaviour can't do itself)
+  is a `creature::queue::Queue<Action>` (`push` from the behaviour, `take` from the tick), never a hand-made
+  `Mutex<Vec<_>>`. A behaviour's "one time in N" is `m.chance(n)` (`Body::chance`).
 - A fix to this gets a test that would deadlock or fail without it (the SDK's `mod_api::testing::FakeHost` is there
   for the tests, `cargo creature native-check`).
 

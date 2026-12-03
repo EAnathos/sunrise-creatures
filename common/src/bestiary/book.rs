@@ -137,27 +137,66 @@ fn rows(count: usize) -> usize {
     count.div_ceil(PER_LINE)
 }
 
-/// Accumulates the book's chunks (`send_chunked`) between the start and end packets.
-static ACCUM: Mutex<String> = Mutex::new(String::new());
+/// The most the book's text may take on the client, all its chunks together (bytes): many times what the whole series
+/// sends (a line per species met), and a bound on what a server can make a client keep.
+const MAX_BOOK: usize = 256 * 1024;
+
+/// The book's chunks (`send_chunked`) received so far: a transfer opened by its start packet (`S`, or `B` alone), its
+/// text growing with each middle one (`M`) until its end (`E`).
+struct Transfer {
+    open: bool,
+    text: String,
+}
+
+impl Transfer {
+    const NONE: Transfer = Transfer {
+        open: false,
+        text: String::new(),
+    };
+
+    /// Takes packet `flag` with `chunk`: the whole text once its last packet came, else nothing. A piece outside an
+    /// open transfer, an unknown flag or a text past `MAX_BOOK` drops the transfer (and what it held).
+    fn take(&mut self, flag: u8, chunk: &[u8]) -> Option<String> {
+        match flag {
+            b'S' | b'B' => {
+                self.text.clear();
+                self.open = true;
+            }
+            b'M' | b'E' if self.open => {}
+            _ => {
+                *self = Transfer::NONE;
+                return None;
+            }
+        }
+        let chunk = String::from_utf8_lossy(chunk);
+        if self.text.len() + chunk.len() > MAX_BOOK {
+            *self = Transfer::NONE;
+            return None;
+        }
+        self.text.push_str(&chunk);
+        if matches!(flag, b'S' | b'M') {
+            return None;
+        }
+        Some(std::mem::replace(self, Transfer::NONE).text)
+    }
+}
+
+static ACCUM: Mutex<Transfer> = Mutex::new(Transfer::NONE);
+
+/// From the library's `client_player_logging_out`: a transfer cut off by the disconnect is dropped.
+pub fn disconnected() {
+    *ACCUM.locked() = Transfer::NONE;
+}
 
 /// From the library's payload handler: the bestiary arrives in chunks; on the last the book opens (on the tab last
 /// read).
 pub fn received(host: &mut dyn ClientHost, data: &[u8]) {
-    if data.is_empty() {
+    let Some((&flag, chunk)) = data.split_first() else {
         return;
-    }
-    let (flag, chunk) = (data[0], String::from_utf8_lossy(&data[1..]));
-    let text = {
-        let mut accum = ACCUM.locked();
-        if flag == b'S' || flag == b'B' {
-            accum.clear();
-        }
-        accum.push_str(&chunk);
-        // Not the last packet yet: wait for the rest before opening.
-        if flag != b'E' && flag != b'B' {
-            return;
-        }
-        std::mem::take(&mut *accum)
+    };
+    // Not the last packet yet (or a bad one): wait for the rest before opening.
+    let Some(text) = ACCUM.locked().take(flag, chunk) else {
+        return;
     };
     let list = |s: &str| -> Vec<String> { s.split(',').filter(|x| !x.is_empty()).map(String::from).collect() };
     let entries: Vec<Entry> = text
@@ -1134,4 +1173,47 @@ pub fn scrolled(host: &dyn ClientHost, screen: &ScreenView<'_>, scroll: f64) -> 
 /// `minecraft:plains` → `biome.minecraft.plains`.
 fn biome_key(id: &str) -> String {
     format!("biome.{}", id.replacen(':', ".", 1))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_transfer_gives_its_text_once_its_end_came() {
+        let mut t = Transfer::NONE;
+        assert_eq!(t.take(b'S', b"a|"), None);
+        assert_eq!(t.take(b'M', b"b|"), None);
+        assert_eq!(t.take(b'E', b"c"), Some("a|b|c".into()));
+        assert_eq!(t.take(b'B', b"alone"), Some("alone".into()));
+    }
+
+    #[test]
+    fn a_piece_outside_a_transfer_or_unknown_drops_it() {
+        let mut t = Transfer::NONE;
+        assert_eq!(t.take(b'M', b"stray"), None, "no transfer open");
+        assert_eq!(t.take(b'E', b"stray"), None);
+        assert!(t.text.is_empty() && !t.open);
+        t.take(b'S', b"kept");
+        assert_eq!(t.take(b'X', b"?"), None);
+        assert!(t.text.is_empty() && !t.open, "an unknown flag drops what it held");
+        assert_eq!(t.take(b'E', b"late"), None, "and its end is refused");
+    }
+
+    #[test]
+    fn a_text_past_its_bound_is_dropped() {
+        let mut t = Transfer::NONE;
+        let chunk = vec![b'x'; CHUNK];
+        t.take(b'S', &chunk);
+        let mut dropped = false;
+        for _ in 0..=MAX_BOOK / CHUNK {
+            if t.take(b'M', &chunk).is_none() && !t.open {
+                dropped = true;
+                break;
+            }
+            assert!(t.text.len() <= MAX_BOOK);
+        }
+        assert!(dropped && t.text.is_empty());
+        assert_eq!(t.take(b'E', b"end"), None, "nothing to end");
+    }
 }

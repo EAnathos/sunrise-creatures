@@ -68,6 +68,8 @@ pub fn stage(module: &Module) -> crate::Result<PathBuf> {
     if native {
         parts.extend(["Cargo.toml", "Cargo.lock", "src"]);
     }
+    // Not the release files (`page.toml`, `page/`): the launcher's native build refuses them in a package, and
+    // `cargo sunrise-mod check` only notes them as needed before a release, which builds the folder itself.
     for part in parts {
         let from = module.dir.join(part);
         if from.exists() {

@@ -193,7 +193,7 @@ pub fn spawns_on_leaves(spawning: &'static Spawning) {
 
 /// Whether a kind out at `hours` is about now in `level` (from a hook: its day time and rain).
 fn about(host: &dyn Host, level: LevelRef, hours: Hours) -> bool {
-    let day = level.day_time(host).unwrap_or(0).rem_euclid(24_000) < 12_500;
+    let day = !crate::body::is_night(host, level);
     let raining = level.weather(host).is_some_and(|(rain, _)| rain > 0.2);
     match hours {
         Hours::Day => day && !raining,

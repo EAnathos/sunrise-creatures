@@ -93,10 +93,6 @@ fn wild(m: &Body) -> bool {
     crate::friend::of(m.id).is_none()
 }
 
-fn chance(m: &mut Body, one_in: i32) -> bool {
-    m.random.next_int_bound(one_in) == Some(0)
-}
-
 /// How high over the column a perch is looked for, and how far down (blocks).
 const SCAN_UP: i32 = 8;
 const SCAN_DOWN: i32 = 20;
@@ -461,7 +457,7 @@ impl Behaviour for Flit {
         }
         let how = self.trip.how;
         let lost = m.in_water || (!m.on_ground && m.velocity.y < FALLING);
-        let restless = m.on_ground && !resting(m.id) && chance(m, how.flit_one_in);
+        let restless = m.on_ground && !resting(m.id) && m.chance(how.flit_one_in);
         if !lost && !restless {
             return false;
         }
@@ -505,7 +501,7 @@ impl Behaviour for Hop {
         self.wait -= 1;
         if self.wait > 0 {
             // Its head turned about now and then, one way or the other.
-            if chance(m, how.look_one_in) {
+            if m.chance(how.look_one_in) {
                 m.head_yaw = m.yaw + (m.random.next_float() - 0.5) * 2.0 * how.look_about;
             }
             return;

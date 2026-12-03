@@ -232,6 +232,12 @@ pub fn of(entity: u32) -> Option<Friend> {
     FRIENDS.locked().get(&entity).and_then(|k| k.friend)
 }
 
+/// Whether `entity` is a friend told to sit (or to wander, to a mod built before wandering): its sitting pose's test
+/// (common/SPECS.md §3.19).
+pub fn sits(entity: u32) -> bool {
+    of(entity).is_some_and(|f| f.sitting())
+}
+
 /// Told to sit where it is, or to follow again; saved by the next `tick`.
 pub fn set_staying(entity: u32, staying: bool) {
     set_mode(entity, if staying { Mode::Sitting } else { Mode::Following });

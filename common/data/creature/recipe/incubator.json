@@ -1,0 +1,46 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "gecko"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "toucan"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "seagulls"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "auk"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "blackbirds"
+        }
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "IHI",
+    "IFI"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "I": "minecraft:iron_ingot",
+    "H": "minecraft:hay_block",
+    "F": "minecraft:furnace"
+  },
+  "result": {
+    "id": "creature:incubator",
+    "count": 1
+  }
+}

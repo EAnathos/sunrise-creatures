@@ -20,6 +20,7 @@
 //!   (SPECS §3.19).
 //! - `keys`: the series' keys, registered by the library so Controls shows them under its title (SPECS §3.20).
 //! - `hand`: the items in a player's hands, for items the server's hooks use (the jar, the guide, throwables).
+//! - `incubator`: the machine hatching the eggs the creatures lay, active when a mod lays eggs (SPECS §3.21).
 //! - `jar`: the glass jar, catching a small creature and releasing it, its look kept (SPECS §4.1).
 //! - `projectile`: thrown things (the cyclops's boulder, the scorpion dagger), flown and ended (SPECS §3.9).
 //! - `guide`: the creature guide book, given at a player's first login (SPECS §7).
@@ -27,6 +28,7 @@
 //! - `particles`: the vanilla particles the mods send, their keys asked for at registration.
 //! - `items`: the book's Items tab, a page per item of the series, with the recipes of `recipes.rs` (SPECS §7.2).
 //! - `state`: what the series keeps about each creature (`EntityMap`, `EntitySet`), dropped when it leaves the level.
+//! - `queue`: what a module's behaviours ask its tick to do (`Queue`).
 //! - `sync`: how every mutex of the series is locked (`Locked::locked`), a poisoned one counted in crash reports.
 pub mod anger;
 pub mod aquatic;
@@ -44,6 +46,7 @@ pub mod glow;
 pub mod growth;
 mod guide;
 pub mod hand;
+pub mod incubator;
 pub mod items;
 pub mod jar;
 pub mod keys;
@@ -55,6 +58,7 @@ pub mod perch;
 pub mod pick;
 pub mod prey;
 pub mod projectile;
+pub mod queue;
 mod recipes;
 pub mod ride;
 pub mod sounds;
@@ -66,14 +70,14 @@ pub mod touch;
 pub mod whistle;
 
 use mod_api::{
-    BreakBlockEvent, BuildCreativeModeTabContentsEvent, ClientHost, ClientPickEvent, ClientTickPostEvent,
-    CreativeTabVisibility, EntityInteractEvent, EntityJoinLevelEvent, EntityLeaveLevelEvent, EntitySizeEvent,
-    EntityTickListenedEvent, EntityTickPostEvent, ExplosionDetonateEvent, Flow, HitHost, Hooks, Host, HostSide,
-    InteractionResult, LevelTickPostEvent, LivingBreatheEvent, LivingChangeTargetEvent, LivingIncomingDamageEvent,
-    LoopContext, MenuClickedEvent, MenuClosedEvent, PlayerInputEvent, PlayerLoggedInEvent, PlayerLoggedOutEvent,
-    RegisterCommandsEvent, Registrar, RegistrationContext, RunModCommandEvent, ScreenClosingEvent,
-    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent, ServerHost, TabCompleteEvent,
-    VisualsEvent,
+    BreakBlockEvent, BuildCreativeModeTabContentsEvent, ClientHost, ClientPickEvent, ClientPlayerLoggingOutEvent,
+    ClientTickPostEvent, CreativeTabVisibility, EntityInteractEvent, EntityJoinLevelEvent, EntityLeaveLevelEvent,
+    EntitySizeEvent, EntityTickListenedEvent, EntityTickPostEvent, ExplosionDetonateEvent, Flow, HitHost, Hooks, Host,
+    HostSide, InteractionResult, LevelTickPostEvent, LivingBreatheEvent, LivingChangeTargetEvent,
+    LivingIncomingDamageEvent, LoopContext, MenuClickedEvent, MenuClosedEvent, PlayerInputEvent, PlayerLoggedInEvent,
+    PlayerLoggedOutEvent, RegisterCommandsEvent, Registrar, RegistrationContext, RunModCommandEvent,
+    ScreenClosingEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
+    ServerHost, ServerStartingEvent, ServerStoppedEvent, TabCompleteEvent, VisualsEvent,
 };
 
 /// The library's items in the guide's Items tab (SPECS §7.2).
@@ -136,6 +140,7 @@ impl Hooks for Creature {
         ride::declare(r);
         keys::declare(r, cx);
         jar::declare(r);
+        incubator::declare(r);
         guide::declare(r);
         bestiary::declare(r);
         bestiary::register_item(&GUIDE_PAGE);
@@ -148,6 +153,16 @@ impl Hooks for Creature {
         if let Some(level) = host.level(event.dimension) {
             jar::spare_from_blast(territory::Ground::new(&*host, level), event.blocks);
         }
+    }
+
+    /// A world opens: nothing kept by entity id from a world before (`state::forget_all`).
+    fn server_starting(&self, _: &mut dyn ServerHost, _: &mut ServerStartingEvent) {
+        state::forget_all();
+    }
+
+    /// A world closed: what was kept by entity id goes with it (`state::forget_all`).
+    fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
+        state::forget_all();
     }
 
     /// A creature's screen (`pack`).
@@ -273,6 +288,11 @@ impl Hooks for Creature {
     }
 
     /// The whistle's key: a tap, or held for its wheel (`whistle`).
+    /// Leaving a server: a bestiary transfer cut off is dropped (`bestiary`).
+    fn client_player_logging_out(&self, _: &mut dyn ClientHost, _: &mut ClientPlayerLoggingOutEvent) {
+        bestiary::disconnected();
+    }
+
     fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
         whistle::client_tick(host);
         ride::client_tick(host);
@@ -303,8 +323,8 @@ impl Hooks for Creature {
         }
     }
 
-    /// The series' tab shows the glass jar only when a mod uses it, followed by a jar holding each creature it catches
-    /// (common/SPECS.md §3.3).
+    /// The series' tab shows the glass jar only when a mod uses it, followed by a jar holding each creature it catches,
+    /// and the incubator only when a mod lays eggs (common/SPECS.md §3.3, §3.21).
     fn build_creative_mode_tab_contents(&self, host: HostSide, event: &mut BuildCreativeModeTabContentsEvent<'_>) {
         if event.tab != "creature:creature" {
             return;
@@ -313,6 +333,11 @@ impl Hooks for Creature {
             HostSide::Server(h) => &**h,
             HostSide::Client(h) => &**h,
         };
+        if !incubator::used() {
+            let _ = event.edit.remove_if(host, CreativeTabVisibility::Both, |s| {
+                hand::is(host, s, incubator::ITEM)
+            });
+        }
         if !jar::used() {
             let _ = event
                 .edit

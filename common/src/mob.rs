@@ -168,6 +168,13 @@ pub fn give_effect_level(host: &mut dyn ServerHost, target: u32, id: &str, ticks
     living.add_effect(host, &ActiveEffect::new(effect, ticks, amplifier, false, true, true));
 }
 
+/// Entity `id`'s level and position, raised by `lift` blocks (where its particles and signs go).
+pub fn place(host: &dyn ServerHost, id: u32, lift: f64) -> Option<(mod_api::LevelRef, [f64; 3])> {
+    let e = host.entity(id)?;
+    let at = e.position(host)?;
+    Some((e.level(host)?, [at[0], at[1] + lift, at[2]]))
+}
+
 /// The UUID of the player whose entity is `entity`, if it is a player.
 pub fn player_of(host: &dyn ServerHost, entity: u32) -> Option<u128> {
     host.players()

@@ -70,6 +70,48 @@ pub struct Part {
     pub children: &'static [Part],
 }
 
+/// A pose eased in and out by entity (its charge, its sit: a share from 0 to 1 the drawing reads): eased in over `ticks`
+/// of the creature's age while it is on, out as long after, smoothly. Single player: the renderer's own state, kept by
+/// entity id (`crate::state`).
+pub struct Ease {
+    since: crate::state::EntityMap<(f32, bool)>,
+    ticks: f32,
+}
+
+impl Ease {
+    pub const fn new(ticks: f32) -> Self {
+        Ease {
+            since: crate::state::EntityMap::new(),
+            ticks,
+        }
+    }
+
+    /// How far into the pose creature `id` is at `age` (ticks), the pose `on` now.
+    pub fn at(&'static self, id: u32, age: f32, on: bool) -> f32 {
+        let mut all = self.since.locked();
+        let since = all.entry(id).or_insert((age - self.ticks, on));
+        if since.1 != on || age < since.0 {
+            *since = (age, on);
+        }
+        let t = ((age - since.0) / self.ticks).clamp(0.0, 1.0);
+        let t = t * t * (3.0 - 2.0 * t);
+        if on { t } else { 1.0 - t }
+    }
+
+    /// How far into its sitting pose creature `id` is at `age`: on while its friend has it sit (`friend::sits`).
+    pub fn sit(&'static self, id: u32, age: f32) -> f32 {
+        self.at(id, age, crate::friend::sits(id))
+    }
+}
+
+/// The pivot of part `name` in `model` (texels, from the model's origin), if it has one: where a pose turns it about.
+pub fn pivot_of(model: &Part, name: &str) -> Option<[f32; 3]> {
+    if model.name == name {
+        return Some(model.pivot);
+    }
+    model.children.iter().find_map(|c| pivot_of(c, name))
+}
+
 /// A cube (texels, 16 per block) and its faces' UVs in `draw_cube`'s order.
 pub struct Cube {
     /// To find your way around a generated model.
@@ -169,4 +211,22 @@ fn walk(
         walk(draw, child, texture, pose, shown, tint, inflate, attach);
     }
     draw.pop();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_eased_pose_starts_at_once_and_ends_after_its_ticks() {
+        static EASE: Ease = Ease::new(10.0);
+        let id = 7_000_001;
+        assert_eq!(EASE.at(id, 0.0, false), 0.0);
+        assert_eq!(EASE.at(id, 5.0, true), 0.0, "it just started");
+        let mid = EASE.at(id, 10.0, true);
+        assert!(mid > 0.4 && mid < 0.6, "halfway: {mid}");
+        assert_eq!(EASE.at(id, 15.0, true), 1.0);
+        assert_eq!(EASE.at(id, 16.0, false), 1.0, "letting go starts from it");
+        assert_eq!(EASE.at(id, 26.0, false), 0.0);
+    }
 }

@@ -4,7 +4,7 @@ A series of native Rust mods for **Sunrise** (formerly Horizon, a Rust reimpleme
 library, **Sunrise Creatures** (`common/`, mod id `creature`), and independent creature mods in `mods/<mod>/` that all
 depend on it: `vulture` (tameable, rideable flying vulture), `butterflies` (and moths), `worms`, `fireflies`,
 `cyclops`, `fairies`, `scorpions`, `storm_spirits`, `jellyfish`, `flying_fish`, `seagulls`, `ladybugs`, `phasmids`, `dung_beetles`, `sporelins`, `magma_golem`, `elephant`, `toucan`, `blackbirds`, `auk` and `vanilla_bestiary` (Minecraft's creatures in
-the guide), and `gecko`, coded but not yet tried in game. The other folders of `mods/` are planned mods (a spec, a model).
+the guide), and `gecko`, coded and partly tried in game (its climbing; not its eggs). The other folders of `mods/` are planned mods (a spec, a model).
 
 - **Players**: `README.md` and each module's `README.md`. **Developers**: `CONTRIBUTING.md`.
 - **Architecture**: `docs/ARCHITECTURE.md` (modules, dependencies, what goes in the library, the single creative tab,
@@ -15,8 +15,8 @@ the guide), and `gecko`, coded but not yet tried in game. The other folders of `
 - **Rule of two**: a system used (or specified) by two or more mods goes in the library; species content stays in mods.
   Never duplicate a system between mods. No mod requires another: optional content between mods goes through
   conditional recipes (`neoforge:conditions`, `mod_loaded`, `not`).
-  Library features tied to some mods (the glass jar: Butterflies, Worms, Fireflies, Fairies, Scorpions, Ladybugs, Phasmids or Dung Beetles) switch on through registration and
-  conditional recipes (`neoforge:conditions`, `mod_loaded`).
+  Library features tied to some mods (the glass jar: Butterflies, Worms, Fireflies, Fairies, Scorpions, Ladybugs, Phasmids or Dung Beetles;
+  the incubator: the mods that lay eggs) switch on through registration and conditional recipes (`neoforge:conditions`, `mod_loaded`).
 - **Creative tab**: only the library has one, generated from each module's `module.toml` (`creative` list) by
   `cargo creature tab`. Mods declare no tab.
 - **Licence**: the code, data and text under PolyForm Noncommercial 1.0.0 (`LICENSE`); the artwork (models, textures,
@@ -110,6 +110,11 @@ only). How the port went is in the history (`git show 2c09384:docs/SUNRISE-PORT.
 - A creature drawn in a screen (`DrawContext::entity`) has the id `u32::MAX` (`creature::model::IN_A_SCREEN`).
 - A mod's own key is read with `ClientHost::consume_click` (from `client_tick_post`): `key_mapping_pre` tells only
   vanilla's mappings. Drawn text needs an alpha byte in its colour (`0xFF......`).
+- A mod block's container with a `menu` (`r.block_container`) doesn't open it on a right-click
+  (sunrise-org/sunrise#7853): the block's `use_without_item` opens it (`PlayerRef::open_menu`, the incubator), with
+  the block entity's slots. Its screen is a `MenuPart` (`screen`,
+  `screen_draw`, `screen_click` sending a button to `menu_button`); a block entity's client copy has no item slots, so
+  what it draws goes through `block_entity_update_tag` (and `block_entity_sync` when it changes).
 - A chest menu opened from code (`ServerHost::open_menu`) moves nothing on a click: the mod does, the cursor through
   `MenuRef::cursor` in a transaction (the vulture's screen). A cursor the mod changes reaches the client only with its
   next click (`docs/SUNRISE-ISSUES.md`).

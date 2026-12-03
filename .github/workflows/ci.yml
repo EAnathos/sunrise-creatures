@@ -58,31 +58,9 @@ jobs:
           workspaces: |
             tools
             target/native-check
-      # The signed newest tool, as the registry's release workflow installs it (Sunrise's "Install the mod tool",
-      # "Newest tool from main"): its signature checked against Sunrise's key before it runs.
+      # The signed newest tool, as the registry's release workflow installs it (.github/actions/install-sunrise-mod).
       - name: Install cargo-sunrise-mod (signed mod-tool)
-        run: |
-          set -eu
-          BASE=https://github.com/sunrise-org/sunrise/releases/download/mod-tool
-          KEY=r53xb3cuafGxZSicLz06KC+xXp9NJdPH8snNmXo5pAc=
-          TOOL=tool-x86_64-unknown-linux-gnu.tar.xz
-          cd "$(mktemp -d)"
-          curl -fsSLO "$BASE/$TOOL"
-          curl -fsSLO "$BASE/SHA256SUMS"
-          curl -fsSLO "$BASE/SHA256SUMS.sig"
-          printf 'horizon release mod-tool\n' | cat - SHA256SUMS > message
-          { printf '\060\052\060\005\006\003\053\145\160\003\041\000'; printf '%s' "$KEY" | openssl base64 -d -A; } > key.der
-          signed=
-          while read -r line || [ -n "$line" ]; do
-            printf '%s' "$line" | openssl base64 -d -A > signature
-            openssl pkeyutl -verify -rawin -pubin -keyform DER -inkey key.der -in message -sigfile signature > /dev/null 2>&1 && signed=1
-          done < SHA256SUMS.sig
-          [ -n "$signed" ] || { echo "SHA256SUMS is not signed by Sunrise" >&2; exit 1; }
-          grep " $TOOL\$" SHA256SUMS | sha256sum -c -
-          tar -xJf "$TOOL"
-          install -Dm755 cargo-sunrise-mod "$HOME/.local/bin/cargo-sunrise-mod"
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          "$HOME/.local/bin/cargo-sunrise-mod" sunrise-mod --version
+        uses: ./.github/actions/install-sunrise-mod
       - name: Clippy and tests on the ported crates
         run: cargo creature native-check
 
@@ -96,31 +74,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: tools
-      # The signed newest tool, as the registry's release workflow installs it (Sunrise's "Install the mod tool",
-      # "Newest tool from main"): its signature checked against Sunrise's key before it runs.
+      # The signed newest tool, as the registry's release workflow installs it (.github/actions/install-sunrise-mod).
       - name: Install cargo-sunrise-mod (signed mod-tool)
-        run: |
-          set -eu
-          BASE=https://github.com/sunrise-org/sunrise/releases/download/mod-tool
-          KEY=r53xb3cuafGxZSicLz06KC+xXp9NJdPH8snNmXo5pAc=
-          TOOL=tool-x86_64-unknown-linux-gnu.tar.xz
-          cd "$(mktemp -d)"
-          curl -fsSLO "$BASE/$TOOL"
-          curl -fsSLO "$BASE/SHA256SUMS"
-          curl -fsSLO "$BASE/SHA256SUMS.sig"
-          printf 'horizon release mod-tool\n' | cat - SHA256SUMS > message
-          { printf '\060\052\060\005\006\003\053\145\160\003\041\000'; printf '%s' "$KEY" | openssl base64 -d -A; } > key.der
-          signed=
-          while read -r line || [ -n "$line" ]; do
-            printf '%s' "$line" | openssl base64 -d -A > signature
-            openssl pkeyutl -verify -rawin -pubin -keyform DER -inkey key.der -in message -sigfile signature > /dev/null 2>&1 && signed=1
-          done < SHA256SUMS.sig
-          [ -n "$signed" ] || { echo "SHA256SUMS is not signed by Sunrise" >&2; exit 1; }
-          grep " $TOOL\$" SHA256SUMS | sha256sum -c -
-          tar -xJf "$TOOL"
-          install -Dm755 cargo-sunrise-mod "$HOME/.local/bin/cargo-sunrise-mod"
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          "$HOME/.local/bin/cargo-sunrise-mod" sunrise-mod --version
+        uses: ./.github/actions/install-sunrise-mod
       # Writes each package's uses.json (tools/src/pack.rs, `uses`).
       - name: Cache sunrise-stage
         id: sunrise-stage

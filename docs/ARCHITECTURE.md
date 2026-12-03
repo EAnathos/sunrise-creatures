@@ -67,7 +67,8 @@ on it.
   craftable, and only shown, when one of the eight mods that use it is on (Butterflies, Worms, Fireflies, Fairies,
   Scorpions, Ladybugs, Phasmids or Dung Beetles): its recipe through a condition (`neoforge:conditions`, `neoforge:or`
   of `mod_loaded`, which Sunrise supports), the tab and the guide's page because one of them registers a catchable
-  creature (`creature::jar::register`).
+  creature (`creature::jar::register`). The incubator (common/SPECS.md §3.21) likewise: its recipe on the egg-laying
+  mods (`mod_loaded`), the tab because one of them registers its egg (`creature::incubator::register`).
 
 How the dependency is expressed:
 
@@ -85,8 +86,8 @@ day a second mod needs it (the move is part of that second mod's work, not a cop
 
 | In the library (`creature`) | In a mod |
 |---|---|
-| Generic systems, configured by data or by Rust parameters: glass jar and territories, the small fliers' flight and spawning, the big fliers' flight (soaring, following a friend), perching birds (hopping, flitting between trees), seabirds floating on the water, creeping and climbing (up trunks, up walls and across ceilings), growth and breeding (babies or laid eggs), friends and the whistle that tells them to sit, wander or follow, food on the ground, colours and patterns, model drawing, glowing creatures' lights, fighting back, the locks on shared state (`creature::sync`), water creatures, touches, hunters, mob sounds, monsters sparing our creatures, the bestiary; small helpers several mods use (an item stack from its id, a puff of particles, a boat test) | The species: entity types, models, textures, sounds, items, recipes, loot, spawns, AI tuning, balance numbers |
-| Shared blocks and items (`creature:glass_jar`, `creature:guide`) | The mod's own blocks and items (`cyclops:club`) |
+| Generic systems, configured by data or by Rust parameters: glass jar and territories, the small fliers' flight and spawning, the big fliers' flight (soaring, following a friend), perching birds (hopping, flitting between trees), seabirds floating on the water, creeping and climbing (up trunks, up walls and across ceilings), growth and breeding (babies or laid eggs, hatched in the incubator), friends and the whistle that tells them to sit, wander or follow, food on the ground, colours and patterns, model drawing, glowing creatures' lights, fighting back, the locks on shared state (`creature::sync`), water creatures, touches, hunters, mob sounds, monsters sparing our creatures, the bestiary; small helpers several mods use (an item stack from its id, a puff of particles, a boat test, a behaviour's chance, its queue of actions for the tick, a creature's place for its signs) | The species: entity types, models, textures, sounds, items, recipes, loot, spawns, AI tuning, balance numbers |
+| Shared blocks and items (`creature:glass_jar`, `creature:guide`, `creature:incubator`) | The mod's own blocks and items (`cyclops:club`) |
 | The series' creative tab | The list of its items for that tab (`module.toml`) |
 | Shared translations (`creature` lang files) | Its own translations |
 
@@ -125,6 +126,7 @@ docs/                   series-wide docs: ARCHITECTURE.md (this file), CONVENTIO
                         PUBLISHING.md; models/ (the models' pictures, generated)
 .github/workflows/      CI (ci.yml), and each published module's release workflow (sunrise-release-<id>.yml,
                         written by `cargo sunrise-mod release setup`: a tag `<id>/v<version>` releases it)
+.github/actions/        the CI's shared step: install-sunrise-mod (the signed mod tool)
 common/                 the library
   module.toml           repository metadata for the tools (id, name, status, tab icon, its tab items, `ported`,
                         its registry page)
@@ -175,7 +177,8 @@ tools/                  the Rust build tools (`cargo creature ...`), shared by e
 1. `mods/<mod>/` with `module.toml` (`status = "planned"`), `SPECS.md` (from an existing one: §0 progress, ✅/❓) and
    `README.md`. Add it to the table in §1 and to the root README.
 2. Write the spec. For each system it needs, check [common/SPECS.md](../common/SPECS.md): reuse what exists, mark what
-   should move to the library (rule of two, §3), and add the library's side of the work to the library's spec.
+   should move to the library (rule of two, §3), and add the library's side of the work to the library's spec. A
+   creature that can be befriended and told to sit gets a sitting pose (common/SPECS.md §3.19).
 3. When implementation starts: `sunrise-mod.toml` (id = the folder name, `side = "both"`, `api = "0.2"`,
    `capabilities = ["registries"]`, the series' `[native]` pins, `[dependencies] creature = "^0.4"` (the library version whose API it uses) and any mod it
    requires), `Cargo.toml` (a crate `mod-<mod>` on `sunrise-mod-api` from `.sunrise/sdk/`), `src/lib.rs` (its

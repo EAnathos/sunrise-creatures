@@ -18,6 +18,10 @@ the creatures share:
 - **The glass jar** (3 glass in a U and an oak slab, makes 2), with Butterflies, Worms, Fireflies, Fairies, Scorpions, Ladybugs, Phasmids or Dung Beetles installed: it
   catches their creatures and releases them where you want them to stay. Sneak + right-click places a filled jar on
   display.
+- **The incubator** (glass over iron, a hay bale and a furnace), with a mod whose creatures lay eggs installed (the
+  Gecko today): put an egg and fuel in, set its temperature, and the egg hatches into a young one, your friend. Each
+  kind's egg has its own best temperature, to find from what the incubator says of it; too far from it for too long,
+  it breaks. The hotter, the faster the fuel burns.
 - **The "Sunrise Creatures" creative tab**, with every item of the series.
 - Monsters leave the series' creatures alone.
 

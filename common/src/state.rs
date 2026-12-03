@@ -58,17 +58,24 @@ impl Default for ByEntity<BTreeSet<u32>> {
 /// A collection an entity's entry can be dropped from.
 pub trait Keyed: Send {
     fn drop_entity(&mut self, id: u32);
+    fn drop_all(&mut self);
 }
 
 impl<T: Send> Keyed for BTreeMap<u32, T> {
     fn drop_entity(&mut self, id: u32) {
         self.remove(&id);
     }
+    fn drop_all(&mut self) {
+        self.clear();
+    }
 }
 
 impl Keyed for BTreeSet<u32> {
     fn drop_entity(&mut self, id: u32) {
         self.remove(&id);
+    }
+    fn drop_all(&mut self) {
+        self.clear();
     }
 }
 
@@ -89,14 +96,36 @@ impl<C: Keyed + 'static> ByEntity<C> {
     }
 }
 
-trait Forget: Sync {
+impl<T: Clone + Default + Send + 'static> ByEntity<BTreeMap<u32, T>> {
+    /// Sets entity `id`'s value.
+    pub fn set(&'static self, id: u32, value: T) {
+        self.locked().insert(id, value);
+    }
+
+    /// Entity `id`'s value (a copy), or the default when it has none.
+    pub fn get_or_default(&'static self, id: u32) -> T {
+        self.locked().get(&id).cloned().unwrap_or_default()
+    }
+}
+
+/// What `forget` and `forget_all` empty: the maps and sets, and the queues (`crate::queue`).
+pub(crate) trait Forget: Sync {
     fn forget(&self, id: u32);
+    fn forget_all(&self);
 }
 
 impl<C: Keyed> Forget for ByEntity<C> {
     fn forget(&self, id: u32) {
         self.inner.locked().drop_entity(id);
     }
+    fn forget_all(&self) {
+        self.inner.locked().drop_all();
+    }
+}
+
+/// A queue joins the list `forget_all` empties (once, from its first push).
+pub(crate) fn join(it: &'static dyn Forget) {
+    ALL.locked().push(it);
 }
 
 /// Every map and set locked so far.
@@ -108,6 +137,17 @@ pub fn forget(id: u32) {
     let all: Vec<&'static dyn Forget> = ALL.locked().clone();
     for f in all {
         f.forget(id);
+    }
+}
+
+/// From the library's `server_starting` and `server_stopped`: a world opens or closes, everything kept by entity id
+/// is dropped. Entity ids start over with each world opened, and a world's entities don't leave it one by one when it
+/// closes: without this, a creature of the next world given an id an old one had would take its state (a grown vulture
+/// drawn young, with the age of a young gecko of the world before).
+pub fn forget_all() {
+    let all: Vec<&'static dyn Forget> = ALL.locked().clone();
+    for f in all {
+        f.forget_all();
     }
 }
 
@@ -136,5 +176,14 @@ mod tests {
             .filter(|f| std::ptr::addr_eq(**f as *const dyn Forget, me))
             .count();
         assert_eq!(joined, 1);
+    }
+
+    #[test]
+    fn a_world_closing_drops_every_entity() {
+        static AGES: EntityMap<i32> = EntityMap::new();
+        AGES.set(6_000_000, -5);
+        // Its own map only: `forget_all` would empty the other tests' as they run.
+        AGES.forget_all();
+        assert_eq!(AGES.get_or_default(6_000_000), 0);
     }
 }

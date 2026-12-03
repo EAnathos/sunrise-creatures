@@ -261,6 +261,17 @@ pub fn lay(
     bring(host, dimension, how.lays?, at, how.hatch, owner, None)
 }
 
+/// A young one of `how.kind` at `at`, befriended to `owner`: an egg hatched in the incubator (`incubator`). Its id.
+pub fn born(
+    host: &mut dyn ServerHost,
+    dimension: &str,
+    how: &Breeding,
+    at: [f64; 3],
+    owner: Option<u128>,
+) -> Option<u32> {
+    bring(host, dimension, how.kind, at, how.young, owner, None)
+}
+
 /// Egg `egg`, due (its `tick` said `Grew::Up`), hatches: a young one of `how.kind` where it was, befriended to its owner,
 /// with its stats; the egg is gone. The young one's id.
 pub fn hatch(host: &mut dyn ServerHost, dimension: &str, how: &Breeding, egg: u32) -> Option<u32> {

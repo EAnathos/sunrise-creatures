@@ -57,5 +57,15 @@
   "creature.whistle.wheel.following": "Follow",
   "creature.whistle.wheel.one": "(One)",
   "creature.whistle.wheel.all": "(All)",
-  "creature.whistle.wheel.no_one": "No creature in sight"
+  "creature.whistle.wheel.no_one": "No creature in sight",
+  "block.creature.incubator": "Incubator",
+  "incubator.creature.heat": "Temperature: %s° (set to %s°)",
+  "incubator.creature.fuel": "Fuel: %s%%",
+  "incubator.creature.hatching": "Hatching: %s%%",
+  "incubator.creature.no_egg": "No egg",
+  "incubator.creature.breaking": "About to break!",
+  "incubator.creature.too_cold": "Too cold",
+  "incubator.creature.too_hot": "Too hot",
+  "incubator.creature.slow": "Hatching slowly",
+  "incubator.creature.right": "Just right"
 }

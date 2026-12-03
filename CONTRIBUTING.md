@@ -23,6 +23,7 @@ How the repository is organised, how to build and test the mods, and the rules a
 | `tools/` | The build tools, `cargo creature <command>` |
 | `docs/` | Series-wide documentation |
 | `.github/workflows/ci.yml` | CI (below) |
+| `.github/actions/install-sunrise-mod/` | The CI's install of the signed mod tool, shared by its jobs |
 | `.github/dependabot.yml` | Dependabot (below) |
 
 Generated files are committed and checked by `cargo creature check`: the creative tab

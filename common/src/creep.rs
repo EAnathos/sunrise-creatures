@@ -784,7 +784,7 @@ impl Creep {
     /// Now and then, its sound as it moves.
     fn rustle(&self, m: &mut Body) {
         if let Some(sound) = self.how.rustle
-            && m.random.next_int_bound(RUSTLE_ONE_IN) == Some(0)
+            && m.chance(RUSTLE_ONE_IN)
         {
             crate::sounds::queue(m.id, sound, 0.3, 0.9 + m.random.next_float() * 0.3);
         }

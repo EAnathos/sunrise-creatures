@@ -57,5 +57,15 @@
   "creature.whistle.wheel.following": "Suivre",
   "creature.whistle.wheel.one": "(Une)",
   "creature.whistle.wheel.all": "(Toutes)",
-  "creature.whistle.wheel.no_one": "Aucune créature en vue"
+  "creature.whistle.wheel.no_one": "Aucune créature en vue",
+  "block.creature.incubator": "Couveuse",
+  "incubator.creature.heat": "Température : %s° (réglée à %s°)",
+  "incubator.creature.fuel": "Combustible : %s %%",
+  "incubator.creature.hatching": "Éclosion : %s %%",
+  "incubator.creature.no_egg": "Pas d'œuf",
+  "incubator.creature.breaking": "Va se briser !",
+  "incubator.creature.too_cold": "Trop froid",
+  "incubator.creature.too_hot": "Trop chaud",
+  "incubator.creature.slow": "Éclot lentement",
+  "incubator.creature.right": "Parfait"
 }

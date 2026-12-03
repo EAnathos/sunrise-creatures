@@ -5,6 +5,7 @@ use crate::items::{Recipe, Station};
 pub static RECIPES: &[Recipe] = &[
     Recipe { station: Station::Crafting, grid: [&[], &["minecraft:oak_slab"], &[], &["minecraft:glass"], &[], &["minecraft:glass"], &["minecraft:glass"], &["minecraft:glass"], &["minecraft:glass"]], result: "creature:glass_jar", count: 2 },
     Recipe { station: Station::Crafting, grid: [&["minecraft:book"], &["minecraft:feather"], &["minecraft:leather"], &[], &[], &[], &[], &[], &[]], result: "creature:guide", count: 1 },
+    Recipe { station: Station::Crafting, grid: [&["minecraft:glass"], &["minecraft:glass"], &["minecraft:glass"], &["minecraft:iron_ingot"], &["minecraft:hay_block"], &["minecraft:iron_ingot"], &["minecraft:iron_ingot"], &["minecraft:furnace"], &["minecraft:iron_ingot"]], result: "creature:incubator", count: 1 },
     Recipe { station: Station::Campfire, grid: [&[], &[], &[], &[], &["auk:raw_auk"], &[], &[], &[], &[]], result: "auk:cooked_auk", count: 1 },
     Recipe { station: Station::Furnace, grid: [&[], &[], &[], &[], &["auk:raw_auk"], &[], &[], &[], &[]], result: "auk:cooked_auk", count: 1 },
     Recipe { station: Station::Smoker, grid: [&[], &[], &[], &[], &["auk:raw_auk"], &[], &[], &[], &[]], result: "auk:cooked_auk", count: 1 },

@@ -52,7 +52,8 @@ Everything below works and was tested in game, single player, unless said otherw
   Blackbirds.
 - Coded, not yet tried in game: the hunters that spare a settled prey (§3.7, `Hunter::wild_only`), the **wall climber**
   (§3.16) and **laying** (§6.3) for the Gecko, **the whistle** (§3.19, the friends' three modes: sitting, wandering, following) and the book's
-  **Hide creatures not met** setting (§7).
+  **Hide creatures not met** setting (§7), and **the incubator** (§3.21: its block entity, screen, fuel, temperature,
+  hatching and breaking; the Gecko's egg registered).
 
 Limits: single player only (the drawing reads render state from statics, kept on the server's side); the systems of §6
 stay in the vulture until a second mod needs them, except friends (§6.2) and the flight (§6.1).
@@ -349,6 +350,13 @@ of its kind would, unafraid of players; a walker within some blocks of where it 
   built before it (`Friend::staying`): such a creature sits rather than wander, and answers nothing (it isn't
   registered).
 - Users: the Fairies, the Vulture, the Seagulls, the Sporelins, the Elephant, the Toucan. Coded, not yet tried in game.
+- **A sitting pose** ✅ (the series' rule): every creature that can be befriended and told to sit is drawn sitting
+  while it sits, eased into it and out of it, not merely standing still. Only a creature that can't sit is spared (a
+  butterfly; a creature always in the air). A flier that can land does: the Fairies, told to stay, float down and sit
+  on the ground. Done: the Vulture, the Toucan, the Blackbirds; coded, not yet tried in game: the Elephant (on its
+  haunches, tilted back about its hips), the Auk and the Seagulls (on their bellies, legs folded under; on the water
+  they float), the Gecko (its front raised), the Sporelins and the Fairies (sitting on the ground, legs out in
+  front). The easing is the library's (`creature::model::Ease`, its `sit`; `friend::sits`).
 
 ### 3.20 The series' keys (`creature::keys`) ✅
 
@@ -364,6 +372,71 @@ key per mod (the Vulture's "Talons" key before). The library hears it on the cli
 it (`ride::ability(player)`), so a press moves only the sender's own mount. Users: the **Vulture** (its talons catch
 and release, mods/vulture/SPECS.md §6.4), the **Elephant** (its charge forward, mods/elephant/SPECS.md §3). Coded, not
 yet tried in game.
+
+### 3.21 Eggs and the incubator (`creature::incubator`)
+
+Creatures that lay eggs (the library's laying, `growth`, §6.3): the **Gecko** ✅ today, and planned the **Toucan**, the
+**Seagulls**, the **Auk** and the **Blackbirds** (each spec's Breeding section). Their eggs hatch only in the
+**incubator**, a machine the player runs: its temperature set, fuel burnt, each egg hatching fastest at its own
+temperature and breaking if left too long at a wrong one.
+
+**Eggs** ✅
+
+- **Who lays**: only two **befriended** creatures of a kind, fed their food by their friend, breed: one lays an egg ✅.
+  Two wild ones never do ✅. A **wild** one has a low chance to drop an egg when it dies ✅ (1 in 20 ❓, none from a
+  young one).
+- **The egg** ✅: an item of its mod (`<mod>:<creature>_egg`), carrying in its item data (`minecraft:custom_data`, as
+  the glass jar's) its owner, if it has one (the parents' friend for a laid egg; none for a wild one's), and the stats
+  its chick inherits. A laid egg drops beside the mother as an item ❓ (the Gecko's egg entity on the ground goes:
+  mods/gecko/SPECS.md §3). It never hatches outside an incubator ✅.
+- **Its temperature** ✅: each kind's egg has its own (its mod gives it, `Egg::warmth`, 0 to 150), and its time to
+  hatch at that warmth (`Egg::hatch`). Proposed ❓: gecko 30, auk 25, seagull 40, blackbird 50, toucan 60; 10 minutes
+  (12 000 ticks) each.
+- A mod registers its egg (`incubator::register(&Egg { item, breeding, warmth, hatch, fact })`, from its `register`):
+  its item, its creature's breeding (the young one it hatches into), its warmth, its time and the bestiary fact a
+  hatching teaches. Done: the Gecko's (30 degrees, 10 minutes).
+
+**The incubator** (`creature:incubator`) ✅
+
+- **A machine**: a block with a block entity (its state saved on it), opened with a right-click into its screen.
+  **Active only when a mod lays eggs**, like the glass jar (§4): with no egg registered, the creative tab leaves it out,
+  and its recipe (conditional, `mod_loaded` gecko, toucan, seagulls, auk or blackbirds) isn't there. Broken, it drops
+  itself, its egg and its fuel (the game spills a container's slots). Coded: the block (copying smooth stone, mined
+  with a pickaxe, unmoved by pistons), its item, model, recipe, loot (itself), its place in the tab, its block entity
+  (`creature:incubator`, its state saved in it), its menu and screen, heat and hatching. Tried in game: its
+  screen, its slots, the fuel burning and an egg hatching toward its warmth (the end of a hatching and a breaking not
+  yet).
+- **Its look** ✅ (its model done): a grey cabinet of smooth stone (9/16 of a block) whose front is a machine's: a
+  dark control panel with a glowing heating window, a small green temperature display over it, a dial and a red
+  light; on top, an iron rim and a rectangular cover of light blue glass (15/16 of a block in all) over the hay, where
+  the egg in it is seen standing (drawn by its block entity: a small rounded egg coloured as its item). Turned to face
+  the player who places it ❓ (its front is north for now). Lit while it burns (the heating window glowing brighter, a
+  little smoke) ❓. The game's own textures for now (its own ❓).
+- **Recipe** ✅ (done): glass over iron, a hay bale and a furnace (`GGG / IHI / IFI`).
+- **Temperature** ✅: set from **0 to 150** in its screen, where a **gauge** ✅ shows it as marks from blue (cold) to
+  red (hot), lit up to its real temperature, the setting marked on it. Its real temperature climbs toward the setting while it
+  burns fuel, and falls back toward its surroundings' (20 ❓) when the fuel is out or the setting is under it: 1 degree
+  a second ❓ each way. A new incubator is set to 0 (off).
+- **Fuel** ✅: the furnace's (coal, charcoal, wood, a lava bucket, blaze rods...: each lasting what it lasts in a
+  furnace). **The hotter, the faster it burns** ✅: at setting `T`, a fuel lasts its furnace time × 100 / `T` ❓ (as long
+  as in a furnace at 100, half as long at 200, never burnt at or under the surroundings' 20). A lava bucket leaves its
+  empty bucket.
+- **Hatching** ✅: an egg in it grows toward hatching each tick at a rate set by how near its real temperature is to the
+  egg's own: full speed at it, **slower the farther** ✅, none at 25 degrees or more away ❓ (`rate = 1 - |T - warmth| /
+  25`). Hatched, the chick comes out beside it, a young one of its kind befriended to the egg's owner, or, for an egg
+  with none (a wild one's), to the player who last set its temperature, else the nearest player within 16 blocks ❓; the players near learn the mod's hatching fact.
+- **A wrong temperature breaks it** ✅: more than 15 degrees ❓ from its warmth, the egg suffers; after 2 minutes ❓ of
+  that (counted back down, at the same pace, while it is nearer), it **breaks**: gone, with a crack and a few shell
+  particles.
+- **Its screen** ✅ (the menu `creature:incubator`, laid out and drawn by the library, 196 by 186, opened with a
+  right-click): on the left, the egg's slot (one registered egg) and the fuel's slot under it (anything but an egg; what a furnace
+  doesn't burn just waits there), a bar beside it filling with the fuel left; on the right, a **hatching bar** ✅
+  filling up, with its share; the real temperature and the setting; the **gauge** of 25 marks from blue to red
+  lit up to the real temperature, the setting a white line through it; four buttons (-10, -1, +1, +10 ❓) round the
+  setting; the egg's state (no egg, just right, hatching slowly, too cold, too hot, about to break) at the top right.
+  Tooltips over the gauge and the bars say them in words. The egg's own warmth is never shown ✅: the player finds it
+  from its state.
+- One egg at a time ❓. Hoppers ❓ (not in v1).
 
 ## 4. Glass jar and territories ✅
 

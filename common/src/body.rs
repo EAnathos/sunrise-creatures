@@ -112,6 +112,13 @@ pub struct Body {
     pub random: Rand,
 }
 
+impl Body {
+    /// True one time in `one_in`, from its own random numbers.
+    pub fn chance(&mut self, one_in: i32) -> bool {
+        self.random.next_int_bound(one_in) == Some(0)
+    }
+}
+
 /// What a behaviour sees around its creature this tick.
 pub struct World<'a> {
     pub ground: Ground<'a>,
@@ -333,11 +340,19 @@ pub fn read(host: &dyn Host, entity: u32) -> Option<Body> {
     })
 }
 
+/// When night starts in a day of 24 000 ticks (the time the game's mobs come out).
+pub const NIGHT_FROM: i64 = 12_500;
+
+/// Whether it is night in `level` (its day time at or past `NIGHT_FROM`; day when the time can't be read).
+pub fn is_night(host: &dyn Host, level: mod_api::LevelRef) -> bool {
+    level.day_time(host).is_some_and(|t| t.rem_euclid(24_000) >= NIGHT_FROM)
+}
+
 /// The world around creature `entity` this tick (its `player` filled by `nearest_player`).
 fn world<'a>(host: &'a dyn Host, entity: u32) -> Option<World<'a>> {
     let ground = Ground::of_entity(host, entity)?;
     let level = ground.level;
-    let day = level.day_time(host).unwrap_or(0).rem_euclid(24_000) < 12_500;
+    let day = !is_night(host, level);
     let raining = level.weather(host).is_some_and(|(rain, _)| rain > 0.2);
     Some(World {
         ground,

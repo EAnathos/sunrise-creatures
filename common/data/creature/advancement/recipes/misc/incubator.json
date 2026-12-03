@@ -1,0 +1,59 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "gecko"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "toucan"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "seagulls"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "auk"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "blackbirds"
+        }
+      ]
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_hay": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:hay_block"
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "creature:incubator"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_hay"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "creature:incubator"
+    ]
+  }
+}
