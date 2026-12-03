@@ -355,8 +355,7 @@ fn facts(host: &mut dyn ServerHost, dimension: &str, id: u32, at: [f64; 3], glow
         >= BLOOM;
     let night = host
         .level(dimension)
-        .and_then(|l| l.day_time(&*host))
-        .is_some_and(|t| t.rem_euclid(24_000) >= 12_500);
+        .is_some_and(|l| creature::body::is_night(&*host, l));
     for player in players {
         if bloom {
             creature::bestiary::learn(host, player, KIND, BLOOM_FACT);

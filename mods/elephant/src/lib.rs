@@ -40,15 +40,15 @@ const SADDLE_TEXTURE: &str = "elephant:entity/elephant_saddle";
 
 /// Its box (blocks: width, height, eye height), SPECS §2.
 const SIZE: creature::mob::Size = creature::mob::Size {
-    width: 4.4,
-    height: 5.2,
-    eye_height: 4.4,
+    width: 4.0,
+    height: 4.7,
+    eye_height: 4.0,
 };
 /// Where the crosshair finds it (`creature::pick`): its trunk and tusks reach out before its box, its tail behind.
 const OUTLINE: creature::pick::Outline = creature::pick::Outline {
-    side: 2.3,
-    depth: 3.8,
-    height: 5.4,
+    side: 2.1,
+    depth: 3.4,
+    height: 4.9,
     ..creature::pick::Outline::DEFAULT
 };
 /// Its health and pace, as its content file sets them, until its own stats are rolled (SPECS §2).
@@ -186,12 +186,12 @@ impl Stage {
         }
     }
 
-    /// How much larger than its model it is drawn: a grown elephant twice its model's size, the young less.
+    /// How much larger than its model it is drawn: a grown elephant 1.8 times its model's size, the young less.
     fn drawn(self) -> f32 {
         match self {
-            Stage::Baby => 1.3,
-            Stage::Juvenile => 1.6,
-            Stage::Adult => 2.0,
+            Stage::Baby => 1.17,
+            Stage::Juvenile => 1.44,
+            Stage::Adult => 1.8,
         }
     }
 
@@ -247,8 +247,10 @@ struct Frame {
     walk: f32,
     speed: f32,
     age: f32,
-    /// How far into its charge pose it is: 0 not charging, 1 charging (eased in and out, `charge_pose`).
+    /// How far into its charge pose it is: 0 not charging, 1 charging (eased in and out, `CHARGE`).
     charge: f32,
+    /// How far into its sitting pose it is: 0 standing, 1 sitting (eased, `SIT`).
+    sit: f32,
 }
 
 impl Frame {
@@ -258,29 +260,15 @@ impl Frame {
             walk: mob.map_or(0.0, |m| m.walk_animation_pos),
             speed: mob.map_or(0.0, |m| m.walk_animation_speed),
             age: entity.age,
-            charge: charge_pose(entity.id, entity.age),
+            charge: CHARGE.at(entity.id, entity.age, charge::charging(entity.id)),
+            sit: SIT.sit(entity.id, entity.age),
         }
     }
 }
 
-/// How long it takes to go into its charge pose and out of it (ticks of its age).
-const CHARGE_EASE: f32 = 6.0;
-
-/// When each elephant last started or stopped charging (its age then) and which, for its drawing (single player).
-static CHARGE_SINCE: EntityMap<(f32, bool)> = EntityMap::new();
-
-/// How far into its charge pose elephant `id` is at `age`: eased toward 1 while it charges, back to 0 after.
-fn charge_pose(id: u32, age: f32) -> f32 {
-    let on = charge::charging(id);
-    let mut all = CHARGE_SINCE.locked();
-    let since = all.entry(id).or_insert((age - CHARGE_EASE, on));
-    if since.1 != on || age < since.0 {
-        *since = (age, on);
-    }
-    let t = ((age - since.0) / CHARGE_EASE).clamp(0.0, 1.0);
-    let t = t * t * (3.0 - 2.0 * t);
-    if on { t } else { 1.0 - t }
-}
+/// Its charge pose, eased in and out over 6 ticks of its age; its sitting pose, over 12 (the library's `Ease`).
+static CHARGE: creature::model::Ease = creature::model::Ease::new(6.0);
+static SIT: creature::model::Ease = creature::model::Ease::new(12.0);
 
 /// Its walk (SPECS §2): an elephant's, one foot at a time, hind left, front left, hind right, front right, each a
 /// quarter of the stride after the other. A foot stays planted while the body passes over it (`STANCE` of its stride,
@@ -312,6 +300,17 @@ const CHARGE_TAIL: f32 = 45.0;
 const CHARGE_LEAN: f32 = 5.0;
 const CHARGE_STRIDE: f32 = 1.4;
 
+/// Its sitting pose (SPECS §5), as a circus elephant sits on its haunches: the whole elephant tilted back about its
+/// hips (`SIT_TILT`, `Draw`) and lowered onto its rump; its front legs turned back to stand straight, its hind legs
+/// folded forward along the ground, its head and trunk brought down to hang level again (degrees, fully sat).
+const SIT_TILT: f32 = 35.0;
+const SIT_FRONT: f32 = SIT_TILT;
+const SIT_BACK: f32 = SIT_TILT - 90.0;
+const SIT_HEAD: f32 = 20.0;
+const SIT_TRUNK: f32 = 30.0;
+/// How far its hips come down, a share of their height.
+const SIT_DROP: f32 = 0.7;
+
 /// How it holds itself this frame (SPECS §2): its walk (`leg`), the body dipping and rolling with it; its ears fanning
 /// slowly, now and then a wide flap; its trunk swaying and swinging as it walks; its tail flicking; its head nodding
 /// with its steps (its tusks and trunk, beside its head in the model, with it: the whole elephant turns rather than its
@@ -332,17 +331,18 @@ fn pose(name: &str, now: &Frame) -> [f32; 3] {
     let sway = (now.age * 0.05).sin() * 6.0;
     let nod = (u * 2.0 * tau).cos() * 2.5 * amount;
     match name {
-        "leg_back_left" => [swing(0.0), 0.0, 0.0],
-        "leg_front_left" => [swing(0.25), 0.0, 0.0],
-        "leg_back_right" => [swing(0.5), 0.0, 0.0],
-        "leg_front_right" => [swing(0.75), 0.0, 0.0],
+        "leg_back_left" => [swing(0.0) + SIT_BACK * now.sit, 0.0, 0.0],
+        "leg_front_left" => [swing(0.25) + SIT_FRONT * now.sit, 0.0, 0.0],
+        "leg_back_right" => [swing(0.5) + SIT_BACK * now.sit, 0.0, 0.0],
+        "leg_front_right" => [swing(0.75) + SIT_FRONT * now.sit, 0.0, 0.0],
         "body" => [dip + CHARGE_LEAN * c, 0.0, roll * (1.0 - c)],
-        "head" | "tusk_left" | "tusk_right" => [nod + CHARGE_HEAD * c, 0.0, 0.0],
+        "head" | "tusk_left" | "tusk_right" => [nod + CHARGE_HEAD * c + SIT_HEAD * now.sit, 0.0, 0.0],
         "ear_left" => [0.0, fan * (1.0 - c) + CHARGE_EARS * c, 0.0],
         "ear_right" => [0.0, -(fan * (1.0 - c) + CHARGE_EARS * c), 0.0],
         "trunk" => [
             (nod + (u * tau).cos() * 8.0 * amount + (now.age * 0.04).sin() * 3.0) * (1.0 - c)
-                + (CHARGE_HEAD + CHARGE_TRUNK) * c,
+                + (CHARGE_HEAD + CHARGE_TRUNK) * c
+                + (SIT_HEAD + SIT_TRUNK) * now.sit,
             0.0,
             sway * (1.0 - c),
         ],
@@ -424,6 +424,14 @@ impl EntityRenderer for Draw {
             Stage::of(entity.id)
         };
         draw.scale([stage.drawn(); 3]);
+        // Sitting: tilted back about its hips and lowered onto its rump (`SIT_TILT`), gear and all.
+        if now.sit > 0.0
+            && let Some(hip) = creature::model::pivot_of(stage.model(), "leg_back_left")
+        {
+            let hip = [0.0, hip[1] / 16.0, hip[2] / 16.0];
+            draw.translate([0.0, -hip[1] * SIT_DROP * now.sit, 0.0]);
+            draw.rotate_about([1.0, 0.0, 0.0], -SIT_TILT * now.sit, hip);
+        }
         creature::model::draw_shown(draw, stage.model(), TEXTURE, &pose, &bare, tint);
         // Its chests, on each flank fitted, and its blanket: a grown elephant's only.
         let gear = if stage == Stage::Adult {
@@ -810,6 +818,21 @@ mod tests {
         );
         assert_eq!(pose("ear_left", &charging)[1], CHARGE_EARS);
         assert_eq!(pose("tail", &charging)[0], CHARGE_TAIL);
+    }
+
+    #[test]
+    fn sitting_it_folds_its_hind_legs_forward_and_stands_its_front_legs_straight() {
+        let sitting = Frame {
+            sit: 1.0,
+            ..Frame::default()
+        };
+        assert_eq!(
+            pose("leg_front_left", &sitting)[0],
+            SIT_TILT,
+            "against the tilt: upright"
+        );
+        assert_eq!(pose("leg_back_right", &sitting)[0], SIT_TILT - 90.0, "along the ground");
+        assert!(pose("trunk", &sitting)[0] > pose("trunk", &Frame::default())[0]);
     }
 
     #[test]

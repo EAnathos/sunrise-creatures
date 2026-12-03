@@ -6,11 +6,9 @@
 //!   mod's tick finds where), and rests there.
 //!
 //! What a behaviour can't do itself (seat it on a player, let it go, give luck) it queues as an `Action`.
-use std::sync::Mutex;
 
 use creature::body::{Behaviour, Body, World};
 use creature::state::EntityMap;
-use creature::sync::Locked;
 
 /// What the mod's tick does for a behaviour.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -21,10 +19,10 @@ pub(crate) enum Action {
     Leave { bug: u32 },
 }
 
-static ACTIONS: Mutex<Vec<Action>> = Mutex::new(Vec::new());
+static ACTIONS: creature::queue::Queue<Action> = creature::queue::Queue::new();
 
 pub(crate) fn actions() -> Vec<Action> {
-    std::mem::take(&mut *ACTIONS.locked())
+    ACTIONS.take()
 }
 
 /// The ladybugs riding a player, for their drawing and the right-click that lets one go (single player).
@@ -121,7 +119,7 @@ impl Behaviour for Perch {
         }
         let near = creature::body::distance(at, m.position.array()) < NEAR;
         let today = LANDED.locked().get(&m.id).copied() == Some(day_of(cx));
-        if near && !today && cx.daylight && self.still >= STILL_FOR && m.random.next_int_bound(LAND_ONE_IN) == Some(0) {
+        if near && !today && cx.daylight && self.still >= STILL_FOR && m.chance(LAND_ONE_IN) {
             self.to = Some(p.entity_id);
             self.ticks = 0;
             return true;
@@ -134,7 +132,7 @@ impl Behaviour for Perch {
             self.ticks += 1;
             let sprinting = cx.player.as_ref().is_some_and(|p| p.sprinting);
             if self.ticks >= self.stay || sprinting {
-                ACTIONS.locked().push(Action::Leave { bug: m.id });
+                ACTIONS.push(Action::Leave { bug: m.id });
             }
             return;
         }
@@ -150,7 +148,7 @@ impl Behaviour for Perch {
         m.no_gravity = true;
         creature::flutter::steer(m, head, SPEED);
         if creature::body::distance(m.position.array(), head) < REACH {
-            ACTIONS.locked().push(Action::Land { bug: m.id, player: to });
+            ACTIONS.push(Action::Land { bug: m.id, player: to });
             self.to = None;
         }
     }

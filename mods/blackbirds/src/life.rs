@@ -8,13 +8,11 @@
 //! the library's `Eat` (sweet berries on the ground), its `Flee` from a player, `Hunt` (a wild earthworm, when Worms is
 //! installed), `Roost` (in the leaves at night), `Sing` (at dawn, at dusk and after rain), `Listen` (still, its head
 //! cocked), the library's `Flit` (a short flight to a bush or a tree) and `Hop`.
-use std::sync::Mutex;
 
 use creature::body::{Behaviour, Body, World};
 use creature::flight::Following;
 use creature::perch::{Perching, Threat, Trip};
 use creature::state::EntityMap;
-use creature::sync::Locked;
 
 use crate::{CALL, SONG, WINGS};
 
@@ -29,15 +27,15 @@ pub(crate) enum Action {
     Caught { bird: u32 },
 }
 
-static ACTIONS: Mutex<Vec<Action>> = Mutex::new(Vec::new());
+static ACTIONS: creature::queue::Queue<Action> = creature::queue::Queue::new();
 
 fn queue(action: Action) {
-    ACTIONS.locked().push(action);
+    ACTIONS.push(action);
 }
 
 /// What the behaviours queued since the last call.
 pub(crate) fn actions() -> Vec<Action> {
-    std::mem::take(&mut *ACTIONS.locked())
+    ACTIONS.take()
 }
 
 /// What the mod's tick finds around each blackbird (every 10 ticks): the nearest sweet berries on the ground, the
@@ -51,11 +49,11 @@ pub(crate) struct Around {
 static AROUND: EntityMap<Around> = EntityMap::new();
 
 pub(crate) fn set_around(id: u32, around: Around) {
-    AROUND.locked().insert(id, around);
+    AROUND.set(id, around);
 }
 
 fn around(id: u32) -> Around {
-    AROUND.locked().get(&id).cloned().unwrap_or_default()
+    AROUND.get_or_default(id)
 }
 
 /// For its drawing (single player: the renderer reads them): singing (its beak opening with each note), listening
@@ -129,15 +127,13 @@ pub(crate) fn behaviours() -> Vec<Box<dyn Behaviour>> {
     ]
 }
 
-fn chance(m: &mut Body, one_in: i32) -> bool {
-    m.random.next_int_bound(one_in) == Some(0)
-}
-
 /// The time of day (ticks, 0 to 24000) where it is.
 fn time(cx: &World<'_>) -> i64 {
     cx.ground.level.day_time(cx.host()).unwrap_or(6000).rem_euclid(24_000)
 }
 
+/// Its own night, when it roosts: from a little after the library's (`creature::body::NIGHT_FROM`) to an hour before
+/// sunrise, when it wakes to sing.
 fn night(cx: &World<'_>) -> bool {
     (13_000..23_000).contains(&time(cx))
 }
@@ -164,7 +160,7 @@ impl Behaviour for Upkeep {
             *was_raining = cx.raining;
             *left = (*left - 1).max(0);
         }
-        if cx.daylight && !singing(m.id) && chance(m, 700) {
+        if cx.daylight && !singing(m.id) && m.chance(700) {
             let pitch = 0.9 + m.random.next_float() * 0.2;
             creature::sounds::queue(m.id, CALL, 0.8, pitch);
         }
@@ -378,7 +374,7 @@ impl Behaviour for Sing {
         } else {
             SING_ONE_IN
         };
-        if !chance(m, one_in) {
+        if !m.chance(one_in) {
             return false;
         }
         self.left = m.random.between(SONG_FOR);
@@ -455,7 +451,7 @@ impl Behaviour for Listen {
             m.position.y.floor() as i32 - 1,
             m.position.z.floor() as i32,
         ];
-        if !m.on_ground || !soil(&cx.block(feet)) || !chance(m, LISTEN_ONE_IN) {
+        if !m.on_ground || !soil(&cx.block(feet)) || !m.chance(LISTEN_ONE_IN) {
             return false;
         }
         self.left = m.random.between(LISTEN_FOR);

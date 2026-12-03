@@ -10,7 +10,7 @@ wild earthworms, perches in trees and bushes, and fills dawn and dusk with a flu
 
 ## 0. Status
 
-Playable, released (0.1.0): seen in game in a forest, a male and a female singing (its page's picture); the rest of §7
+Playable, released (0.1.0): seen in game in a forest, a male and a female singing (its page's picture); the rest of §8
 to go through.
 
 - **The blackbird model** (`sources/models/blackbird.bbmodel`; [front](../../docs/models/blackbirds-blackbird-front.png)
@@ -38,7 +38,9 @@ to go through.
 - **Stand-ins**: its raw and cooked blackbird icons are the toucan's, to be drawn (the spawn egg is its own: black,
   with the male's orange-yellow spots).
 
-Next: the rest of §7 in game, then its meat icons.
+Next: the rest of §8 in game, then its meat icons.
+
+Planned: breeding, laying eggs that hatch in the library's incubator (§6).
 
 ## 1. Technical context
 
@@ -55,7 +57,7 @@ Next: the rest of §7 in game, then its meat icons.
     option on `creature::prey::Hunter` (default `false` in `Hunter::DEFAULT`) or checks `creature::territory` before
     targeting.
   - **Thrown food and friends**: befriending uses `creature::food` and `creature::friend` (`common/SPECS.md` §3.15,
-    §6.2).
+    §7.2).
 - **Languages**: source text in English; in-game text in English and French (`en_us.json`, `fr_fr.json`).
 - **Model**: Blockbench free-format cube model, facing `+z`, converted with
   `cargo creature model blackbirds blackbird` into `src/model_blackbird.rs`.
@@ -112,14 +114,30 @@ Uses `creature::bestiary` (`common/SPECS.md` §7):
   - `Worm`: saw a blackbird catch a wild earthworm (when Worms is installed).
   - `Befriend`: befriended a blackbird with sweet berries.
 
-## 6. Out of scope for v1
+## 6. Breeding ✅ (planned: not yet coded)
 
-- Breeding, nests and eggs.
+Blackbirds breed as the series' egg layers do, laying an egg that hatches in the library's **incubator**
+([common/SPECS.md](../../common/SPECS.md) §3.21):
+
+- **In love** ✅: only two **befriended** blackbirds, fed sweet berries by their friend (right-click), fall in love, go
+  to each other, and one lays an **egg**; both then wait 5 minutes. Two wild ones never breed ✅.
+- **A wild one's egg** ✅: a wild blackbird has a low chance to drop an egg when it dies (the library's, 1 in 20 ❓).
+- **The egg** ✅ (`blackbirds:blackbird_egg`): an item carrying its owner (the parents' friend; none for a wild one's)
+  and the stats its chick inherits; dropped beside the mother when laid ❓. It hatches only in an incubator ✅, fastest at
+  its warmth (**50** ❓, out of the incubator's 0 to 150), in 10 minutes ❓ there, slower the farther from it, and breaks
+  if left too long far from it (the library's rules). Its look: blue-green, speckled brown ❓.
+- **The chick** ❓: hatched beside the incubator, a young blackbird befriended to the egg's owner (or to whoever put a
+  wild one's egg in), half size, growing up in 20 minutes. Its look: the adult model at half size, or a chick model of
+  its own (the author's to make) ❓.
+
+## 7. Out of scope for v1
+
+- Nests.
 - Catching in `creature:glass_jar` (birds in the series are not jarred).
 - Riding.
 - Other thrush species (song thrush, mistle thrush).
 
-## 7. In-game validation
+## 8. In-game validation
 
 Once implemented, test in a survival world with `creature` and `blackbirds` enabled:
 
@@ -135,7 +153,7 @@ Once implemented, test in a survival world with `creature` and `blackbirds` enab
 - Test befriending with thrown sweet berries (stay/follow, singing near friend), vanilla feather drops,
   raw/cooked meat drops and Bestiary morphs and facts.
 
-## 8. Open questions
+## 9. Open questions
 
 - ~~Q1: Female variant?~~ Yes, two natural morphs (50/50 at spawn): black male with orange-yellow beak and eye-ring, and
   warm brown female with a paler speckled breast and horn-brown beak (§2).

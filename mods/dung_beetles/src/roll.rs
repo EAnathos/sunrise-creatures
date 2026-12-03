@@ -4,11 +4,9 @@
 //! in the ground. A player who takes its ball (`take`) leaves it looking around.
 //!
 //! What it can't do itself (turn the ground greener, teach a fact) it queues as an `Action` (`crate::act`).
-use std::sync::Mutex;
 
 use creature::body::{Behaviour, Body, Vec3, World, flat_distance, turned};
 use creature::state::{EntityMap, EntitySet};
-use creature::sync::Locked;
 use creature::territory;
 
 /// What the mod's tick does for it.
@@ -20,10 +18,10 @@ pub(crate) enum Action {
     Buried { id: u32, block: [i32; 3], stars: bool },
 }
 
-static ACTIONS: Mutex<Vec<Action>> = Mutex::new(Vec::new());
+static ACTIONS: creature::queue::Queue<Action> = creature::queue::Queue::new();
 
 pub(crate) fn actions() -> Vec<Action> {
-    std::mem::take(&mut *ACTIONS.locked())
+    ACTIONS.take()
 }
 
 /// Its ball, for its drawing: being shaped (how far along, 0 to 1), rolled, or buried (how far along).
@@ -241,11 +239,7 @@ impl Roll {
                     z: m.position.z + dir[1] * 0.3,
                 };
             } else {
-                let side = if m.random.next_int_bound(2) == Some(0) {
-                    1.0
-                } else {
-                    -1.0
-                };
+                let side = if m.chance(2) { 1.0 } else { -1.0 };
                 dir = turned(dir, side * std::f64::consts::FRAC_PI_2);
                 straight = false;
             }
@@ -314,7 +308,7 @@ impl Behaviour for Roll {
                         left: 300,
                         shape: true,
                     };
-                } else if far && m.random.next_int_bound(LOOK_EVERY) == Some(0) {
+                } else if far && m.chance(LOOK_EVERY) {
                     let angle = f64::from(m.random.next_float()) * std::f64::consts::TAU;
                     let near = [h[0] + angle.cos() * 2.0, h[1], h[2] + angle.sin() * 2.0];
                     self.phase = Phase::To {
@@ -345,7 +339,7 @@ impl Behaviour for Roll {
                     if shape {
                         self.phase = Phase::Shape(SHAPE);
                         set_ball(m.id, Some(Ball::Shaping(0.0)));
-                        ACTIONS.locked().push(Action::Shaped { id: m.id });
+                        ACTIONS.push(Action::Shaped { id: m.id });
                     } else {
                         self.phase = Phase::Idle;
                     }
@@ -389,7 +383,7 @@ impl Behaviour for Roll {
                     self.phase = Phase::Bury(left - 1, stars);
                 } else {
                     let here = cell(m.position);
-                    ACTIONS.locked().push(Action::Buried {
+                    ACTIONS.push(Action::Buried {
                         id: m.id,
                         block: [here[0], here[1] - 1, here[2]],
                         stars,

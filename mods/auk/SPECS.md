@@ -10,7 +10,7 @@ sea and dives for fish. A thrown fish can make one your friend.
 
 ## 0. Status
 
-Playable, released (0.1.0): seen in game on a frozen ocean (its page's picture); the rest of §7 to go through.
+Playable, released (0.1.0): seen in game on a frozen ocean (its page's picture); the rest of §8 to go through.
 
 - **The auk model** (`sources/models/auk.bbmodel`; [front](../../docs/models/auk-auk-front.png) and
   [back](../../docs/models/auk-auk-back.png) previews): an upright, plump bird with a black back, head and folded
@@ -32,7 +32,9 @@ Playable, released (0.1.0): seen in game on a frozen ocean (its page's picture);
 - **Stand-ins**: its raw and cooked auk icons are the seagull's, to be drawn (the spawn egg is its own: black above,
   its white breast curving up, two white patches).
 
-Next: the rest of §7 in game, then its meat icons.
+Next: the rest of §8 in game, then its meat icons.
+
+Planned: breeding, laying eggs that hatch in the library's incubator (§6).
 
 ## 1. Technical context
 
@@ -43,8 +45,8 @@ Next: the rest of §7 in game, then its meat icons.
 - **Model**: Blockbench free-format cube model, facing `+z`, converted with `cargo creature model auk` into
   `src/model.rs` when implementation begins.
 - **From the library**: model drawing (§3.1), sounds (§3.2), monsters sparing it and hitbox size (§3.4), feathers
-  (§3.8), food on the ground and thrown food (§3.15), friends and their whistle (§6.2, §3.19), and the creature
-  guide's pages and facts (§7).
+  (§3.8), food on the ground and thrown food (§3.15), friends and their whistle (§7.2, §3.19), and the creature
+  guide's pages and facts (§8).
 - **Rule of two** ([ARCHITECTURE.md](../../docs/ARCHITECTURE.md) §3):
   - **Floating on water** is already part of the Seagulls ([seagulls/SPECS.md](../seagulls/SPECS.md) §2). Auk floats
     too, so its implementation moves that shared behaviour into the library (as `creature::aquatic`, §3.10, or a new
@@ -52,7 +54,7 @@ Next: the rest of §7 in game, then its meat icons.
     [common/SPECS.md](../../common/SPECS.md) before the mod's side.
   - **Diving for fish for its own food** is species behaviour and stays here. If a befriended auk later brings fish
     to its friend as the seagull does, that shared system moves to the library first.
-  - **Walking friends** use the library's `creature::friend::Follow` (§6.2), already shared with the Elephant and the
+  - **Walking friends** use the library's `creature::friend::Follow` (§7.2), already shared with the Elephant and the
     Sporelins. Auk adds no riding and no new general system in v1.
 
 ## 2. The auk ✅
@@ -77,9 +79,10 @@ Next: the rest of §7 in game, then its meat icons.
 ## 3. Player interactions ✅
 
 - **Befriending**: drop a raw cod or salmon near a wild auk (`creature::food`): it swims or walks over and eats it.
-  Each fish has a 1 in 4 chance to befriend the player who dropped it (`creature::friend`, §6.2).
+  Each fish has a 1 in 4 chance to befriend the player who dropped it (`creature::friend`, §7.2).
 - A befriended auk follows on foot or stays on right-click, keeps its name with a name tag and never despawns. The
-  whistle (§3.19) tells it to sit, wander or follow. It does not bring fish to its friend in v1 and cannot be ridden.
+  whistle (§3.19) tells it to sit, wander or follow. Sitting on land, it settles onto its belly, its legs folded under
+  it (common/SPECS.md §3.19's sitting pose; coded, not yet tried in game); on the water it floats as ever. It does not bring fish to its friend in v1 and cannot be ridden.
 
 ## 4. Drops and items ✅
 
@@ -90,21 +93,37 @@ Next: the rest of §7 in game, then its meat icons.
 
 ## 5. Bestiary ✅
 
-Uses `creature::bestiary` (§7):
+Uses `creature::bestiary` (§8):
 
 - Records the biomes where a wild auk was met and its rarity (`uncommon`).
 - **Items tab**: lists `auk:raw_auk` and `auk:cooked_auk`.
 - **Facts**: `Dive` (saw one dive for a fish), `Fish` (befriended one with a fish) and `Float` (saw one floating on
   the water).
 
-## 6. Out of scope for v1
+## 6. Breeding ✅ (planned: not yet coded)
+
+Great auks breed as the series' egg layers do, laying an egg that hatches in the library's **incubator**
+([common/SPECS.md](../../common/SPECS.md) §3.21):
+
+- **In love** ✅: only two **befriended** auks, fed a raw fish (cod or salmon) by their friend (right-click), fall in
+  love, go to each other, and one lays an **egg**; both then wait 5 minutes. Two wild ones never breed ✅.
+- **A wild one's egg** ✅: a wild auk has a low chance to drop an egg when it dies (the library's, 1 in 20 ❓).
+- **The egg** ✅ (`auk:auk_egg`): an item carrying its owner (the parents' friend; none for a wild one's) and the stats
+  its chick inherits; dropped beside the mother when laid ❓. It hatches only in an incubator ✅, fastest at its warmth
+  (**25** ❓, out of the incubator's 0 to 150), in 10 minutes ❓ there, slower the farther from it, and breaks if left too
+  long far from it (the library's rules). Its look: large, pale with dark scrawls, as the great auk's ❓.
+- **The chick** ❓: hatched beside the incubator, a young auk befriended to the egg's owner (or to whoever put a wild
+  one's egg in), half size, growing up in 20 minutes. Its look: the adult model at half size, or a chick model of its
+  own (the author's to make) ❓.
+
+## 7. Out of scope for v1
 
 - Flying: the great auk is flightless, so it uses none of the fliers' systems.
-- Bringing caught fish to its friend, riding, breeding, nests, eggs and chicks.
+- Bringing caught fish to its friend, riding, nests.
 - Other auk species (razorbill, little auk) and a second texture variant.
 - Catching in `creature:glass_jar` (birds in the series are not jarred).
 
-## 7. In-game validation
+## 8. In-game validation
 
 Once implemented, test in a survival world with `creature` and `auk` enabled:
 
@@ -120,19 +139,19 @@ Once implemented, test in a survival world with `creature` and `auk` enabled:
 - Check that Auk still loads and behaves normally with every other mod disabled, and that moving the shared floating
   behaviour to the library did not change the seagull.
 
-## 8. Open questions
+## 9. Open questions
 
 - ~~Q1: Which auk?~~ The great auk (*Pinguinus impennis*), the large flightless North Atlantic species (§0, §2).
 - ~~Q2: Mod and entity id?~~ `auk`, with `auk:auk`, `auk:auk_spawn_egg`, `auk:raw_auk` and `auk:cooked_auk` (§1).
 - ~~Q3: What does v1 include?~~ A wild bird that walks, swims, dives for fish and flees players, plus befriending with
   a fish for simple stay/follow. No fish-delivery trick, riding or breeding (§2, §3).
-- ~~Q4: One look or several?~~ One natural look; a second one is out of scope for v1 (§2, §6).
+- ~~Q4: One look or several?~~ One natural look; a second one is out of scope for v1 (§2, §7).
 - ~~Q5: Are the size, hitbox, health, biomes, group size and weight in §2 right?~~ Yes, keep them as written: 1 block
   tall, a 0.5 × 1-block hitbox, 10 HP, groups of 2 to 5 (weight 2) on stony shores, snowy beaches and frozen coasts.
 - ~~Q6: Should foxes and wolves hunt wild auks, as §2 says, or should only foxes do it?~~ Foxes and wolves both hunt
   wild auks (§2).
 - ~~Q7: Is 1 in 4 the right chance for befriending with a raw fish (§3)?~~ Yes, 1 in 4.
-- ~~Q8: Should a befriended auk ever bring back a fish, or stay a walking companion in v1 (§3, §6)?~~ Stay a walking
+- ~~Q8: Should a befriended auk ever bring back a fish, or stay a walking companion in v1 (§3, §7)?~~ Stay a walking
   companion in v1; no fish delivery.
 - ~~Q9: Are the drops and food values in §4 right?~~ Yes: 0 to 2 feathers, 1 raw auk (cooked when burned), increased by
   Looting, with the series' ordinary meat values.

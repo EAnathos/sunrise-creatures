@@ -135,6 +135,16 @@ pub(crate) static BREEDING: Breeding = Breeding {
     ..Breeding::DEFAULT
 };
 
+/// Its egg in the library's incubator (SPECS §3): best at 30 degrees, hatching in 10 minutes there.
+static INCUBATED: creature::incubator::Egg = creature::incubator::Egg {
+    item: EGG,
+    breeding: &BREEDING,
+    warmth: 30,
+    hatch: 12_000,
+    fact: Some(HATCH_FACT),
+    ..creature::incubator::Egg::DEFAULT
+};
+
 /// Cats and ocelots hunt wild geckos (SPECS §2, the library's `prey`).
 static PREY: creature::prey::Prey = creature::prey::Prey {
     kind: KIND,
@@ -323,12 +333,8 @@ fn look_around(host: &mut dyn ServerHost, dimension: &str, id: u32) {
     }
 }
 
-/// Where creature `id` is (a little over its feet) and its level, for a sign around it.
-fn place(host: &dyn ServerHost, id: u32) -> Option<(mod_api::LevelRef, [f64; 3])> {
-    let e = host.entity(id)?;
-    let at = e.position(host)?;
-    Some((e.level(host)?, [at[0], at[1] + 0.3, at[2]]))
-}
+/// How far over its feet its signs and particles go (blocks, `creature::mob::place`).
+const SIGN_LIFT: f64 = 0.3;
 
 /// What a behaviour queued (`life::Action`).
 fn act(host: &mut dyn ServerHost, dimension: &str, action: Action) {
@@ -342,7 +348,7 @@ fn act(host: &mut dyn ServerHost, dimension: &str, action: Action) {
             let Some(player) = thrower.and_then(|t| creature::mob::player_of(&*host, t)) else {
                 return;
             };
-            let sign_at = place(&*host, gecko);
+            let sign_at = creature::mob::place(&*host, gecko, SIGN_LIFT);
             creature::friend::try_befriend(
                 host,
                 gecko,
@@ -354,7 +360,7 @@ fn act(host: &mut dyn ServerHost, dimension: &str, action: Action) {
             );
         }
         Action::Caught { gecko } => {
-            let Some((_, at)) = place(&*host, gecko) else {
+            let Some((_, at)) = creature::mob::place(&*host, gecko, SIGN_LIFT) else {
                 return;
             };
             for player in creature::bestiary::players_near(&*host, dimension, at) {
@@ -370,7 +376,7 @@ fn egg_tick(host: &mut dyn ServerHost, dimension: &str, egg: u32) {
     if creature::growth::tick(host, egg, |_| None) != creature::growth::Grew::Up {
         return;
     }
-    let Some((level, at)) = place(&*host, egg) else {
+    let Some((level, at)) = creature::mob::place(&*host, egg, SIGN_LIFT) else {
         return;
     };
     let players = creature::bestiary::players_near(&*host, dimension, at);
@@ -402,7 +408,7 @@ fn feed(host: &mut dyn ServerHost, event: &EntityInteractEvent<'_>) -> bool {
         creature::hand::use_one(host, player, event.hand);
     }
     creature::sounds::queue(id, "minecraft:entity.generic.eat", 0.6, 1.5);
-    if let Some((level, at)) = place(&*host, id) {
+    if let Some((level, at)) = creature::mob::place(&*host, id, SIGN_LIFT) {
         creature::particles::puff(host, level, particle, at, 0.2, 5);
     }
     true
@@ -522,7 +528,15 @@ struct Frame {
     walk_speed: f32,
     /// Its lick now: where in it (0 to 1) and which eye (true: the right).
     lick: Option<(f32, bool)>,
+    /// How far into its sitting pose it is (0 to 1, `SIT`).
+    sit: f32,
 }
+
+/// Its sitting pose (common/SPECS.md §3.19), eased over 8 ticks, as a basking lizard sits: its front raised on straight
+/// front legs (the whole gecko tilted back about its hips, `SIT_TILT`), its head level, its tail flat behind it
+/// (degrees).
+static SIT: creature::model::Ease = creature::model::Ease::new(8.0);
+const SIT_TILT: f32 = 22.0;
 
 /// How it holds itself this frame (SPECS §2): its splayed legs swinging forward and back in diagonal pairs as it goes,
 /// its tail swaying, its head turned to what it looks at; now and then, keeping still, the lick: its jaw opens, its
@@ -536,11 +550,16 @@ fn pose(name: &str, frame: &Frame) -> [f32; 3] {
         1.0
     };
     let wiggle = hold * (frame.age * 2.0).sin() * 6.0;
+    let sit = SIT_TILT * frame.sit;
     match name {
-        "front_left" | "front_right" => [0.0, step, 0.0],
+        "front_left" | "front_right" => [sit, step, 0.0],
         "hind_left" | "hind_right" => [0.0, -step, 0.0],
-        "tail" => [0.0, -step * 0.5 + (frame.age * 0.05).sin() * 5.0, 0.0],
-        "head" => [frame.pitch.clamp(-30.0, 30.0), -frame.head_yaw.clamp(-50.0, 50.0), 0.0],
+        "tail" => [sit, -step * 0.5 + (frame.age * 0.05).sin() * 5.0, 0.0],
+        "head" => [
+            frame.pitch.clamp(-30.0, 30.0) + sit * 0.7,
+            -frame.head_yaw.clamp(-50.0, 50.0),
+            0.0,
+        ],
         "jaw" => [JAW * open, 0.0, 0.0],
         "tongue" => [TONGUE[0] * out, TONGUE[1] * side * out, 0.0],
         "tongue_tip" => [(TONGUE_TIP[0] + wiggle) * out, TONGUE_TIP[1] * side * out, 0.0],
@@ -573,6 +592,11 @@ impl EntityRenderer for Draw {
             walk_position: mob.map_or(0.0, |m| m.walk_animation_pos),
             walk_speed,
             lick: lick(id, entity.age, walk_speed < STILL),
+            sit: if id == creature::model::IN_A_SCREEN {
+                0.0
+            } else {
+                SIT.sit(id, entity.age)
+            },
         };
         draw.push();
         creature::model::living_pose(draw, entity);
@@ -594,6 +618,16 @@ impl EntityRenderer for Draw {
             age_size(id)
         };
         draw.scale([SCALE * young; 3]);
+        // Sitting: its front raised, tilted back about its hips.
+        if frame.sit > 0.0
+            && let Some(hip) = creature::model::pivot_of(&model::GECKO, "hind_left")
+        {
+            draw.rotate_about(
+                [1.0, 0.0, 0.0],
+                -SIT_TILT * frame.sit,
+                [0.0, hip[1] / 16.0, hip[2] / 16.0],
+            );
+        }
         let pose = |part: &str| pose(part, &frame);
         let all = |_: &str| true;
         creature::model::draw_shown(draw, &model::GECKO, TEXTURE, &pose, &all, creature::model::tint(mob));
@@ -655,6 +689,7 @@ impl Hooks for Gecko {
         creature::flutter::register(KIND, SIZE);
         creature::flutter::spawns_on(&SPAWNING, on_rock);
         creature::mob::ours(EGG, EGG_SIZE);
+        creature::incubator::register(&INCUBATED);
         creature::mob::scale_client_box_to(KIND, CLIENT_HEIGHT);
         creature::mob::scale_client_box_to(EGG, EGG_CLIENT_HEIGHT);
         // Their attribute rows (a type only its content file declares has none: its `minecraft:scale`, its client box,
@@ -752,6 +787,17 @@ impl Hooks for Gecko {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sitting_its_front_legs_and_tail_take_back_its_tilt() {
+        let sat = Frame {
+            sit: 1.0,
+            ..Frame::default()
+        };
+        assert_eq!(pose("front_left", &sat)[0], SIT_TILT);
+        assert_eq!(pose("tail", &sat)[0], SIT_TILT);
+        assert_eq!(pose("hind_left", &sat)[0], 0.0, "its hind legs stay where they stand");
+    }
 
     #[test]
     fn a_lick_starts_and_ends_closed_and_reaches_out_midway() {

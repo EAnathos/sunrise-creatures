@@ -94,7 +94,7 @@ impl Behaviour for Swim {
             (true, false) => DAY_DEPTH,
         };
         // Deeper than it likes: it pulses up; shallower: it lets itself sink; in between, now and then.
-        let pulses = depth > deep || (depth > shallow && m.random.next_int_bound(3) == Some(0));
+        let pulses = depth > deep || (depth > shallow && m.chance(3));
         if pulses && depth > 1.5 {
             self.pulse = PULSE_TICKS;
             let pitch = 0.9 + m.random.next_float() * 0.2;

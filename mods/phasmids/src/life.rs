@@ -8,11 +8,9 @@
 //!
 //! What a behaviour can't do itself (count a spotting, teach a fact) it queues as an `Action` (`crate::act`).
 use std::collections::BTreeSet;
-use std::sync::Mutex;
 
 use creature::body::{Behaviour, Body, Vec3, World};
 use creature::state::{EntityMap, EntitySet};
-use creature::sync::Locked;
 
 /// What the mod's tick does for a behaviour.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -23,10 +21,10 @@ pub(crate) enum Action {
     Dropped { id: u32 },
 }
 
-static ACTIONS: Mutex<Vec<Action>> = Mutex::new(Vec::new());
+static ACTIONS: creature::queue::Queue<Action> = creature::queue::Queue::new();
 
 pub(crate) fn actions() -> Vec<Action> {
-    std::mem::take(&mut *ACTIONS.locked())
+    ACTIONS.take()
 }
 
 /// Whether each phasmid keeps still (its crawl waits), and whether it lies playing dead (for its drawing).
@@ -97,7 +95,7 @@ impl Behaviour for Watch {
                 self.looked += 1;
                 if self.looked == SPOT_TICKS && !already {
                     SPOTTED.locked().entry(m.id).or_default().insert(p.uuid);
-                    ACTIONS.locked().push(Action::Spotted {
+                    ACTIONS.push(Action::Spotted {
                         id: m.id,
                         player: p.uuid,
                     });
@@ -217,7 +215,7 @@ impl Behaviour for PlayDead {
             self.drop = ground_below(m, cx);
             set(&DEAD, m.id, true);
             creature::sounds::queue(m.id, crate::CLICK, 0.6, 1.0 + m.random.next_float() * 0.3);
-            ACTIONS.locked().push(Action::Dropped { id: m.id });
+            ACTIONS.push(Action::Dropped { id: m.id });
         }
         self.phase != Phase::Up
     }

@@ -264,12 +264,8 @@ fn look_around(host: &mut dyn ServerHost, id: u32) {
     life::set_around(id, Around { food, monster });
 }
 
-/// Where blackbird `id` is (a little over its feet) and its level, for a sign around it.
-fn place(host: &dyn ServerHost, id: u32) -> Option<(mod_api::LevelRef, [f64; 3])> {
-    let e = host.entity(id)?;
-    let at = e.position(host)?;
-    Some((e.level(host)?, [at[0], at[1] + 0.6, at[2]]))
-}
+/// How far over its feet its signs and particles go (blocks, `creature::mob::place`).
+const SIGN_LIFT: f64 = 0.6;
 
 /// What a behaviour queued (`life::Action`).
 fn act(host: &mut dyn ServerHost, dimension: &str, action: Action) {
@@ -283,7 +279,7 @@ fn act(host: &mut dyn ServerHost, dimension: &str, action: Action) {
             let Some(player) = thrower.and_then(|t| creature::mob::player_of(&*host, t)) else {
                 return;
             };
-            let sign_at = place(&*host, bird);
+            let sign_at = creature::mob::place(&*host, bird, SIGN_LIFT);
             creature::friend::try_befriend(
                 host,
                 bird,
@@ -295,7 +291,7 @@ fn act(host: &mut dyn ServerHost, dimension: &str, action: Action) {
             );
         }
         Action::Note { bird } => {
-            let Some((level, at)) = place(&*host, bird) else {
+            let Some((level, at)) = creature::mob::place(&*host, bird, SIGN_LIFT) else {
                 return;
             };
             creature::particles::puff(host, level, "minecraft:note", [at[0], at[1] + 0.2, at[2]], 0.1, 1);
@@ -304,7 +300,7 @@ fn act(host: &mut dyn ServerHost, dimension: &str, action: Action) {
             }
         }
         Action::Caught { bird } => {
-            let Some((_, at)) = place(&*host, bird) else {
+            let Some((_, at)) = creature::mob::place(&*host, bird, SIGN_LIFT) else {
                 return;
             };
             for player in creature::bestiary::players_near(&*host, dimension, at) {

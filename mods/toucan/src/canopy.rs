@@ -6,13 +6,11 @@
 //! library's `Flee` from a monster, following its friend (the library's `Follow`, as `FOLLOWING` says), the library's
 //! `Eat` (a melon slice on the ground), its `Flee` from a player, its `Flit` (a short flight to the leaves of a nearby
 //! tree, or down when it finds itself in the air), its `Hop` (about the branches).
-use std::sync::Mutex;
 
 use creature::body::{Behaviour, Body, World};
 use creature::flight::Following;
 use creature::perch::{Perching, Threat};
 use creature::state::EntityMap;
-use creature::sync::Locked;
 
 use crate::{CALL, WINGS};
 
@@ -27,15 +25,15 @@ pub(crate) enum Action {
     },
 }
 
-static ACTIONS: Mutex<Vec<Action>> = Mutex::new(Vec::new());
+static ACTIONS: creature::queue::Queue<Action> = creature::queue::Queue::new();
 
 fn queue(action: Action) {
-    ACTIONS.locked().push(action);
+    ACTIONS.push(action);
 }
 
 /// What the behaviours queued since the last call.
 pub(crate) fn actions() -> Vec<Action> {
-    std::mem::take(&mut *ACTIONS.locked())
+    ACTIONS.take()
 }
 
 /// What the mod's tick finds around each toucan (every 10 ticks): the nearest melon slice on the ground, the nearest
@@ -49,11 +47,11 @@ pub(crate) struct Around {
 static AROUND: EntityMap<Around> = EntityMap::new();
 
 pub(crate) fn set_around(id: u32, around: Around) {
-    AROUND.locked().insert(id, around);
+    AROUND.set(id, around);
 }
 
 fn around(id: u32) -> Around {
-    AROUND.locked().get(&id).cloned().unwrap_or_default()
+    AROUND.get_or_default(id)
 }
 
 /// How it perches (SPECS §2, the library's `creature::perch`): rests 5 to 10 seconds after a flight, flits 5 to 14
@@ -98,10 +96,6 @@ pub(crate) fn behaviours() -> Vec<Box<dyn Behaviour>> {
     ]
 }
 
-fn chance(m: &mut Body, one_in: i32) -> bool {
-    m.random.next_int_bound(one_in) == Some(0)
-}
-
 /// Every tick: no fall damage (it flies), its rest counting down (the library's), its croaking call now and then by
 /// day.
 #[derive(Debug)]
@@ -113,7 +107,7 @@ impl Behaviour for Upkeep {
     }
     fn tick(&mut self, m: &mut Body, cx: &World<'_>) {
         creature::perch::upkeep(m);
-        if cx.daylight && chance(m, 600) {
+        if cx.daylight && m.chance(600) {
             let pitch = 0.9 + m.random.next_float() * 0.2;
             creature::sounds::queue(m.id, CALL, 1.0, pitch);
         }

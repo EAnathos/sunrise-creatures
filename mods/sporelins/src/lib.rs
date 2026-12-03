@@ -146,7 +146,7 @@ fn light(ground: Ground<'_>, p: [i32; 3], night: bool) -> i32 {
 }
 
 fn night(ground: Ground<'_>) -> bool {
-    ground.level.day_time(ground.host).unwrap_or(0).rem_euclid(24_000) >= 12_500
+    creature::body::is_night(ground.host, ground.level)
 }
 
 /// It comes out on its soil, in the dark.
@@ -517,9 +517,10 @@ fn interact(host: &mut dyn ServerHost, id: u32, player: PlayerRef, hand: mod_api
 }
 
 /// How it holds itself this frame: walking, it waddles (its body rocks, its legs step, its arms swing); hiding, it
-/// sits down with its cap pulled over its stem; shaking its cap, its head turns side to side.
-fn pose(name: &str, walk: f32, speed: f32, shake: Option<f32>) -> [f32; 3] {
-    let moving = speed.min(1.0);
+/// sits down with its cap pulled over its stem; shaking its cap, its head turns side to side; sitting (`sit`, 0 to 1),
+/// it sits on the ground as a child does, its legs out in front of it and its hands on its knees.
+fn pose(name: &str, walk: f32, speed: f32, shake: Option<f32>, sit: f32) -> [f32; 3] {
+    let moving = speed.min(1.0) * (1.0 - sit);
     let step = (walk * 0.8).sin() * 30.0 * moving;
     let rock = (walk * 0.8).cos() * 8.0 * moving;
     match name {
@@ -528,14 +529,22 @@ fn pose(name: &str, walk: f32, speed: f32, shake: Option<f32>) -> [f32; 3] {
             Some(f) => [0.0, (f * std::f32::consts::TAU * 3.0).sin() * 20.0, 0.0],
             None => [0.0; 3],
         },
-        "leg_left" | "arm_right" => [step, 0.0, 0.0],
-        "leg_right" | "arm_left" => [-step, 0.0, 0.0],
+        "leg_left" => [step + SIT_LEGS * sit, 0.0, 0.0],
+        "leg_right" => [-step + SIT_LEGS * sit, 0.0, 0.0],
+        "arm_right" => [step + SIT_ARMS * sit, 0.0, 0.0],
+        "arm_left" => [-step + SIT_ARMS * sit, 0.0, 0.0],
         _ => [0.0; 3],
     }
 }
 
 /// How far it sinks when hiding (blocks): the height of its legs, so its cap rests on the ground about its stem.
-const SIT: f32 = 3.0 / 16.0;
+const HIDE_DROP: f32 = 3.0 / 16.0;
+/// Its sitting pose (common/SPECS.md §3.19), eased over 8 ticks: its legs out in front (degrees), its arms forward on
+/// them; how far it comes down (blocks: its legs' length but their thickness).
+static SIT: creature::model::Ease = creature::model::Ease::new(8.0);
+const SIT_LEGS: f32 = -90.0;
+const SIT_ARMS: f32 = -35.0;
+const SIT_DROP: f32 = 2.4 / 16.0;
 
 struct Draw;
 
@@ -549,10 +558,18 @@ impl EntityRenderer for Draw {
         let shake = life::shaking(entity.id);
         draw.push();
         creature::model::living_pose(draw, entity);
+        // Sitting, but not hiding (hiding has its own: its cap over its stem).
+        let sit = if hiding || entity.id == creature::model::IN_A_SCREEN {
+            0.0
+        } else {
+            SIT.sit(entity.id, entity.age)
+        };
         if hiding {
-            draw.translate([0.0, -SIT, 0.0]);
+            draw.translate([0.0, -HIDE_DROP, 0.0]);
+        } else {
+            draw.translate([0.0, -SIT_DROP * sit, 0.0]);
         }
-        let pose = |p: &str| pose(p, walk, if hiding { 0.0 } else { speed }, shake);
+        let pose = |p: &str| pose(p, walk, if hiding { 0.0 } else { speed }, shake, sit);
         // Hiding, its arms and legs are tucked under its cap.
         let shown = |p: &str| !(hiding && (p.starts_with("arm_") || p.starts_with("leg_")));
         creature::model::draw_shown(draw, model(k), texture, &pose, &shown, creature::model::tint(mob));
@@ -643,6 +660,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn sitting_its_legs_are_out_in_front_and_it_stops_waddling() {
+        assert_eq!(pose("leg_left", 1.0, 1.0, None, 1.0), [SIT_LEGS, 0.0, 0.0]);
+        assert_eq!(pose("arm_left", 1.0, 1.0, None, 1.0), [SIT_ARMS, 0.0, 0.0]);
+        assert_eq!(pose("body", 3.0, 1.0, None, 1.0), [0.0; 3]);
+    }
+
+    #[test]
     fn each_look_has_its_textures_and_mushroom() {
         for (k, p) in PATTERNS.iter().enumerate() {
             assert_eq!(p.texture, Some(TEXTURES[k]));
@@ -653,8 +677,8 @@ mod tests {
 
     #[test]
     fn it_waddles_only_when_it_walks() {
-        assert_eq!(pose("body", 3.0, 0.0, None), [0.0; 3]);
-        assert_ne!(pose("leg_left", 1.0, 1.0, None), [0.0; 3]);
-        assert_ne!(pose("head", 0.0, 0.0, Some(0.1)), [0.0; 3]);
+        assert_eq!(pose("body", 3.0, 0.0, None, 0.0), [0.0; 3]);
+        assert_ne!(pose("leg_left", 1.0, 1.0, None, 0.0), [0.0; 3]);
+        assert_ne!(pose("head", 0.0, 0.0, Some(0.1), 0.0), [0.0; 3]);
     }
 }

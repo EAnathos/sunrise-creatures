@@ -233,14 +233,19 @@ const JAR_FACTS: &[creature::bestiary::Fact] = &[
     },
 ];
 
-/// Its drawing in a placed jar: the model at rest, scaled to about a block across; the butterfly in the morph picked, its
-/// wings a little open.
-fn butterfly_view(draw: &mut dyn BlockEntityDrawContext, look: Option<creature::colours::Look>) {
-    let open = |part: &str| match part {
+/// Its wings a little open, in its drawing in a placed jar or the book: flat at rest, they would be seen edge on from
+/// the book's low view, and not at all.
+fn open(part: &str) -> [f32; 3] {
+    match part {
         "wing_left" => [0.0, 0.0, 20.0],
         "wing_right" => [0.0, 0.0, -20.0],
         _ => [0.0; 3],
-    };
+    }
+}
+
+/// Its drawing in a placed jar: the model at rest, scaled to about a block across; the butterfly in the morph picked, its
+/// wings a little open (`open`).
+fn butterfly_view(draw: &mut dyn BlockEntityDrawContext, look: Option<creature::colours::Look>) {
     let look = look.unwrap_or_default();
     creature::colours::draw(
         draw,
@@ -252,8 +257,9 @@ fn butterfly_view(draw: &mut dyn BlockEntityDrawContext, look: Option<creature::
     );
 }
 
+/// The moth's, as the butterfly's: its wings a little open (`open`), to be seen.
 fn moth_view(draw: &mut dyn BlockEntityDrawContext, _: Option<creature::colours::Look>) {
-    creature::model::draw(draw, &model_moth::MOTH, MOTH_TEXTURE, &|_| [0.0; 3]);
+    creature::model::draw(draw, &model_moth::MOTH, MOTH_TEXTURE, &open);
 }
 const BOOK_SCALE: f32 = 1.2;
 

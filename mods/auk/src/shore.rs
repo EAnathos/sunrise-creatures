@@ -8,13 +8,11 @@
 //! after a while at sea), `Roam` (off across the water), `ToSea` (into the water, by day), `Rest` (on the shore at night), the library's `Float`
 //! (bobbing on the water), `Walk`; `Upkeep` watches every tick (held at the surface in the water, its splashes and
 //! calls).
-use std::sync::Mutex;
 
 use creature::body::{Behaviour, Body, Vec3, World};
 use creature::floating::Floating;
 use creature::friend::Following;
 use creature::state::EntityMap;
-use creature::sync::Locked;
 
 use crate::{CALL, CROAK, SPLASH};
 
@@ -31,15 +29,15 @@ pub(crate) enum Action {
     Caught { auk: u32 },
 }
 
-static ACTIONS: Mutex<Vec<Action>> = Mutex::new(Vec::new());
+static ACTIONS: creature::queue::Queue<Action> = creature::queue::Queue::new();
 
 fn queue(action: Action) {
-    ACTIONS.locked().push(action);
+    ACTIONS.push(action);
 }
 
 /// What the behaviours queued since the last call.
 pub(crate) fn actions() -> Vec<Action> {
-    std::mem::take(&mut *ACTIONS.locked())
+    ACTIONS.take()
 }
 
 /// What the mod's tick finds around each auk (every 10 ticks): the nearest raw fish on the ground, the nearest fox or
@@ -55,11 +53,11 @@ pub(crate) struct Around {
 static AROUND: EntityMap<Around> = EntityMap::new();
 
 pub(crate) fn set_around(id: u32, around: Around) {
-    AROUND.locked().insert(id, around);
+    AROUND.set(id, around);
 }
 
 fn around(id: u32) -> Around {
-    AROUND.locked().get(&id).cloned().unwrap_or_default()
+    AROUND.get_or_default(id)
 }
 
 /// For its drawing (single player: the renderer reads them): under the water, resting on the shore.
@@ -132,10 +130,6 @@ fn wild(m: &Body) -> bool {
 /// Wild, or told by its friend to wander: it lives as a wild one (but flees nobody).
 fn free(m: &Body) -> bool {
     creature::friend::of(m.id).is_none_or(|f| f.wandering())
-}
-
-fn chance(m: &mut Body, one_in: i32) -> bool {
-    m.random.next_int_bound(one_in) == Some(0)
 }
 
 fn night(cx: &World<'_>) -> bool {
@@ -243,10 +237,10 @@ impl Behaviour for Upkeep {
             }
         }
         if resting(m.id) {
-            if chance(m, 900) {
+            if m.chance(900) {
                 creature::sounds::queue(m.id, CALL, 0.5, 0.9 + m.random.next_float() * 0.2);
             }
-        } else if cx.daylight && chance(m, 600) {
+        } else if cx.daylight && m.chance(600) {
             creature::sounds::queue(m.id, CROAK, 1.0, 0.9 + m.random.next_float() * 0.2);
         }
     }
@@ -581,7 +575,7 @@ impl Behaviour for Roam {
             self.to = None;
             return false;
         }
-        if self.to.is_none() && chance(m, ROAM_ONE_IN) {
+        if self.to.is_none() && m.chance(ROAM_ONE_IN) {
             // Somewhere at least 6 blocks off, not the spot it floats on.
             let here = m.position.array();
             self.to = find(m, cx, ROAM_RANGE, |p, b| {
@@ -620,7 +614,7 @@ impl Behaviour for ToSea {
             self.to = None;
             return false;
         }
-        if self.to.is_none() && m.on_ground && chance(m, 600) {
+        if self.to.is_none() && m.on_ground && m.chance(600) {
             self.to = find(m, cx, SEA_RANGE, |p, b| water(b) && deep(cx, p));
             self.ticks = 400;
         }
@@ -683,7 +677,7 @@ impl Behaviour for Walk {
         }
         self.wait = m.random.between((120, 320));
         let angle = f64::from(m.random.next_float()) * std::f64::consts::TAU;
-        let r = if chance(m, 5) {
+        let r = if m.chance(5) {
             6.0 + f64::from(m.random.next_float()) * 6.0
         } else {
             2.0 + f64::from(m.random.next_float()) * 4.0

@@ -35,6 +35,8 @@ model faces -z where the series' face +z, so it is turned half round when drawn.
 
 Next: the pixel texture (a flat-colour blockout for now).
 
+Planned: breeding, laying eggs that hatch in the library's incubator (§7).
+
 ## 1. Technical context
 
 - **Mod id**: `toucan` ✅. Entity `toucan:toucan`, spawn egg `toucan:toucan_spawn_egg`, and items `toucan:raw_toucan`
@@ -83,15 +85,31 @@ After implementation, test in a new survival world with the series library and T
 - Drop melon slices near wild toucans; check the taming chance, ownership, following and staying.
 - Check vanilla feather and meat drops, including cooked meat when killed by fire or a smelting weapon.
 
-## 7. Out of scope for v1
+## 7. Breeding ✅ (planned: not yet coded)
 
-- Breeding and riding.
+Toucans breed as the series' egg layers do, laying an egg that hatches in the library's **incubator**
+([common/SPECS.md](../../common/SPECS.md) §3.21):
 
-## 8. Open questions
+- **In love** ✅: only two **befriended** toucans, fed a melon slice by their friend (right-click), fall in love, go to
+  each other, and one lays an **egg**; both then wait 5 minutes. Two wild ones never breed ✅.
+- **A wild one's egg** ✅: a wild toucan has a low chance to drop an egg when it dies (the library's, 1 in 20 ❓).
+- **The egg** ✅ (`toucan:toucan_egg`): an item carrying its owner (the parents' friend; none for a wild one's) and the
+  stats its chick inherits; dropped beside the mother when laid ❓. It hatches only in an incubator ✅, fastest at its
+  warmth (**60** ❓, out of the incubator's 0 to 150), in 10 minutes ❓ there, slower the farther from it, and breaks if
+  left too long far from it (the library's rules). Its look: white, as a real toucan's ❓.
+- **The chick** ❓: hatched beside the incubator, a young toucan befriended to the egg's owner (or to whoever put a wild
+  one's egg in), half size, growing up in 20 minutes. Its look: the adult model at half size, or a chick model of its
+  own (the author's to make) ❓.
+
+## 8. Out of scope for v1
+
+- Riding.
+
+## 9. Open questions
 
 - ~~Q1: Its look?~~ Approved from the Blockbench previews (§0).
 - ~~Q2: Where and how does it live?~~ Rare in the three jungle biomes; it hops, flies short distances and flees (§2).
 - ~~Q3: How is it tamed?~~ Melon slices, following the Vulture and Seagulls' thrown-food pattern (§3).
 - ~~Q4: Its size?~~ A 0.8 × 1.2-block hitbox; bill and tail extend beyond it visually (§2).
 - ~~Q5: Its drops?~~ 0–2 feathers and 1 meat, cooked by fire or a smelting weapon (§4).
-- ~~Q6: Breeding?~~ Out of scope for v1 (§7).
+- ~~Q6: Breeding?~~ Yes, laying eggs (§7); its details ❓ there.

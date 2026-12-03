@@ -267,7 +267,7 @@ impl Fish {
             PANIC.locked().remove(&m.id);
             return Some(away);
         }
-        let for_nothing = !cx.raining && m.random.next_int_bound(FOR_NOTHING) == Some(0);
+        let for_nothing = !cx.raining && m.chance(FOR_NOTHING);
         for_nothing.then_some(self.dir)
     }
 
@@ -298,7 +298,7 @@ impl Fish {
         if self.wander <= 0 {
             self.wander = 40 + m.random.next_int_bound(100).unwrap_or(0);
             self.veer = (f64::from(m.random.next_float()) * 2.0 - 1.0) * VEER;
-            if m.random.next_int_bound(3) == Some(0) {
+            if m.chance(3) {
                 let angle = (f64::from(m.random.next_float()) - 0.5) * 2.4;
                 self.dir = turned(self.dir, angle);
             }
@@ -339,11 +339,7 @@ impl Fish {
             // Out: it spreads its fins and glides.
             self.start = m.position.array();
             self.height = GLIDE_HEIGHT.0 + f64::from(m.random.next_float()) * (GLIDE_HEIGHT.1 - GLIDE_HEIGHT.0);
-            self.turn = if m.random.next_int_bound(2) == Some(0) {
-                0.35
-            } else {
-                -0.35
-            };
+            self.turn = if m.chance(2) { 0.35 } else { -0.35 };
             let beats = if cx.raining {
                 0
             } else {

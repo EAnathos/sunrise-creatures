@@ -8,13 +8,11 @@
 //! spider eye on the ground), `Hunt` (an insect or a worm, the library's prey), and its crawl, over tops, up walls and
 //! across ceilings (the library's wall climber), at night. The behaviours that walk it take it down off a wall first
 //! (`Down`).
-use std::sync::Mutex;
 
 use creature::body::{Behaviour, Body, World};
 use creature::creep::Creeping;
 use creature::friend::Following;
 use creature::state::EntityMap;
-use creature::sync::Locked;
 
 use crate::{BREEDING, CHIRP, GAP};
 
@@ -31,15 +29,15 @@ pub(crate) enum Action {
     Caught { gecko: u32 },
 }
 
-static ACTIONS: Mutex<Vec<Action>> = Mutex::new(Vec::new());
+static ACTIONS: creature::queue::Queue<Action> = creature::queue::Queue::new();
 
 fn queue(action: Action) {
-    ACTIONS.locked().push(action);
+    ACTIONS.push(action);
 }
 
 /// What the behaviours queued since the last call.
 pub(crate) fn actions() -> Vec<Action> {
-    std::mem::take(&mut *ACTIONS.locked())
+    ACTIONS.take()
 }
 
 /// What the mod's tick finds around each gecko (every 10 ticks): the nearest spider eye on the ground.
@@ -51,11 +49,11 @@ pub(crate) struct Around {
 static AROUND: EntityMap<Around> = EntityMap::new();
 
 pub(crate) fn set_around(id: u32, around: Around) {
-    AROUND.locked().insert(id, around);
+    AROUND.set(id, around);
 }
 
 fn around(id: u32) -> Around {
-    AROUND.locked().get(&id).cloned().unwrap_or_default()
+    AROUND.get_or_default(id)
 }
 
 /// The food it takes from the ground, which befriends it (SPECS §3).
@@ -98,10 +96,6 @@ pub(crate) fn behaviours() -> Vec<Box<dyn Behaviour>> {
     ]
 }
 
-fn chance(m: &mut Body, one_in: i32) -> bool {
-    m.random.next_int_bound(one_in) == Some(0)
-}
-
 /// A behaviour that walks it, taking it down off a wall or a ceiling first.
 struct Down(Box<dyn Behaviour>);
 
@@ -137,7 +131,7 @@ impl Behaviour for Upkeep {
     }
     fn tick(&mut self, m: &mut Body, cx: &World<'_>) {
         m.fall_distance = 0.0;
-        if !cx.daylight && chance(m, 1200) {
+        if !cx.daylight && m.chance(1200) {
             let pitch = 0.9 + m.random.next_float() * 0.2;
             creature::sounds::queue(m.id, CHIRP, 0.6, pitch);
         }

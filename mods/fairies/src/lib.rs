@@ -178,19 +178,29 @@ static DUST_PAGE: creature::items::ItemPage = creature::items::ItemPage {
 #[derive(Default)]
 struct Fairies;
 
-/// A group's rotation this frame: the wings beat (fast in flight, slowly at rest), the arms sway, the hem flutters.
-fn pose(name: &str, age: f32, flying: bool) -> [f32; 3] {
+/// Its sitting pose (common/SPECS.md §3.19), eased over 8 ticks once it is down: sitting on the ground, its legs out
+/// in front (degrees), its hands on its knees, its wings folded back; how far it comes down (blocks: its legs' length).
+static SIT: creature::model::Ease = creature::model::Ease::new(8.0);
+const SIT_LEGS: f32 = -90.0;
+const SIT_ARMS: f32 = -40.0;
+const SIT_DROP: f32 = 3.5 / 16.0;
+
+/// A group's rotation this frame: the wings beat (fast in flight, slowly at rest, folded while it sits), the arms sway,
+/// the hem flutters; sitting (`sit`, 0 to 1), its legs out in front and its hands on its knees.
+fn pose(name: &str, age: f32, flying: bool, sit: f32) -> [f32; 3] {
     let beat = if flying {
         22.0 + 26.0 * (age * 1.6).sin()
     } else {
         10.0 + 10.0 * (age * 0.1).sin()
     };
-    let sway = 8.0 * (age * 0.15).sin();
+    let beat = beat * (1.0 - sit * 0.7);
+    let sway = 8.0 * (age * 0.15).sin() * (1.0 - sit);
     match name {
         "wing_upper_right" | "wing_lower_right" => [0.0, -beat, 0.0],
         "wing_upper_left" | "wing_lower_left" => [0.0, beat, 0.0],
-        "arm_right" => [sway, 0.0, 0.0],
-        "arm_left" => [-sway, 0.0, 0.0],
+        "arm_right" => [sway + SIT_ARMS * sit, 0.0, 0.0],
+        "arm_left" => [-sway + SIT_ARMS * sit, 0.0, 0.0],
+        "leg_right" | "leg_left" => [SIT_LEGS * sit, 0.0, 0.0],
         "hem" => [0.0, age * 2.0 % 360.0, 0.0],
         _ => [0.0; 3],
     }
@@ -302,12 +312,19 @@ struct Draw;
 impl EntityRenderer for Draw {
     fn submit(&self, entity: &EntityRenderState, draw: &mut dyn BlockEntityDrawContext) -> Result<(), String> {
         let mob = entity.living.as_ref();
-        let flying = creature::flutter::flying(entity.id) || companion::active(entity.id);
+        // Sat on the ground, never drawn flying (the wild flight's state may say it still is).
+        let seated = companion::seated(entity.id);
+        let flying = !seated && (creature::flutter::flying(entity.id) || companion::active(entity.id));
         let bob = if flying { 0.04 * (entity.age * 0.2).sin() } else { 0.0 };
+        let sit = if entity.id == creature::model::IN_A_SCREEN {
+            0.0
+        } else {
+            SIT.at(entity.id, entity.age, seated)
+        };
         draw.push();
         creature::model::living_pose(draw, entity);
-        draw.translate([0.0, bob, 0.0]);
-        let pose = |part: &str| pose(part, entity.age, flying);
+        draw.translate([0.0, bob - SIT_DROP * sit, 0.0]);
+        let pose = |part: &str| pose(part, entity.age, flying, sit);
         creature::model::draw_shown(
             draw,
             &model_fairy::FAIRY,
@@ -478,6 +495,15 @@ impl Hooks for Fairies {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sitting_its_legs_are_out_in_front_and_its_wings_slow() {
+        assert_eq!(pose("leg_left", 0.0, false, 1.0), [SIT_LEGS, 0.0, 0.0]);
+        assert_eq!(pose("leg_left", 0.0, true, 0.0), [0.0; 3]);
+        let folded = pose("wing_upper_left", 5.0, false, 1.0)[1].abs();
+        let resting = pose("wing_upper_left", 5.0, false, 0.0)[1].abs();
+        assert!(folded < resting);
+    }
 
     #[test]
     fn they_spawn_where_their_bestiary_says_at_any_hour() {

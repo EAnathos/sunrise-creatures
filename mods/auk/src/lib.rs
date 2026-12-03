@@ -206,12 +206,8 @@ fn look_around(host: &mut dyn ServerHost, dimension: &str, id: u32, wild: bool, 
     shore::set_around(id, around);
 }
 
-/// Where auk `id` is (a little over its feet) and its level, for a sign around it.
-fn place(host: &dyn ServerHost, id: u32) -> Option<(mod_api::LevelRef, [f64; 3])> {
-    let e = host.entity(id)?;
-    let at = e.position(host)?;
-    Some((e.level(host)?, [at[0], at[1] + 0.9, at[2]]))
-}
+/// How far over its feet its signs and particles go (blocks, `creature::mob::place`).
+const SIGN_LIFT: f64 = 0.9;
 
 /// What a behaviour queued (`shore::Action`).
 fn act(host: &mut dyn ServerHost, dimension: &str, action: Action) {
@@ -222,7 +218,7 @@ fn act(host: &mut dyn ServerHost, dimension: &str, action: Action) {
             }
             creature::sounds::queue(auk, "minecraft:entity.generic.eat", 1.0, 1.0);
             if let Some(player) = befriends {
-                let sign_at = place(&*host, auk);
+                let sign_at = creature::mob::place(&*host, auk, SIGN_LIFT);
                 creature::friend::try_befriend(
                     host,
                     auk,
@@ -236,7 +232,7 @@ fn act(host: &mut dyn ServerHost, dimension: &str, action: Action) {
         }
         Action::Caught { auk } => {
             creature::sounds::queue(auk, "minecraft:entity.generic.eat", 0.8, 1.0);
-            let Some((level, at)) = place(&*host, auk) else {
+            let Some((level, at)) = creature::mob::place(&*host, auk, SIGN_LIFT) else {
                 return;
             };
             creature::particles::puff(host, level, "minecraft:splash", at, 0.3, 8);
@@ -253,6 +249,12 @@ const FLOAT_DROP: f32 = 0.3;
 const DIVE_TIP: f32 = 75.0;
 /// Resting, it settles onto its feet (blocks).
 const REST_DROP: f32 = 2.5 / 16.0;
+/// Its sitting pose (common/SPECS.md §3.19), eased over 8 ticks: down on its belly, its legs folded forward under it
+/// (degrees), leaning in a little; how far it comes down (blocks: its legs' height, nearly).
+static SIT: creature::model::Ease = creature::model::Ease::new(8.0);
+const SIT_LEGS: f32 = -75.0;
+const SIT_LEAN: f32 = 8.0;
+const SIT_DROP: f32 = 3.6 / 16.0;
 /// The point it tips about (blocks over its feet): the middle of its body.
 const TIP_PIVOT: [f32; 3] = [0.0, 0.45, 0.0];
 
@@ -264,6 +266,8 @@ struct Frame {
     walk_position: f32,
     walk_speed: f32,
     stance: Stance,
+    /// How far into its sitting pose it is (0 to 1, `SIT`).
+    sit: f32,
 }
 
 /// How it holds itself this frame (SPECS §2): upright on land, waddling as it walks (its legs stepping, its small wings
@@ -272,15 +276,22 @@ struct Frame {
 fn pose(name: &str, frame: &Frame) -> [f32; 3] {
     let step = (frame.walk_position * 0.6662).cos() * frame.walk_speed.min(1.0);
     match frame.stance {
-        Stance::Standing | Stance::Resting => match name {
-            "auk" => [0.0, 0.0, step * 6.0],
-            "head" => [frame.pitch.clamp(-30.0, 30.0), -frame.head_yaw.clamp(-60.0, 60.0), 0.0],
-            "wing_left" => [0.0, 0.0, 8.0 * frame.walk_speed.min(1.0)],
-            "wing_right" => [0.0, 0.0, -8.0 * frame.walk_speed.min(1.0)],
-            "leg_left" => [step * 30.0, 0.0, 0.0],
-            "leg_right" => [-step * 30.0, 0.0, 0.0],
-            _ => [0.0; 3],
-        },
+        Stance::Standing | Stance::Resting => {
+            let (sit, up) = (frame.sit, 1.0 - frame.sit);
+            match name {
+                "auk" => [SIT_LEAN * sit, 0.0, step * 6.0 * up],
+                "head" => [
+                    frame.pitch.clamp(-30.0, 30.0) - SIT_LEAN * sit,
+                    -frame.head_yaw.clamp(-60.0, 60.0),
+                    0.0,
+                ],
+                "wing_left" => [0.0, 0.0, 8.0 * frame.walk_speed.min(1.0) * up],
+                "wing_right" => [0.0, 0.0, -8.0 * frame.walk_speed.min(1.0) * up],
+                "leg_left" => [step * 30.0 * up + SIT_LEGS * sit, 0.0, 0.0],
+                "leg_right" => [-step * 30.0 * up + SIT_LEGS * sit, 0.0, 0.0],
+                _ => [0.0; 3],
+            }
+        }
         Stance::Floating => {
             let kick = (frame.age * 0.2).sin() * 15.0;
             match name {
@@ -316,12 +327,22 @@ impl EntityRenderer for Draw {
             walk_position: mob.map_or(0.0, |m| m.walk_animation_pos),
             walk_speed: mob.map_or(0.0, |m| m.walk_animation_speed),
             stance: STANCE.locked().get(&entity.id).copied().unwrap_or_default(),
+            sit: SIT.sit(entity.id, entity.age),
+        };
+        // Sitting on the water, it floats as ever: it sits on land only.
+        let frame = Frame {
+            sit: if matches!(frame.stance, Stance::Standing | Stance::Resting) {
+                frame.sit
+            } else {
+                0.0
+            },
+            ..frame
         };
         draw.push();
         creature::model::living_pose(draw, entity);
         match frame.stance {
-            Stance::Standing => {}
-            Stance::Resting => draw.translate([0.0, -REST_DROP, 0.0]),
+            Stance::Standing => draw.translate([0.0, -SIT_DROP * frame.sit, 0.0]),
+            Stance::Resting => draw.translate([0.0, -REST_DROP.max(SIT_DROP * frame.sit), 0.0]),
             Stance::Floating => {
                 draw.translate([0.0, -FLOAT_DROP, 0.0]);
                 draw.rotate_about([1.0, 0.0, 0.0], FLOAT_TIP, TIP_PIVOT);
@@ -380,7 +401,18 @@ mod tests {
             walk_position: 0.0,
             walk_speed: 0.0,
             stance,
+            sit: 0.0,
         }
+    }
+
+    #[test]
+    fn sitting_on_land_it_folds_its_legs_under_it() {
+        let sat = Frame {
+            sit: 1.0,
+            ..frame(Stance::Resting)
+        };
+        assert_eq!(pose("leg_left", &sat)[0], SIT_LEGS);
+        assert_eq!(pose("auk", &sat)[0], SIT_LEAN);
     }
 
     #[test]

@@ -14,8 +14,8 @@ Released (0.1.0), everything of §2 to §6 tried in game and validated: its spaw
 swimming and steps, taming and following, the saddle, the blanket and two riders, the chests and its screen, breeding
 and growth, its drops and the trumpet.
 
-- **Step 1**: the elephant as an entity (`elephant:elephant`, its spawn egg), 4.4 × 5.2 blocks, its model drawn at
-  twice its size (tried in game: at its model's size it was too small; hit where its trunk and tail reach too: the
+- **Step 1**: the elephant as an entity (`elephant:elephant`, its spawn egg), 4.0 × 4.7 blocks, its model drawn at
+  1.8 times its size (tried in game: at its model's size it was too small, at twice a little too big; hit where its trunk and tail reach too: the
   library's `creature::pick`); walking one foot at a time (hind left, front left, hind right, front right), each foot
   planted while the body passes over it and swung forward quickly, the body dipping at each footfall; its ears
   fanning with a wide flap now and then, its trunk swaying, its tail flicking, its head nodding; its gear hidden; it
@@ -32,7 +32,9 @@ and growth, its drops and the trumpet.
   Sporelins: it always walks, never brought to its owner at once) or stays on an empty-handed right-click (the
   library's whistle, common/SPECS.md §3.19, also tells it to wander: it ambles within 10 blocks of where it was told;
   its screen's button goes through following, staying and wandering; coded, not yet tried in game), never
-  despawns, and a hay bale from its owner heals 10 health.
+  despawns, and a hay bale from its owner heals 10 health. Staying, it **sits** on its haunches (common/SPECS.md
+  §3.19's rule): tilted back about its hips onto its rump, its front legs straight, its hind legs folded forward, its
+  head and trunk level, eased in over a little over half a second and out as long (coded, not yet tried in game).
 - **Step 3** (`gear.rs`): its owner fits a vanilla saddle, drawn as its blanket (the `saddle` group in
   `elephant_saddle.png`'s neutral colours), dyed in place with any of the 16 dyes (saved on it, `elephant:gear`);
   saddled, an empty-handed right-click gets on: its owner in front (whoever sat there moving behind), another player
@@ -94,9 +96,11 @@ Not tried in game yet.
 
 - **Appearance** ✅: a sturdy African savanna elephant with muted grey-brown, wrinkled skin and grey ears attached at
   the temples. Their rounded, stepped outline curves slightly back and narrows toward the head in a heart-like shape.
-  It has two ivory tusks, a segmented trunk tapering toward its tip, thick legs and dark toenails. The longer model is
-  about 4.5 blocks wide, 5.2 blocks tall and 7.5 blocks long, including its trunk and lowered, tufted tail (its
-  model drawn at twice its size); its hitbox is 4.4 × 5.2 blocks.
+  Its body is rounded, not a box: a barrel with a fuller belly, a rounded back and rump, its flanks bulging, a hump at
+  its withers. It has two long ivory tusks set in the lower front of its head, tapering in seven steps, curving
+  forward and down, then up again to a point (turning with its head); a segmented trunk tapering toward its tip, thick legs and dark toenails. The longer model
+  is about 4 blocks wide, 4.7 blocks tall and 6.8 blocks long, including its trunk and lowered, tufted tail (its
+  model drawn at 1.8 times its size); its hitbox is 4.0 × 4.7 blocks.
 - **Spawning** ✅: uncommon in savanna and savanna plateau, with spawn weight 2, in groups of 2 to 4, on open, mostly
   flat ground. It does not spawn in water or on steep slopes. The weight is relative to other natural spawns.
 - **Behaviour** ✅: an elephant does not attack unprovoked. If it or one of its riders is attacked, it makes a short

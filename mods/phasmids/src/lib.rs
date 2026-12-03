@@ -430,7 +430,7 @@ fn tick(host: &mut dyn ServerHost, dimension: &str, kind: &str, id: u32) {
         let (Some(at), Some(level)) = (e.position(&*host), e.level(&*host)) else {
             return;
         };
-        let night = level.day_time(&*host).unwrap_or(0).rem_euclid(24_000) >= 12_500;
+        let night = creature::body::is_night(&*host, level);
         if night {
             for player in creature::bestiary::players_near(&*host, dimension, at) {
                 let near = host

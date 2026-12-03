@@ -27,13 +27,15 @@ the meat, the guide's page and facts, its own sounds.
   cast (`player_fish`), about 6 blocks ahead along the player's look on the water (sunrise-org/sunrise#6100,
   docs/SUNRISE-ISSUES.md).
 
+Planned: breeding, laying eggs that hatch in the library's incubator (§6).
+
 ## 1. Technical context
 
 - **Mod id**: `seagulls` ✅. Entity `seagulls:seagull`, spawn egg `seagulls:seagull_spawn_egg`, items
   `seagulls:raw_seagull`, `seagulls:cooked_seagull` ✅ (§5).
 - Uses from the library: model drawing and sounds (§3.1, §3.2), hitbox size (§3.4), monsters sparing it (§3.4), the
-  creature guide's pages (§7), and, moved from the vulture with this mod (rule of two): **flight** (the glide, soaring
-  in circles, landing; not riding, §6.1) and **taming and ownership** (§6.2, with the Sporelins).
+  creature guide's pages (§8), and, moved from the vulture with this mod (rule of two): **flight** (the glide, soaring
+  in circles, landing; not riding, §7.1) and **taming and ownership** (§7.2, with the Sporelins).
 - It copies the wandering trader (goals only), with a box of 0.6 × 0.6 blocks ✅. Its own sounds (the gull's cry,
   a laughing call) from freesound, CC0, cut by `cargo creature sounds`.
 
@@ -63,7 +65,9 @@ the meat, the guide's page and facts, its own sounds.
   befriends the player who threw it (hearts).
 - **Befriended** (the library's friends, common/SPECS.md §6.2): it follows its friend, flying above and landing near
   them, never steals from them, and stays or follows on right-click. The library's whistle (common/SPECS.md §3.19) tells it to sit, wander or follow: wandering, it soars
-  along the coast as a wild one does (coded, not yet tried in game). Named with a name tag. It never despawns.
+  along the coast as a wild one does (coded, not yet tried in game). Sitting on the ground, it settles onto its belly,
+  its legs folded under it (common/SPECS.md §3.19's sitting pose; coded, not yet tried in game); on the water it floats
+  as ever. Named with a name tag. It never despawns.
 - **It fishes for its friend** ✅: only while its friend is **fishing** (their bobber in the water) and it is following
   them (not told to stay), about **once a minute** it flies out over the water and **plunge-dives** like a real gull: a
   steep dive with its wings folded back, a splash, a moment under, then it climbs out with a fish in its beak and
@@ -84,11 +88,27 @@ fish), "Spot" (fished over its lucky spot), "Boat" (followed your boat).
 - **Raw seagull** and **cooked seagull** (`seagulls:raw_seagull`, `seagulls:cooked_seagull`): ordinary meat like the
   vulture's, as a chicken's (their item templates: raw 2 hunger with a chance of Hunger, cooked 6), cooked in a furnace, a smoker or on a campfire.
 
-## 6. Out of scope for v1
+## 6. Breeding ✅ (planned: not yet coded)
 
-- Riding (too small), breeding, eggs and chicks, nests on cliffs, other gulls (black-headed gull, albatross).
+Seagulls breed as the series' egg layers do, laying an egg that hatches in the library's **incubator**
+([common/SPECS.md](../../common/SPECS.md) §3.21):
 
-## 7. Open questions
+- **In love** ✅: only two **befriended** seagulls, fed a raw fish (cod or salmon) by their friend (right-click), fall in
+  love, go to each other, and one lays an **egg**; both then wait 5 minutes. Two wild ones never breed ✅.
+- **A wild one's egg** ✅: a wild seagull has a low chance to drop an egg when it dies (the library's, 1 in 20 ❓).
+- **The egg** ✅ (`seagulls:seagull_egg`): an item carrying its owner (the parents' friend; none for a wild one's) and
+  the stats its chick inherits; dropped beside the mother when laid ❓. It hatches only in an incubator ✅, fastest at its
+  warmth (**40** ❓, out of the incubator's 0 to 150), in 10 minutes ❓ there, slower the farther from it, and breaks if
+  left too long far from it (the library's rules). Its look: olive, speckled dark ❓.
+- **The chick** ❓: hatched beside the incubator, a young seagull befriended to the egg's owner (or to whoever put a wild
+  one's egg in), half size, growing up in 20 minutes. Its look: the adult model at half size, or a chick model of its
+  own (the author's to make) ❓.
+
+## 7. Out of scope for v1
+
+- Riding (too small), nests on cliffs, other gulls (black-headed gull, albatross).
+
+## 8. Open questions
 
 - ~~Q1: The food thief?~~ One chance in 4 a minute, one item, sneaking players left alone (§2).
 - ~~Q2: Befriending?~~ Thrown raw fish, one chance in 4 (§3).

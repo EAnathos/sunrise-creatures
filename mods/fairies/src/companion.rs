@@ -2,7 +2,8 @@
 //! has something to do (both run from the server tick: the library's `body`):
 //!
 //! - **Following**: befriended and told to follow, it circles its friend's head.
-//! - **Staying**: told to sit, it hovers where it was. Told to wander (the whistle), it flies about as a wild one does,
+//! - **Staying**: told to sit, it floats down where it was, lands and sits on the ground (drawn sitting while it is
+//!   down, `seated`; common/SPECS.md §3.19). Told to wander (the whistle), it flies about as a wild one does,
 //!   unafraid of players.
 //! - **Drawn**: wild, a player holding glow berries (or sweet berries) within `DRAWN` blocks draws it: it hovers before
 //!   their face, to be fed (a right-click, the mod's `entity_interact`).
@@ -41,9 +42,19 @@ pub const SWEET_BERRIES: &str = "minecraft:sweet_berries";
 /// The fairies this behaviour moves now, for the drawing (their wings beat).
 static ACTIVE: EntitySet = EntitySet::new();
 
+/// The fairies sitting on the ground where they were told to stay, for the drawing.
+static SEATED: EntitySet = EntitySet::new();
+/// How fast it floats down to sit (blocks a tick).
+const SETTLE_SPEED: f64 = 0.06;
+
 /// Whether this behaviour moves it now (it is flying).
 pub fn active(fairy: u32) -> bool {
-    ACTIVE.locked().contains(&fairy)
+    ACTIVE.locked().contains(&fairy) && !seated(fairy)
+}
+
+/// Whether it sits on the ground where it was told to stay.
+pub fn seated(fairy: u32) -> bool {
+    SEATED.locked().contains(&fairy)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -147,6 +158,7 @@ impl Behaviour for Fairy {
     fn stop(&mut self, m: &mut Body, _: &World<'_>) {
         self.mode = None;
         ACTIVE.locked().remove(&m.id);
+        SEATED.locked().remove(&m.id);
     }
     fn tick(&mut self, m: &mut Body, cx: &World<'_>) {
         m.no_gravity = true;
@@ -155,6 +167,9 @@ impl Behaviour for Fairy {
         let Some(mode) = self.mode else {
             return;
         };
+        if !matches!(mode, Mode::Stay(_)) {
+            SEATED.locked().remove(&m.id);
+        }
         match mode {
             Mode::Follow => {
                 let Some(p) = cx.player.as_ref() else {
@@ -170,8 +185,21 @@ impl Behaviour for Fairy {
                 face(m, p.eye);
             }
             Mode::Stay(at) => {
-                let bob = 0.15 * (f64::from(m.age) * 0.08).sin();
-                creature::flutter::steer(m, [at[0], at[1] + bob, at[2]], 0.05);
+                // Down where it was told, gently, under the game's gravity (its fall slowed to `SETTLE_SPEED`), onto
+                // the ground; then it sits. Sat, it stays sat: the ground's contact, unsteady from tick to tick under
+                // a creature so light, doesn't take it up again (only being told to follow does).
+                m.no_gravity = false;
+                let seated = seated(m.id);
+                if seated || m.on_ground {
+                    m.velocity.x = 0.0;
+                    m.velocity.z = 0.0;
+                    m.velocity.y = m.velocity.y.min(0.0);
+                    SEATED.locked().insert(m.id);
+                } else {
+                    m.velocity.x = (at[0] - m.position.x) * 0.1;
+                    m.velocity.z = (at[2] - m.position.z) * 0.1;
+                    m.velocity.y = m.velocity.y.max(-SETTLE_SPEED);
+                }
             }
             Mode::Drawn => {
                 let Some(p) = cx.player.as_ref() else {

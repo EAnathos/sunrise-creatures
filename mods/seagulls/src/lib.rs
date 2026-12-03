@@ -261,12 +261,8 @@ fn look_around(host: &mut dyn ServerHost, id: u32) {
     coast::set_around(id, around);
 }
 
-/// Where seagull `id` is (a little over its feet) and its level, for a sign around it.
-fn place(host: &dyn ServerHost, id: u32) -> Option<(mod_api::LevelRef, [f64; 3])> {
-    let e = host.entity(id)?;
-    let at = e.position(host)?;
-    Some((e.level(host)?, [at[0], at[1] + 0.6, at[2]]))
-}
+/// How far over its feet its signs and particles go (blocks, `creature::mob::place`).
+const SIGN_LIFT: f64 = 0.6;
 
 /// An item `item` dropped at `at` in seagull `id`'s level.
 fn drop_item(host: &mut dyn ServerHost, id: u32, item: &str, at: [f64; 3]) -> bool {
@@ -326,7 +322,7 @@ fn act(host: &mut dyn ServerHost, dimension: &str, action: Action) {
             }
             creature::sounds::queue(gull, "minecraft:entity.generic.eat", 1.0, 1.0);
             if let Some(player) = befriends {
-                let sign_at = place(&*host, gull);
+                let sign_at = creature::mob::place(&*host, gull, SIGN_LIFT);
                 creature::friend::try_befriend(
                     host,
                     gull,
@@ -441,6 +437,13 @@ fn fished(host: &mut dyn ServerHost, event: &mut ItemFishedEvent<'_>) {
     }
 }
 
+/// Its sitting pose (common/SPECS.md §3.19), eased over 8 ticks: settled down onto its belly on the ground, its legs
+/// folded forward under it (degrees), its head drawn in; how far it comes down (model texels: its legs' height, nearly).
+static SIT: creature::model::Ease = creature::model::Ease::new(8.0);
+const SIT_LEGS: f32 = -75.0;
+const SIT_HEAD: f32 = 10.0;
+const SIT_DROP: f32 = 3.3;
+
 /// How it holds itself this frame: in flight its body takes the flight's pitch and banks with the turn, its wings
 /// beat or glide, swept back in a dive and folded back for a plunge; on the ground or the water its wings fold along
 /// its flanks.
@@ -448,9 +451,13 @@ fn pose(name: &str, frame: &Frame) -> [f32; 3] {
     let bank = (frame.head_yaw * 0.8).clamp(-50.0, 50.0);
     if !frame.flying {
         let step = (frame.walk_position * 0.6662).cos() * 1.4 * frame.walk_speed.min(1.0);
-        let leg = if frame.floating { 30.0 } else { step.to_degrees() };
+        let leg = if frame.floating {
+            30.0
+        } else {
+            step.to_degrees() * (1.0 - frame.sit)
+        };
         return match name {
-            "head" => [frame.pitch, -frame.head_yaw, 0.0],
+            "head" => [frame.pitch + SIT_HEAD * frame.sit, -frame.head_yaw, 0.0],
             // Folded along its back, raised to the spine like a roof (turned back, then tilted 20 degrees about the
             // wing's length: x, y and z as the drawing applies them), the outer parts bent in so the black tips
             // cross over the tail.
@@ -458,8 +465,8 @@ fn pose(name: &str, frame: &Frame) -> [f32; 3] {
             "wing_right" => [95.5, -69.9, 95.8],
             "wing_left_mid" | "wing_left_tip" => [0.0, 6.0, 0.0],
             "wing_right_mid" | "wing_right_tip" => [0.0, -6.0, 0.0],
-            "leg_left" => [leg, 0.0, 0.0],
-            "leg_right" => [-leg, 0.0, 0.0],
+            "leg_left" => [leg + SIT_LEGS * frame.sit, 0.0, 0.0],
+            "leg_right" => [-leg + SIT_LEGS * frame.sit, 0.0, 0.0],
             "tail" => [-5.0, 0.0, 0.0],
             _ => [0.0; 3],
         };
@@ -506,6 +513,8 @@ struct Frame {
     floating: bool,
     flapping: bool,
     diving: bool,
+    /// How far into its sitting pose it is (0 to 1, `SIT`): on the ground only, a sitting one on the water floating.
+    sit: f32,
 }
 
 /// Its own model, posed by `pose` every frame.
@@ -525,10 +534,16 @@ impl EntityRenderer for Draw {
             floating,
             flapping: creature::flight::flapping(entity.id),
             diving: coast::diving(entity.id),
+            sit: if flying || floating {
+                0.0
+            } else {
+                SIT.sit(entity.id, entity.age)
+            },
         };
         draw.push();
         creature::model::living_pose(draw, entity);
         draw.scale([SCALE; 3]);
+        draw.translate([0.0, -SIT_DROP / 16.0 * frame.sit, 0.0]);
         let pose = |part: &str| pose(part, &frame);
         let all = |_: &str| true;
         creature::model::draw_shown(
@@ -627,7 +642,18 @@ mod tests {
             floating: false,
             flapping: false,
             diving,
+            sit: 0.0,
         }
+    }
+
+    #[test]
+    fn sitting_it_folds_its_legs_forward() {
+        let sat = Frame {
+            sit: 1.0,
+            ..frame(false, false)
+        };
+        assert_eq!(pose("leg_left", &sat)[0], SIT_LEGS);
+        assert_eq!(pose("leg_right", &sat)[0], SIT_LEGS);
     }
 
     #[test]

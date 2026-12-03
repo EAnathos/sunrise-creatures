@@ -6,12 +6,10 @@
 //! `Dive` (fishing for its friend), `FollowBoat` (a wild one behind a boat), `LuckySpot` (circling over a lucky spot
 //! for its friend), following its friend (the library's `Follow`, as `FOLLOWING` says), `Stay`, `Eat` (food on the ground), the library's `Soar`, the library's `Float`
 //! (bobbing on the water), `Walk`; `Upkeep` watches every tick (no fall damage, its calls).
-use std::sync::Mutex;
 
 use creature::body::{Behaviour, Body, Vec3, World};
 use creature::flight::{Controls, Flight, Following, heading_of};
 use creature::state::EntityMap;
-use creature::sync::Locked;
 
 use crate::{CRY, LAUGH, SPLASH, WINGS};
 
@@ -36,15 +34,15 @@ pub(crate) enum Action {
     Learn { player: u128, fact: &'static str },
 }
 
-static ACTIONS: Mutex<Vec<Action>> = Mutex::new(Vec::new());
+static ACTIONS: creature::queue::Queue<Action> = creature::queue::Queue::new();
 
 fn queue(action: Action) {
-    ACTIONS.locked().push(action);
+    ACTIONS.push(action);
 }
 
 /// What the behaviours queued since the last call.
 pub(crate) fn actions() -> Vec<Action> {
-    std::mem::take(&mut *ACTIONS.locked())
+    ACTIONS.take()
 }
 
 /// What the mod's tick finds around each seagull (every 10 ticks): the nearest food on the ground, the player in a
@@ -64,11 +62,11 @@ pub(crate) struct Around {
 static AROUND: EntityMap<Around> = EntityMap::new();
 
 pub(crate) fn set_around(id: u32, around: Around) {
-    AROUND.locked().insert(id, around);
+    AROUND.set(id, around);
 }
 
 fn around(id: u32) -> Around {
-    AROUND.locked().get(&id).cloned().unwrap_or_default()
+    AROUND.get_or_default(id)
 }
 
 /// For its drawing (single player: the renderer reads them): diving with its wings folded back, floating.
@@ -135,10 +133,6 @@ fn wild(m: &Body) -> bool {
     creature::friend::of(m.id).is_none()
 }
 
-fn chance(m: &mut Body, one_in: i32) -> bool {
-    m.random.next_int_bound(one_in) == Some(0)
-}
-
 /// Flying towards `at` (its feet's place): heading for it, climbing or diving to its height, beating its wings when
 /// below it or slow.
 fn fly_to(flight: &mut Flight, m: &mut Body, at: [f64; 3]) {
@@ -171,10 +165,10 @@ impl Behaviour for Upkeep {
         if !cx.daylight {
             return;
         }
-        if chance(m, 400) {
+        if m.chance(400) {
             let pitch = 0.9 + m.random.next_float() * 0.2;
             creature::sounds::queue(m.id, CRY, 1.0, pitch);
-        } else if wild(m) && chance(m, 1500) {
+        } else if wild(m) && m.chance(1500) {
             creature::sounds::queue(m.id, LAUGH, 1.0, 1.0);
         }
     }
@@ -249,7 +243,7 @@ impl Behaviour for Snatch {
         let on = if self.on {
             on && self.ticks < SNATCH_FOR
         } else {
-            on && self.rest == 0 && chance(m, SNATCH_ONE_IN)
+            on && self.rest == 0 && m.chance(SNATCH_ONE_IN)
         };
         if on && !self.on {
             self.flight = Flight::default();
@@ -522,7 +516,7 @@ impl Behaviour for FollowBoat {
         let on = if self.on {
             on && self.ticks > 0
         } else {
-            on && self.rest == 0 && chance(m, 200)
+            on && self.rest == 0 && m.chance(200)
         };
         if on && !self.on {
             self.flight = Flight::default();
@@ -563,7 +557,7 @@ impl Behaviour for FollowBoat {
         } else {
             fly_to(&mut self.flight, m, behind);
         }
-        if chance(m, 160) {
+        if m.chance(160) {
             creature::sounds::queue(m.id, CRY, 1.0, 1.0);
         }
     }
@@ -655,7 +649,7 @@ impl Behaviour for LuckySpot {
             s[2] + self.angle.sin() * SPOT_RADIUS,
         ];
         fly_to(&mut self.flight, m, at);
-        if chance(m, 200) {
+        if m.chance(200) {
             creature::sounds::queue(m.id, CRY, 1.0, 1.1);
         }
     }

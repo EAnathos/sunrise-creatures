@@ -10,11 +10,9 @@
 //!
 //! What a behaviour can't do itself (place a mushroom, puff spores, teach a fact) it queues as an `Action`
 //! (`crate::act`).
-use std::sync::Mutex;
 
 use creature::body::{Behaviour, Body, World, distance, flat_distance};
 use creature::state::{EntityMap, EntitySet};
-use creature::sync::Locked;
 
 /// What the mod's tick does for a behaviour.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -32,14 +30,14 @@ pub(crate) enum Action {
     },
 }
 
-static ACTIONS: Mutex<Vec<Action>> = Mutex::new(Vec::new());
+static ACTIONS: creature::queue::Queue<Action> = creature::queue::Queue::new();
 
 pub(crate) fn actions() -> Vec<Action> {
-    std::mem::take(&mut *ACTIONS.locked())
+    ACTIONS.take()
 }
 
 fn queue(action: Action) {
-    ACTIONS.locked().push(action);
+    ACTIONS.push(action);
 }
 
 /// The sporelins hiding (for their drawing), where each one told to stay stays (from the mod's tick), and the ones

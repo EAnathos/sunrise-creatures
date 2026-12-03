@@ -328,7 +328,7 @@ const CLUSTER_SEEN: usize = 5;
 
 /// Whether it is night in `level` (as the library's flight tells day from night).
 fn night(host: &dyn ServerHost, level: mod_api::LevelRef) -> bool {
-    level.day_time(host).unwrap_or(0).rem_euclid(24_000) >= 12_500
+    creature::body::is_night(host, level)
 }
 
 /// From `entity_tick_post`, for each ladybug: its look, its flight and behaviours (the library's small fliers,

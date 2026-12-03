@@ -7,4 +7,4 @@ at night, climbs walls and ceilings, hunts insects and licks its eye. Befriend o
 pair of friends lays eggs that hatch. **Requires** [Sunrise Creatures](https://playsunrise.net/mods/creature), the
 series' library.
 
-Not playable yet: coded, not yet tried in game. Its design is in [SPECS.md](SPECS.md).
+Not released yet: coded, its climbing tried in game, the rest still to try. Its design is in [SPECS.md](SPECS.md).
