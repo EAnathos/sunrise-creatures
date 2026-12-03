@@ -66,14 +66,14 @@ pub mod touch;
 pub mod whistle;
 
 use mod_api::{
-    BreakBlockEvent, BuildCreativeModeTabContentsEvent, ClientHost, ClientPickEvent, ClientTickPostEvent,
-    CreativeTabVisibility, EntityInteractEvent, EntityJoinLevelEvent, EntityLeaveLevelEvent, EntitySizeEvent,
-    EntityTickListenedEvent, EntityTickPostEvent, ExplosionDetonateEvent, Flow, HitHost, Hooks, Host, HostSide,
-    InteractionResult, LevelTickPostEvent, LivingBreatheEvent, LivingChangeTargetEvent, LivingIncomingDamageEvent,
-    LoopContext, MenuClickedEvent, MenuClosedEvent, PlayerInputEvent, PlayerLoggedInEvent, PlayerLoggedOutEvent,
-    RegisterCommandsEvent, Registrar, RegistrationContext, RunModCommandEvent, ScreenClosingEvent,
-    ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent, ServerHost, TabCompleteEvent,
-    VisualsEvent,
+    BreakBlockEvent, BuildCreativeModeTabContentsEvent, ClientHost, ClientPickEvent, ClientPlayerLoggingOutEvent,
+    ClientTickPostEvent, CreativeTabVisibility, EntityInteractEvent, EntityJoinLevelEvent, EntityLeaveLevelEvent,
+    EntitySizeEvent, EntityTickListenedEvent, EntityTickPostEvent, ExplosionDetonateEvent, Flow, HitHost, Hooks, Host,
+    HostSide, InteractionResult, LevelTickPostEvent, LivingBreatheEvent, LivingChangeTargetEvent,
+    LivingIncomingDamageEvent, LoopContext, MenuClickedEvent, MenuClosedEvent, PlayerInputEvent, PlayerLoggedInEvent,
+    PlayerLoggedOutEvent, RegisterCommandsEvent, Registrar, RegistrationContext, RunModCommandEvent,
+    ScreenClosingEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenRenderPostEvent,
+    ServerHost, TabCompleteEvent, VisualsEvent,
 };
 
 /// The library's items in the guide's Items tab (SPECS §7.2).
@@ -272,6 +272,11 @@ impl Hooks for Creature {
     }
 
     /// The whistle's key: a tap, or held for its wheel (`whistle`).
+    /// Leaving a server: a bestiary transfer cut off is dropped (`bestiary`).
+    fn client_player_logging_out(&self, _: &mut dyn ClientHost, _: &mut ClientPlayerLoggingOutEvent) {
+        bestiary::disconnected();
+    }
+
     fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
         whistle::client_tick(host);
     }
