@@ -2,6 +2,13 @@
 
 Each version's section says what changed in it (`cargo creature release` needs one before it tags the version).
 
+## 0.4.6
+
+- The creature guide's transfer from the server is bounded: its text, sent in chunks when the guide opens, may take at
+  most 256 KiB on the client; a chunk outside a transfer (a middle or last one with none started), an unknown one or a
+  text past the bound drops the transfer and what it held, and leaving a server drops one cut off. A server could
+  otherwise make a client keep a growing text by never ending one.
+
 ## 0.4.5
 
 - The whistle (G, rebindable in Controls; `creature::whistle`): a tap sends the friend looked at from sitting to
