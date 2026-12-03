@@ -120,7 +120,8 @@ with the registry's rules, and `cargo sunrise-mod collection` pushes it to the b
 of sunrise-mods and prints the link that opens its pull request. A maintainer merges it. History: the registry's
 maintainers made it ([#325](https://github.com/sunrise-org/sunrise-mods/pull/325), restored by
 [#330](https://github.com/sunrise-org/sunrise-mods/pull/330) after [#329](https://github.com/sunrise-org/sunrise-mods/pull/329));
-the Magma Golem and the Elephant are the first members we add ([#626](https://github.com/sunrise-org/sunrise-mods/pull/626)), then the Toucan ([#663](https://github.com/sunrise-org/sunrise-mods/pull/663)).
+the Magma Golem and the Elephant are the first members we add ([#626](https://github.com/sunrise-org/sunrise-mods/pull/626)), then the Toucan ([#663](https://github.com/sunrise-org/sunrise-mods/pull/663)), then the Auk and the
+Blackbirds.
 
 ## Updates and takedowns
 
