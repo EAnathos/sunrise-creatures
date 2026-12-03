@@ -2,6 +2,11 @@
 
 Each version's section says what changed in it (`cargo creature release` needs one before it tags the version).
 
+## 0.1.1
+
+- Its own sounds, from CC0 recordings: its song's phrases, in each bird's own voice, and its alarm chinks.
+- Needs Sunrise Creatures 0.4.7.
+
 ## 0.1.0
 
 - First version: the blackbird, a black male or a brown female, on the grass and leaves of woods and meadows, hopping,

@@ -6,7 +6,9 @@ Each version's section says what changed in it (`cargo creature release` needs o
 
 - Answers the library's whistle (sit, wander, follow).
 - Its talons answer the library's "Special ability" key (R), in place of its own "Talons" key: rebind it there if you
-  had moved it. Needs Sunrise Creatures 0.4.6.
+  had moved it.
+- No longer drawn young after a reconnect (the library's state emptied when a world closes).
+- Needs Sunrise Creatures 0.4.7.
 
 ## 0.2.6
 

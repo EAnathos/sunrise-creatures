@@ -2,6 +2,10 @@
 
 Each version's section says what changed in it (`cargo creature release` needs one before it tags the version).
 
+## 0.1.5
+
+- Fireflies are prey to the series' hunters. Needs Sunrise Creatures 0.4.7.
+
 ## 0.1.4
 
 - What it keeps about each creature lives in the library's `creature::state`, emptied when the creature leaves the

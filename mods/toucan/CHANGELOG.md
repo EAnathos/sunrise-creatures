@@ -2,6 +2,10 @@
 
 Each version's section says what changed in it (`cargo creature release` needs one before it tags the version).
 
+## 0.1.2
+
+- Its perching is the library's, shared with the Blackbirds. Needs Sunrise Creatures 0.4.7.
+
 ## 0.1.1
 
 - Answers the library's whistle (sit, wander, follow). Its perching, flits, hops and fleeing are the library's

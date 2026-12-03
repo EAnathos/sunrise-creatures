@@ -2,6 +2,10 @@
 
 Each version's section says what changed in it (`cargo creature release` needs one before it tags the version).
 
+## 0.1.3
+
+- On the library's shared helpers; nothing changes in game. Needs Sunrise Creatures 0.4.7.
+
 ## 0.1.2
 
 - What it keeps about each creature lives in the library's `creature::state`, emptied when the creature leaves the

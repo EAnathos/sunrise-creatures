@@ -7,7 +7,12 @@ Each version's section says what changed in it (`cargo creature release` needs o
 - Answers the library's whistle, and wanders about where it is told (its screen's button goes from following to
   sitting to wandering).
 - Ridden, its rider's "Special ability" key (the library's, R) sends it charging forward, trumpeting: the first
-  creature in its way takes its blow. Needs Sunrise Creatures 0.4.6.
+  creature in its way takes its blow, its head down, dust behind; it gets up to speed gradually, and is tired after
+  a charge. Ridden, it steps up a block as a horse does, 50% faster; the camera stands further back in third person.
+- Told to stay, it sits on its haunches.
+- Its model rounder (its back, belly and rump stepping in, its flanks bulging), its tusks longer, set in its head and
+  curving down then up; the whole elephant 10% smaller.
+- Needs Sunrise Creatures 0.4.7.
 
 ## 0.1.0
 

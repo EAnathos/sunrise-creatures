@@ -2,6 +2,11 @@
 
 Each version's section says what changed in it (`cargo creature release` needs one before it tags the version).
 
+## 0.1.5
+
+- Told to stay on the ground, it settles onto its belly, its legs folded under it (on the water it floats).
+- Needs Sunrise Creatures 0.4.7.
+
 ## 0.1.4
 
 - Drops vanilla feathers instead of a Seagull-specific item.

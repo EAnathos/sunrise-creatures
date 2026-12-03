@@ -2,6 +2,12 @@
 
 Each version's section says what changed in it (`cargo creature release` needs one before it tags the version).
 
+## 0.1.7
+
+- Told to stay, a fairy floats gently down where it was and sits on the ground, its legs out in front; told to
+  follow, it takes off again.
+- Needs Sunrise Creatures 0.4.7.
+
 ## 0.1.6
 
 - Answers the library's whistle (sit, wander, follow). Needs Sunrise Creatures 0.4.5.

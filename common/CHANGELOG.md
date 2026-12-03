@@ -2,6 +2,23 @@
 
 Each version's section says what changed in it (`cargo creature release` needs one before it tags the version).
 
+## 0.4.7
+
+- The special ability key (R, rebindable in Controls; `creature::ride::ability`): the ridden creature's own move (the
+  Vulture's talons, the Elephant's charge), shown in Controls only with one of them installed.
+- The incubator (`creature:incubator`, with a mod whose creatures lay eggs): an egg and fuel in its screen, its
+  temperature set from 0 to 150 on a blue-to-red gauge; the fuel burns faster the hotter; each kind's egg hatches
+  fastest at its own warmth and breaks if left too long far from it; the chick comes out befriended. Laying eggs
+  (`Breeding::lays`, `growth::lay`, `hatch`, `born`).
+- The wall climber (`creep::Creep::wall_climber`): up any solid side, across ceilings, over a step's top, never into
+  the air, over thin blocks such as leaf litter.
+- The guide's creatures sorted by when they were met, by name or by rarity.
+- The state kept by entity id is emptied when a world opens or closes: a creature of the next world no longer takes
+  an old one's (a grown vulture drawn young after a reconnect).
+- A sitting pose for every creature told to sit, eased in and out (`model::Ease`, `friend::sits`).
+- Helpers several mods used: `queue::Queue`, `EntityMap::set` and `get_or_default`, `Body::chance`, `mob::place`,
+  `body::is_night`, `model::pivot_of`. Locks no longer held while calling out (perching, the guide).
+
 ## 0.4.6
 
 - The creature guide's transfer from the server is bounded: its text, sent in chunks when the guide opens, may take at

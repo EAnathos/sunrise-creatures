@@ -2,6 +2,11 @@
 
 Each version's section says what changed in it (`cargo creature release` needs one before it tags the version).
 
+## 0.1.6
+
+- Told to stay, it sits on the ground as a child does, its legs out in front and its hands on its knees.
+- Needs Sunrise Creatures 0.4.7.
+
 ## 0.1.5
 
 - Answers the library's whistle (sit, wander, follow). Needs Sunrise Creatures 0.4.5.

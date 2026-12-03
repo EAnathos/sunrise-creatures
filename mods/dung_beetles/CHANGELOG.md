@@ -2,6 +2,10 @@
 
 Each version's section says what changed in it (`cargo creature release` needs one before it tags the version).
 
+## 0.1.6
+
+- On the library's shared helpers; nothing changes in game. Needs Sunrise Creatures 0.4.7.
+
 ## 0.1.5
 
 - In the glass jar, placed or in hand, it stands upright against the glass, its head up, without its ball.
