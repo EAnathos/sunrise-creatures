@@ -82,7 +82,7 @@ Planned: breeding, laying eggs that hatch in the library's incubator (§6).
   Each fish has a 1 in 4 chance to befriend the player who dropped it (`creature::friend`, §7.2).
 - A befriended auk follows on foot or stays on right-click, keeps its name with a name tag and never despawns. The
   whistle (§3.19) tells it to sit, wander or follow. Sitting on land, it settles onto its belly, its legs folded under
-  it (common/SPECS.md §3.19's sitting pose; coded, not yet tried in game); on the water it floats as ever. It does not bring fish to its friend in v1 and cannot be ridden.
+  it (common/SPECS.md §3.19's sitting pose); on the water it floats as ever. It does not bring fish to its friend in v1 and cannot be ridden.
 
 ## 4. Drops and items ✅
 

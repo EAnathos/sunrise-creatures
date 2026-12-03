@@ -4,7 +4,8 @@ A series of native Rust mods for **Sunrise** (formerly Horizon, a Rust reimpleme
 library, **Sunrise Creatures** (`common/`, mod id `creature`), and independent creature mods in `mods/<mod>/` that all
 depend on it: `vulture` (tameable, rideable flying vulture), `butterflies` (and moths), `worms`, `fireflies`,
 `cyclops`, `fairies`, `scorpions`, `storm_spirits`, `jellyfish`, `flying_fish`, `seagulls`, `ladybugs`, `phasmids`, `dung_beetles`, `sporelins`, `magma_golem`, `elephant`, `toucan`, `blackbirds`, `auk` and `vanilla_bestiary` (Minecraft's creatures in
-the guide), and `gecko`, coded and partly tried in game (its climbing; not its eggs). The other folders of `mods/` are planned mods (a spec, a model).
+the guide), and `gecko`, coded and partly tried in game (its climbing, sitting, its egg in the incubator; not yet its spawning, hunting or
+breeding). The other folders of `mods/` are planned mods (a spec, a model).
 
 - **Players**: `README.md` and each module's `README.md`. **Developers**: `CONTRIBUTING.md`.
 - **Architecture**: `docs/ARCHITECTURE.md` (modules, dependencies, what goes in the library, the single creative tab,

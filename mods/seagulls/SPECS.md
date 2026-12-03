@@ -66,7 +66,7 @@ Planned: breeding, laying eggs that hatch in the library's incubator (§6).
 - **Befriended** (the library's friends, common/SPECS.md §6.2): it follows its friend, flying above and landing near
   them, never steals from them, and stays or follows on right-click. The library's whistle (common/SPECS.md §3.19) tells it to sit, wander or follow: wandering, it soars
   along the coast as a wild one does (coded, not yet tried in game). Sitting on the ground, it settles onto its belly,
-  its legs folded under it (common/SPECS.md §3.19's sitting pose; coded, not yet tried in game); on the water it floats
+  its legs folded under it (common/SPECS.md §3.19's sitting pose); on the water it floats
   as ever. Named with a name tag. It never despawns.
 - **It fishes for its friend** ✅: only while its friend is **fishing** (their bobber in the water) and it is following
   them (not told to stay), about **once a minute** it flies out over the water and **plunge-dives** like a real gull: a

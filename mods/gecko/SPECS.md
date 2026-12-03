@@ -12,7 +12,8 @@ spider eye can make one your friend, and a pair of friends lays eggs that hatch.
 
 In progress: the mod is coded (`ported = true`) and builds and passes its checks. Tried in game: its model, its box (hit
 through its client box) and its crawl over tops, up walls and across ceilings, letting go cleanly (§5's first and third
-points). The rest of §5 (spawning, hunting, the lick, befriending, breeding, its egg and the incubator) is not yet tried.
+points), sitting where told, and its egg hatching in the incubator. The rest of §5 (spawning, hunting, the lick,
+breeding) is not yet tried.
 
 - **The gecko model** (`sources/models/gecko.bbmodel`; [front](../../docs/models/gecko-gecko-front.png) and
   [back](../../docs/models/gecko-gecko-back.png) previews): a low-bodied lizard with an elongated, flattened torso, a
@@ -99,14 +100,14 @@ Next: try it in game (§5).
 - **Befriending**: drop a spider eye near a wild gecko (`creature::food`): it goes to it and eats it; each eye has a 1
   in 4 chance to befriend the player who dropped it (hearts or smoke). A befriended gecko follows on foot, sits on
   right-click (drawn as a basking lizard sits, its front raised on straight front legs: common/SPECS.md §3.19's
-  sitting pose; coded, not yet tried in game), answers the whistle (sit, wander, follow), keeps its name with a name tag and never despawns.
+  sitting pose), answers the whistle (sit, wander, follow), keeps its name with a name tag and never despawns.
 - **Breeding**: a grown befriended gecko fed a spider eye by its friend falls in love (`creature::growth`); two in love
   go to each other, and one lays an **egg** (§1, laying) where it is, then both wait (5 minutes).
 - **The egg** (`gecko:gecko_egg`), coded: a small pale egg on the ground (an entity, drawn with its own model). It
   hatches after one Minecraft day (24 000 ticks) into a young gecko, befriended to the player who owns the egg: the
   parents' friend for a laid egg, the player who placed it for one placed from the item. A hit breaks it into the
   item. The item places an egg on the block face clicked (top of sand, dirt, grass or moss), owned by that player.
-- **In the incubator** ✅ (the library's, common/SPECS.md §3.21; coded, not yet tried in game): the egg item hatches
+- **In the incubator** ✅ (the library's, common/SPECS.md §3.21; tried in game): the egg item hatches
   there too, fastest at its warmth (**30** ❓, out of 0 to 150), in 10 minutes ❓ there, slower the farther from it,
   breaking if left too long far from it. To come: the egg an item only, carrying its owner and its chick's stats,
   dropped beside the mother when laid ❓, hatching only in an incubator ✅; the egg on the ground (its entity, its

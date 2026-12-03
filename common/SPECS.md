@@ -50,10 +50,11 @@ Everything below works and was tested in game, single player, unless said otherw
 - **Floating seabirds** (§3.10, `creature::floating`: the seagull's floating, moved here for the Auk) and **perching
   birds** (§3.5, `creature::perch`: the toucan's, moved here for the Blackbirds), seen in game with the Auk and the
   Blackbirds.
-- Coded, not yet tried in game: the hunters that spare a settled prey (§3.7, `Hunter::wild_only`), the **wall climber**
-  (§3.16) and **laying** (§6.3) for the Gecko, **the whistle** (§3.19, the friends' three modes: sitting, wandering, following) and the book's
-  **Hide creatures not met** setting (§7), and **the incubator** (§3.21: its block entity, screen, fuel, temperature,
-  hatching and breaking; the Gecko's egg registered).
+- Tried in game: the **wall climber** (§3.16) for the Gecko, **the incubator** (§3.21: its screen, fuel, temperature,
+  an egg hatching and one breaking), the **sitting poses** (§3.19), the **special ability key** (§3.20) and the guide's
+  **sort** (§7). Coded, not yet tried in game: the hunters that spare a settled prey (§3.7, `Hunter::wild_only`),
+  **laying** (§6.3) for the Gecko, **the whistle** (§3.19, the friends' three modes: sitting, wandering, following)
+  and the book's **Hide creatures not met** setting (§7).
 
 Limits: single player only (the drawing reads render state from statics, kept on the server's side); the systems of §6
 stay in the vulture until a second mod needs them, except friends (§6.2) and the flight (§6.1).
@@ -353,7 +354,7 @@ of its kind would, unafraid of players; a walker within some blocks of where it 
 - **A sitting pose** ✅ (the series' rule): every creature that can be befriended and told to sit is drawn sitting
   while it sits, eased into it and out of it, not merely standing still. Only a creature that can't sit is spared (a
   butterfly; a creature always in the air). A flier that can land does: the Fairies, told to stay, float down and sit
-  on the ground. Done: the Vulture, the Toucan, the Blackbirds; coded, not yet tried in game: the Elephant (on its
+  on the ground. Done and tried in game: the Vulture, the Toucan, the Blackbirds, the Elephant (on its
   haunches, tilted back about its hips), the Auk and the Seagulls (on their bellies, legs folded under; on the water
   they float), the Gecko (its front raised), the Sporelins and the Fairies (sitting on the ground, legs out in
   front). The easing is the library's (`creature::model::Ease`, its `sit`; `friend::sits`).
@@ -404,8 +405,7 @@ temperature and breaking if left too long at a wrong one.
   itself, its egg and its fuel (the game spills a container's slots). Coded: the block (copying smooth stone, mined
   with a pickaxe, unmoved by pistons), its item, model, recipe, loot (itself), its place in the tab, its block entity
   (`creature:incubator`, its state saved in it), its menu and screen, heat and hatching. Tried in game: its
-  screen, its slots, the fuel burning and an egg hatching toward its warmth (the end of a hatching and a breaking not
-  yet).
+  screen, its slots, the fuel burning, an egg hatching and one breaking.
 - **Its look** ✅ (its model done): a grey cabinet of smooth stone (9/16 of a block) whose front is a machine's: a
   dark control panel with a glowing heating window, a small green temperature display over it, a dial and a red
   light; on top, an iron rim and a rectangular cover of light blue glass (15/16 of a block in all) over the hay, where
@@ -537,7 +537,7 @@ A book about the series' creatures, given to every player.
   who saw something happen. The right page lists the series' species, then, below a line, Minecraft's own
   (`minecraft:` ids), and the wheel scrolls it when they don't fit. A **Sort** toggle, a ribbon above the right page at
   its far end (the tabs' are above the left one), orders each group as registered, by name (translated) or by rarity (the commonest first, then by name),
-  the species picked staying picked; the order is kept while the game runs. Coded, not yet tried in game.
+  the species picked staying picked; the order is kept while the game runs.
   A vanilla creature is framed about 1.4 blocks tall; one given a size (`bestiary::view_size`) is framed by it,
   larger for a big one (a ghast) and smaller, so shown larger, for a small one (a fish, a tadpole).
 - **Operators' commands** ✅ (level 2), to check the pages: `/bestiary unlock <species>` (its id, or the part after the

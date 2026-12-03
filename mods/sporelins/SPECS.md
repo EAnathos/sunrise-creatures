@@ -66,7 +66,7 @@ The Nausea effect specified in §2 is not implemented yet; the current spore puf
   when far, like a tamed wolf; right-click makes it stay (sitting still) or follow. The library's whistle (common/SPECS.md §3.19) tells it to sit, wander or follow:
   wandering, it waddles about where it was told and tends its patch there (as staying did before the whistle);
   sitting, it keeps still and tends it too, sitting on the ground as a child does, its legs out in front and its hands
-  on its knees (common/SPECS.md §3.19's sitting pose; coded, not yet tried in game). Named with a name tag. It no longer hides from its
+  on its knees (common/SPECS.md §3.19's sitting pose). Named with a name tag. It no longer hides from its
   friend and never despawns.
 - **Tending a patch** ✅: told to stay, it plants and tends mushrooms around where it stays (8 blocks), in the dark:
   planting as in §2, and now and then it makes a mushroom there spread to a next block.

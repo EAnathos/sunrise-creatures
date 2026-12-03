@@ -7,7 +7,7 @@ and closed, and file only with a clean repro and the pinned revision. A fixed is
 this page (its history is in git).
 
 Our pin: Nightly `nightly-2026-11-20-9425651`, source `94256510f7` (every `sunrise-mod.toml`'s `[native]` pins and
-CI's `SUNRISE_REV`), still the newest Nightly. Last checked: 2026-11-26 (each issue's state on the tracker, whether
+CI's `SUNRISE_REV`), still the newest Nightly. Last checked: 2026-12-03 (each issue's state on the tracker, whether
 its fix is in our pin, and that each workaround is still in the code where this page says).
 
 Status: **to open** (found, not filed), **open**, **fixed upstream** (merged, not yet in our pin).
@@ -22,7 +22,7 @@ Status: **to open** (found, not filed), **open**, **fixed upstream** (merged, no
 | [#3815](https://github.com/sunrise-org/sunrise/issues/3815) | A cursor a mod changes from `menu_clicked` (`MenuRef::cursor`) isn't sent to the client, which shows a ghost stack until its next click | fixed upstream (#3821, `84730b8a47`, closed 2026-11-21), in no Nightly yet | The vulture's screen opens again in place after a throw (`mods/vulture/src/screen.rs`, `clicked`) | Drop the reopening |
 | [#3816](https://github.com/sunrise-org/sunrise/issues/3816) | A mod's living type can't be disallowed in Peaceful: the egg's "Disabled in Peaceful", `/summon` and spawns follow the template | fixed upstream (#3824, `53df669995`: `"allowed_in_peaceful": false` beside `template`, closed 2026-11-21), in no Nightly yet | The cyclops goes in Peaceful by itself, and its egg's line comes from a static its server tick keeps (`mods/cyclops/src/lib.rs`, `PEACEFUL`), single player only | Use the new key, drop the static |
 | [#6099](https://github.com/sunrise-org/sunrise/issues/6099) | A living entity's renderer gets no synced attachments (`EntityRenderState::attachments` is filled for general entity types only), so a creature can't show its server's state on another computer's client | open (filed 2026-11-26; the same on `main` `d20e96bdbaf`) | Single player: the renderers read the server's statics by entity id (`common/src/state.rs`; docs/ARCHITECTURE.md §8) | Move the renderers' reads to a synced attachment (§8) |
-| [#6100](https://github.com/sunrise-org/sunrise/issues/6100) | A cast fishing bobber is no entity a mod can find (commands, `entities_in`), and nothing reads a player's hook (`Player.fishing`) | open (filed 2026-11-26) | The seagull guesses the bobber from the cast, about 6 blocks ahead along the player's look on the water (`mods/seagulls/src/lib.rs`, `CASTS`, `bobber`) | Read the real bobber |
+| [#6100](https://github.com/sunrise-org/sunrise/issues/6100) | A cast fishing bobber is no entity a mod can find (commands, `entities_in`), and nothing reads a player's hook (`Player.fishing`) | fixed upstream (closed 2026-11-26), after our Nightly (9425651) | The seagull guesses the bobber from the cast, about 6 blocks ahead along the player's look on the water (`mods/seagulls/src/lib.rs`, `CASTS`, `bobber`) | Read the real bobber |
 
 ## Limits of our workarounds
 

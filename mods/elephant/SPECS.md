@@ -34,7 +34,7 @@ and growth, its drops and the trumpet.
   its screen's button goes through following, staying and wandering; coded, not yet tried in game), never
   despawns, and a hay bale from its owner heals 10 health. Staying, it **sits** on its haunches (common/SPECS.md
   §3.19's rule): tilted back about its hips onto its rump, its front legs straight, its hind legs folded forward, its
-  head and trunk level, eased in over a little over half a second and out as long (coded, not yet tried in game).
+  head and trunk level, eased in over a little over half a second and out as long.
 - **Step 3** (`gear.rs`): its owner fits a vanilla saddle, drawn as its blanket (the `saddle` group in
   `elephant_saddle.png`'s neutral colours), dyed in place with any of the 16 dyes (saved on it, `elephant:gear`);
   saddled, an empty-handed right-click gets on: its owner in front (whoever sat there moving behind), another player
@@ -121,23 +121,23 @@ Not tried in game yet.
 - **Saddle and two riders** ✅: a tamed elephant has no blanket until equipped. The owner fits a vanilla saddle; it appears
   as a woven blanket and permits up to two riders. Any player may mount. Only the owner may use the front seat and steer;
   other riders use the rear seat as passengers.
-- **Getting up to speed** (coded, not yet tried in game): ridden, it starts at a quarter of its full speed and gets up
+- **Getting up to speed**: ridden, it starts at a quarter of its full speed and gets up
   to it over 2.5 seconds while its rider steers it on, slowing down with no key held; its charge reaches its own speed
   over half a second, and leaves it tired: back to its slowest, to get up to speed again.
-- **Charging forward** (coded, not yet tried in game): its rider's "Special ability" key (R, the library's,
+- **Charging forward**: its rider's "Special ability" key (R, the library's,
   common/SPECS.md §3.20) sends it running straight ahead for 1.5 seconds, faster than its walk, trumpeting; the first
   living creature in its way (not one riding it) takes its charge's blow (§2: 4 damage, thrown back and up) and the
   charge ends. It charges again 4 seconds later at the earliest.
 - **Stepping up** (tried in game ✅): its step height is a horse's (1 block), so it walks up a one-block
   step without a jump; where its wide box fits only partly over the step, stuck going roughly forward against it for a
   few ticks, it hops (never sideways along a wall). Leaf litter, carpets, petals and the like are no steps.
-- **Facing** (coded, not yet tried in game): steered by its own behaviours (ridden, charging, fleeing), it is drawn
+- **Facing**: steered by its own behaviours (ridden, charging, fleeing), it is drawn
   along the heading they give it each tick, not its body's turn as a client sees it (turned toward where it slides: up
   a step at its edge, strafing) nor its head's (its vanilla goals turn its head alone: at its own rider, the nearest
   player); otherwise along its body's turn. Either is followed over about a fifth of a second.
 - **Camera** (tried in game ✅): riding it, the third-person camera (F5) stands 12 blocks back instead of
   4, to see it whole.
-- **Its charge, seen** (coded, not yet tried in game), at an attacker (§2) or forward: it eases into its charge pose,
+- **Its charge, seen**, at an attacker (§2) or forward: it eases into its charge pose,
   its head lowered and thrust forward with its tusks, its trunk curled up and forward, its ears spread wide, its tail up,
   its body leaning in and its strides longer; dust from the ground's own block (and a few puffs) rises behind it.
 - **Dyeable saddle blanket** ✅: use any of the 16 vanilla dyes on the equipped saddle to recolour the blanket in place.
