@@ -129,6 +129,11 @@ code to come.
 | ![](docs/models/aether_maw-aether_maw-front.png) | [Aether-Maw](mods/aether_maw/README.md) | coded | A great serpent of the End that never lands, gliding on ribbon fins and eating the chorus fruit; it bites and breathes the dragon's breath when hit; befriend it with chorus fruit, saddle it and fly it |
 | ![](docs/models/snow_leopard-snow_leopard-front.png) | [Snow Leopard](mods/snow_leopard/README.md) | coded | An elusive big cat of the snowy peaks that keeps its distance, stalks and pounces; win its trust with raw mutton, and two friends have a cub |
 | ![](docs/models/mantis-mantis-front.png) | [Praying Mantis](mods/mantis/README.md) | planned (models made) | A green praying mantis of the grasslands and a pink orchid mantis of the jungle that passes for a flower; they sway, then snap up insects; catch one in a jar or befriend it |
+| ![](docs/models/red_panda-red_panda-front.png) | [Red Panda](mods/red_panda/README.md) | planned (model made) | A red panda of the bamboo forests with a white-marked face and a long ringed tail |
+| ![](docs/models/moose-moose-front.png) | [Moose](mods/moose/README.md) | planned (model made) | A towering moose of the northern forests and marshes, with humped shoulders and wide palmate antlers |
+| ![](docs/models/platypus-platypus-front.png) | [Platypus](mods/platypus/README.md) | planned (model made) | A platypus of riverbanks and ponds, with a flat duck bill, webbed feet and a broad paddle tail |
+| ![](docs/models/longhorn-longhorn-front.png) | [Longhorn Beetle](mods/longhorn/README.md) | planned (model made) | A longhorn beetle of the woods, black with pale blue spots, its banded antennae longer than its body |
+| ![](docs/models/millipede-millipede-front.png) | [Millipede](mods/millipede/README.md) | planned (model made) | A millipede of the forest floor, its glossy brown segments rippling over its many legs, curling up when frightened |
 | ![](docs/models/mice-mouse-front.png) | [Mice](mods/mice/README.md) | planned | Small, peaceful field mice that cats hunt; they drop mouse meat |
 | ![](docs/models/zebra-zebra-front.png) | [Zebra](mods/zebra/README.md) | planned | A savanna zebra that tames, breeds and rides like a horse, but runs faster and jumps lower |
 

@@ -38,6 +38,11 @@ on it.
 | Aether-Maw | `mods/aether_maw/` | `aether_maw` | in progress | [mods/aether_maw/SPECS.md](../mods/aether_maw/SPECS.md) |
 | Snow Leopard | `mods/snow_leopard/` | `snow_leopard` | in progress | [mods/snow_leopard/SPECS.md](../mods/snow_leopard/SPECS.md) |
 | Praying Mantis | `mods/mantis/` | `mantis` | planned | [mods/mantis/SPECS.md](../mods/mantis/SPECS.md) |
+| Red Panda | `mods/red_panda/` | `red_panda` | planned | [mods/red_panda/README.md](../mods/red_panda/README.md) |
+| Moose | `mods/moose/` | `moose` | planned | [mods/moose/README.md](../mods/moose/README.md) |
+| Platypus | `mods/platypus/` | `platypus` | planned | [mods/platypus/README.md](../mods/platypus/README.md) |
+| Longhorn Beetle | `mods/longhorn/` | `longhorn` | planned | [mods/longhorn/README.md](../mods/longhorn/README.md) |
+| Millipede | `mods/millipede/` | `millipede` | planned | [mods/millipede/README.md](../mods/millipede/README.md) |
 
 `cargo creature list` prints the same table from the modules' `module.toml`.
 

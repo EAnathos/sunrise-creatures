@@ -1,0 +1,5 @@
+# Red Panda's description for the repository's tools (docs/ARCHITECTURE.md); not shipped in the mod.
+id = "red_panda"
+name = "Red Panda"
+status = "planned"
+creative = []
