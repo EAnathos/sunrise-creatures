@@ -116,34 +116,24 @@ own creatures in the guide.
 |---|---|---|
 | ![](common/assets/creature/textures/item/guide.png) | [Vanilla Bestiary](mods/vanilla_bestiary/README.md) | Minecraft's own creatures in the creature guide's bestiary, found out as you meet them |
 
+### In progress and planned
+
+Not released yet: **coded** ones are being tried in game; **planned** ones have their design (and some a model), their
+code to come.
+
+| | Mod | State | What it adds |
+|---|---|---|---|
+| ![](docs/models/gecko-gecko-front.png) | [Gecko](mods/gecko/README.md) | coded, partly tried | A small green gecko of warm lands that climbs walls and ceilings at night and hunts insects; befriend one with a spider eye, and a pair lays eggs that hatch |
+| ![](docs/models/crocodile-crocodile-front.png) | [Crocodile](mods/crocodile/README.md) | coded | A heavy, armoured crocodile of swamps, rivers and warm jungles that floats low in the water, basks on the banks, hisses a warning and bites; only a chick hatched from its egg becomes your friend |
+| ![](docs/models/living_flowers-poppy-front.png) | [Living Flowers](mods/living_flowers/README.md) | coded | Every small and tall vanilla flower come alive, hiding among the others to ambush you, each with its own attack; give one a flower of its kind and it guards you |
+| ![](docs/models/aether_maw-aether_maw-front.png) | [Aether-Maw](mods/aether_maw/README.md) | coded | A great serpent of the End that never lands, gliding on ribbon fins and eating the chorus fruit; it bites and breathes the dragon's breath when hit; befriend it with chorus fruit, saddle it and fly it |
+| ![](docs/models/snow_leopard-snow_leopard-front.png) | [Snow Leopard](mods/snow_leopard/README.md) | coded | An elusive big cat of the snowy peaks that keeps its distance, stalks and pounces; win its trust with raw mutton, and two friends have a cub |
+| ![](docs/models/mantis-mantis-front.png) | [Praying Mantis](mods/mantis/README.md) | planned (models made) | A green praying mantis of the grasslands and a pink orchid mantis of the jungle that passes for a flower; they sway, then snap up insects; catch one in a jar or befriend it |
+| ![](docs/models/mice-mouse-front.png) | [Mice](mods/mice/README.md) | planned | Small, peaceful field mice that cats hunt; they drop mouse meat |
+| ![](docs/models/zebra-zebra-front.png) | [Zebra](mods/zebra/README.md) | planned | A savanna zebra that tames, breeds and rides like a horse, but runs faster and jumps lower |
+
 Every mod needs **[Sunrise Creatures](common/README.md)**, the library: it adds the glass jar, the creature guide and
 the "Sunrise Creatures" creative tab, where all the series' items are.
-
-<details>
-<summary><b>Planned</b></summary>
-
-- Insects:
-  - [Praying Mantis](mods/mantis/README.md): a green praying mantis of the grasslands and a pink orchid mantis of the
-    jungle that passes for a flower; they sway, then snap up insects; catch one in a jar or befriend it.
-- Mammals:
-  - [Snow Leopard](mods/snow_leopard/README.md) (in progress): an elusive big cat of the snowy peaks that stalks and
-    pounces; win its trust with raw mutton, and two friends have a cub.
-  - [Mice](mods/mice/README.md): small, peaceful field mice with no capture, taming, feeding or breeding in v1; cats hunt
-    them, and they drop mouse meat.
-  - [Zebra](mods/zebra/README.md): a savanna zebra that tames, breeds and rides like a horse, but runs faster and jumps
-    lower.
-- Reptiles:
-  - [Gecko](mods/gecko/README.md) (in progress): a small green gecko of warm lands that climbs walls and ceilings at
-    night and hunts insects; befriend one with a spider eye, and a pair lays eggs that hatch.
-  - [Crocodile](mods/crocodile/README.md) (in progress): a heavy, armoured crocodile of swamps, rivers and warm jungles
-    that floats low in the water, hisses a warning and bites; only a chick hatched from its egg becomes your friend.
-- Special creatures:
-  - [Aether-Maw](mods/aether_maw/README.md) (in progress): a great serpent of the End that never lands, gliding on
-    ribbon fins and eating the chorus fruit; befriend it with chorus fruit, saddle it and fly it.
-  - [Living Flowers](mods/living_flowers/README.md) (in progress): every small and tall vanilla flower come alive, to ambush you or
-    guard you.
-
-</details>
 
 ## Install
 
