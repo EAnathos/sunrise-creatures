@@ -1,0 +1,12 @@
+{
+  "entity.aether_maw.aether_maw": "Aether-Maw",
+  "item.aether_maw.aether_maw_spawn_egg": "Œuf d'apparition d'Aether-Maw",
+  "bestiary.aether_maw.chorus": "Mangeur de chorus",
+  "bestiary.aether_maw.bloom": "Gueule à trois mâchoires",
+  "item.aether_maw.aether_maw_egg": "Œuf d'Aether-Maw",
+  "bestiary.aether_maw.befriend": "Amitié",
+  "bestiary.aether_maw.ride": "Monture",
+  "bestiary.aether_maw.hatch": "Éclosion",
+  "bestiary.aether_maw.item.aether_maw_egg.use": "Éclot dans un incubateur, au chaud, vers 90 degrés : un jeune Aether-Maw, ton ami",
+  "bestiary.aether_maw.breath": "Souffle du dragon"
+}

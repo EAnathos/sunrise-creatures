@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:paper",
+  "max_stack_size": 16,
+  "components": {
+    "minecraft:item_model": "vulture:vulture_egg",
+    "minecraft:item_name": {
+      "translate": "item.vulture.vulture_egg"
+    }
+  }
+}

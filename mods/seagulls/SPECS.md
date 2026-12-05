@@ -27,12 +27,12 @@ the meat, the guide's page and facts, its own sounds.
   cast (`player_fish`), about 6 blocks ahead along the player's look on the water (sunrise-org/sunrise#6100,
   docs/SUNRISE-ISSUES.md).
 
-Planned: breeding, laying eggs that hatch in the library's incubator (§6).
+Coded, not yet tried in game: breeding, laying eggs that hatch in the library's incubator (§6).
 
 ## 1. Technical context
 
 - **Mod id**: `seagulls` ✅. Entity `seagulls:seagull`, spawn egg `seagulls:seagull_spawn_egg`, items
-  `seagulls:raw_seagull`, `seagulls:cooked_seagull` ✅ (§5).
+  `creature:raw_bird` (the library's bird meat), `creature:cooked_bird` ✅ (§5).
 - Uses from the library: model drawing and sounds (§3.1, §3.2), hitbox size (§3.4), monsters sparing it (§3.4), the
   creature guide's pages (§8), and, moved from the vulture with this mod (rule of two): **flight** (the glide, soaring
   in circles, landing; not riding, §7.1) and **taming and ownership** (§7.2, with the Sporelins).
@@ -57,7 +57,7 @@ Planned: breeding, laying eggs that hatch in the library's incubator (§6).
 - **Hunts flying fish** ✅, when the Flying Fish mod is installed (no requirement either way): over the sea it swoops on a
   gliding flying fish within 16 blocks and snatches it in the air (the library's prey, common/SPECS.md §3.7;
   mods/flying_fish/SPECS.md §3).
-- **Drops** ✅: 0 to 2 `minecraft:feather` and 1 raw seagull (cooked when it burns), §5.
+- **Drops** ✅: 0 to 2 `minecraft:feather` and 1 raw bird meat (cooked when it burns), §5.
 
 ## 3. Befriending ✅
 
@@ -85,10 +85,10 @@ fish), "Spot" (fished over its lucky spot), "Boat" (followed your boat).
 
 ## 5. Items ✅
 
-- **Raw seagull** and **cooked seagull** (`seagulls:raw_seagull`, `seagulls:cooked_seagull`): ordinary meat like the
+- **Raw seagull** and **cooked bird meat** (`creature:raw_bird`, `creature:cooked_bird`): ordinary meat like the
   vulture's, as a chicken's (their item templates: raw 2 hunger with a chance of Hunger, cooked 6), cooked in a furnace, a smoker or on a campfire.
 
-## 6. Breeding ✅ (planned: not yet coded)
+## 6. Breeding ✅ (coded, not yet tried in game)
 
 Seagulls breed as the series' egg layers do, laying an egg that hatches in the library's **incubator**
 ([common/SPECS.md](../../common/SPECS.md) §3.21):

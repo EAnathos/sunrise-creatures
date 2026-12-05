@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:paper",
+  "max_stack_size": 16,
+  "components": {
+    "minecraft:item_model": "seagulls:seagull_egg",
+    "minecraft:item_name": {
+      "translate": "item.seagulls.seagull_egg"
+    }
+  }
+}

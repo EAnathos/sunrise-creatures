@@ -28,8 +28,9 @@ Done and tested in game (single player). What waits for v2 is in §9.
 - **Riding and flight** (§6.2): right-click to mount; it flies like a plane, steered by the look and A / D, Space climbs, sneak
   descends, getting off only on the ground; only the hearts it has are shown. **Talons** (§6.4): R (the library's
   "Special ability" key) catches a small creature below and carries it.
-- **Breeding** (§8): rotten flesh puts two tamed vultures in love; their baby averages their stats, grows from a chick
-  to a juvenile to an adult in 20 minutes, faster when fed raw meat. A chick doesn't follow its owner, a juvenile does.
+- **Breeding** (§8): rotten flesh puts two tamed vultures in love; one lays an egg, which hatches in the library's
+  incubator into a chick averaging their stats, growing from a chick to a juvenile to an adult in 20 minutes, faster
+  when fed raw meat. A chick doesn't follow its owner, a juvenile does.
 - **Bestiary page**: the biomes a wild one was met in, "Feed" (raw chicken) and "Breeding" (rotten flesh).
 
 On Sunrise: all of it ported and tried in game (riding and flight, talons, the screen, taming, breeding). The
@@ -51,7 +52,7 @@ Left: tuning (flight numbers, taming odds, speeds, the dive attack) as players r
 - **Target**: game 26.3, on the series' pinned Sunrise revision (docs/SUNRISE-ISSUES.md).
 - **Mod id**: `vulture` (ids kept from before the series, so test worlds still load).
 - **Dependency** ✅: the library `creature` (`[dependencies] creature = "^0.3"` in `sunrise-mod.toml`). Entity
-  `vulture:vulture`, items `vulture:raw_vulture`, `vulture:cooked_vulture` (the saddle is vanilla's).
+  `vulture:vulture`, items `creature:raw_bird` (the library's bird meat), `creature:cooked_bird` (the saddle is vanilla's).
 - **Multiplayer** ✅: v1 = single player. LAN and the dedicated server come in v2 (for a LAN guest, their own client
   moves the mount, which needs its own work), but server logic is kept apart from rendering from the start.
 - **Languages** ✅: everything in the repository is in English; the game text is translated (`en_us`, `fr_fr`).
@@ -116,7 +117,7 @@ Variant names are simple colour names ✅, so players need not know the species.
 | Biomes ✅ | Desert, badlands, savanna; groups of 1–3 |
 | Wild flight | Slow circles high up, lands on high points |
 | Scavenger | Drawn to meat on the ground and recently dead mobs (~16 blocks) |
-| Drops ✅ | 0–2 **`minecraft:feather`** + 1–2 **raw vulture meat** (cookable, ordinary meat ✅) |
+| Drops ✅ | 0–2 **`minecraft:feather`** + 1–2 **raw bird meat** (cookable, ordinary meat ✅) |
 
 ## 5. Taming ✅
 
@@ -181,7 +182,7 @@ by **looking** where it should go ✅ and sets its height with **Space and sneak
 - The look's pitch does nothing (the camera is free): height is Space and sneak.
 - On the ground: a slow walk (W, A, D), **S backs it up** at less than half that pace ✅ (like a big flier stepping
   back), Space takes off, sneak gets off.
-- Sneak would get a rider off: in the air the dismount is cancelled (`entity_mount`, `ride.rs`'s `keep_seated`), so it
+- Sneak would get a rider off: in the air the dismount is cancelled (`entity_mount`, the library's `creature::ride::keep_seated`), so it
   descends instead.
 - ✅ Chests **do not weigh** on its flight. ✅ **No thermals.**
 - Starting numbers ✅, to balance in game (blocks per tick): cruise 0.55 × its speed stat (× 2 ridden), dive up to 1.0 (× 2 ridden), slowest 0.18 before a stall,
@@ -253,11 +254,15 @@ vulture.
 
 ## 8. Breeding ✅ (v1)
 
-> A candidate for the library: common/SPECS.md §6.3. The vulture gives birth to a live baby (no egg) ✅.
+> The library's breeding (common/SPECS.md §6.3) and eggs (§3.21). The vulture lays an egg, as the series' other birds
+> do ✅ (it bore a live baby until 2026-12-04; coded, not yet tried in game).
 
 - Two tamed vultures fed **rotten flesh** ✅ (scavengers…) go into breeding mode.
-- The baby is born tamed, with the same owner, and inherits stats (§2) (and its variant once there are variants, §3).
-- The baby is smaller, with a big head and a downy crown. It grows up in 20 min (faster when fed, with hearts), and can
+- One lays an **egg** (`vulture:vulture_egg`: cream, blotched rust), dropped beside it, carrying its owner and the
+  chick's stats (§2: the parents' mix); it hatches only in the incubator, best at **45** degrees ❓, in 10 minutes ❓
+  there. A wild vulture drops one as it dies, one time in 20 (the library's). The chick hatches tamed, with the same
+  owner, and inherits the stats (and its variant once there are variants, §3).
+- The chick is smaller, with a big head and a downy crown. It grows up in 20 min (faster when fed, with hearts), and can
   only be ridden once grown. It is seen growing: a chick for the first half, then a juvenile (the adult's shape, smaller)
   growing to full size ✅.
 - 5 min cooldown before the parents can breed again.

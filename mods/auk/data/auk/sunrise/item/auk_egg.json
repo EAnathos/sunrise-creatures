@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:paper",
+  "max_stack_size": 16,
+  "components": {
+    "minecraft:item_model": "auk:auk_egg",
+    "minecraft:item_name": {
+      "translate": "item.auk.auk_egg"
+    }
+  }
+}

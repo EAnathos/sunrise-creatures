@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "gecko:raw_gecko",
+          "name": "creature:raw_reptile",
           "modifier": [
             {
               "type": "minecraft:set_count",

@@ -11,8 +11,8 @@ a plane, with two chests and talons. **Requires** [Sunrise Creatures](https://pl
 Vultures live in deserts, badlands and savannas, where they soar in circles high up and land on the highest ground
 around. In creative: the spawn egg (creative tab "Sunrise Creatures") or `/summon vulture:vulture`.
 
-They are neutral: hit one and it dives at you from the air, with the vultures nearby. They drop feathers and meat (raw,
-or cooked when they burn). They also drop ordinary feathers.
+They are neutral: hit one and it dives at you from the air, with the vultures nearby. They drop ordinary feathers
+and bird meat (raw, or cooked when they burn); a wild one sometimes an egg.
 
 ## Taming
 
@@ -23,8 +23,9 @@ Its owner's right-click:
 
 - a **saddle** puts it on; then right-click to ride it;
 - a **chest** adds one (two at most, saddle needed);
-- raw meat heals it, or makes a baby grow faster;
-- rotten flesh makes two grown vultures want a baby, which takes after both parents;
+- raw meat heals it, or makes a chick grow faster;
+- rotten flesh puts two grown vultures in love: one lays an egg, which hatches in the Sunrise Creatures **incubator**
+  at the warmth it likes best, into a chick that takes after both parents;
 - anything else: sit or follow.
 
 **Sneak + right-click** opens its screen: the saddle, sit / follow, and the chests' slots. The library's **whistle** (G) also tells it to sit, wander about or follow you, one at a time or all of them.

@@ -1,4 +1,5 @@
-//! Flight (SPECS §6.1): the flight of the series' big fliers, the vulture's and the seagull's. Moved from the vulture.
+//! Flight (SPECS §6.1): the flight of the series' big fliers, the vulture's, the seagull's and the Aether-Maw's. Moved
+//! from the vulture.
 //!
 //! - `Flight`: the physics, flown like a plane. It always moves along its heading, turns towards the wanted heading
 //!   (banking, drawn by the mod's pose from the gap between its body and its head, which looks where it wants to go),
@@ -7,6 +8,8 @@
 //! - `Soar`: soaring on its own, as `Soaring` says: taking off now and then, climbing, circling, then gliding down onto
 //!   the highest perch near it.
 //! - `Follow`: following its friend (the library's `friend`) in flight, as `Following` says.
+//! - `Ridden`: the ridden flight, steered by its rider's look and keys (the library's `ride`), as `Riding` says. Moved
+//!   from the vulture for the Aether-Maw.
 //!
 //! Everything runs from the server tick (the library's `body`), which writes back the velocity, heading and pitch set.
 
@@ -142,6 +145,24 @@ impl Flight {
             sounds::queue(m.id, wings.flap, 0.6, pitch);
         }
         set_flapping(m.id, true);
+    }
+
+    /// Flying towards `at` (its feet's place), for one tick: heading for it, climbing or diving to its height, beating
+    /// its wings when below it or slow, braking as it comes near fast. Moved from the seagull for the Aether-Maw.
+    pub fn fly_to(&mut self, m: &mut Body, at: [f64; 3], wings: &Wings) {
+        let (dx, dz) = (at[0] - m.position.x, at[2] - m.position.z);
+        let below = at[1] - m.position.y;
+        let across = dx.hypot(dz).max(0.5);
+        let pitch = (-below).atan2(across).to_degrees().clamp(-45.0, 60.0) as f32;
+        let controls = Controls {
+            yaw: heading_of(dx, dz),
+            pitch,
+            flap: below > -1.0 || self.speed < wings.cruise * 0.6,
+            brake: across < 4.0 && self.speed > wings.cruise,
+            boost: m.on_ground || m.in_water,
+            ridden: false,
+        };
+        self.tick(m, &controls, wings);
     }
 
     /// One tick in the air (or taking off): sets its heading, pitch and velocity.
@@ -692,6 +713,165 @@ impl Behaviour for Follow {
             }
         };
         self.flight.tick(m, &controls, self.wings);
+    }
+}
+
+/// How a ridden flier answers its rider (SPECS §6.1): on the ground it walks at `walk` blocks a tick where they look
+/// (backing up at `back` of it); in the air Space climbs at `climb` degrees and sneak descends at `descend`, A and D
+/// set its wanted heading `steer` degrees to that side of the look; held still in the air, S backs it up, a little
+/// faster each tick up to `air_back` blocks a tick (0: it only brakes, the vulture). What the special ability key does
+/// (`ability`), what its mod does every ridden tick (`each`) and as the ride ends (`off`): the vulture's talons.
+pub struct Riding {
+    pub walk: f64,
+    pub back: f64,
+    pub climb: f32,
+    pub descend: f32,
+    pub steer: f32,
+    pub air_back: f64,
+    pub ability: fn(&Body, &World<'_>),
+    pub each: fn(&Body),
+    pub off: fn(u32),
+}
+
+impl Riding {
+    /// Its neutral values, for a mod's literal to end with (`..Riding::DEFAULT`): the vulture's.
+    pub const DEFAULT: Riding = Riding {
+        walk: 0.1,
+        back: 0.4,
+        climb: 35.0,
+        descend: 35.0,
+        steer: 45.0,
+        air_back: 0.0,
+        ability: |_, _| {},
+        each: |_| {},
+        off: |_| {},
+    };
+}
+
+/// Ridden flight (SPECS §6.1): the rider's look turns it and the keys steer its `Flight`. W flaps up to the cruising
+/// speed (twice its own, `Controls::ridden`), S brakes (and, stopped, backs it up, as `Riding::air_back` says), A / D
+/// steer to a side, Space climbs with strong flaps (and takes off from the ground), sneak descends (getting off only on
+/// the ground: `crate::ride::keep_seated`); on the ground it walks, and S backs it up slowly.
+pub struct Ridden {
+    how: &'static Riding,
+    wings: &'static Wings,
+    flight: Flight,
+    /// Its speed backing up in the air (blocks a tick).
+    backing: f64,
+    on: bool,
+}
+
+impl std::fmt::Debug for Ridden {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Ridden").field("on", &self.on).finish()
+    }
+}
+
+impl Ridden {
+    pub fn new(how: &'static Riding, wings: &'static Wings) -> Self {
+        Self {
+            how,
+            wings,
+            flight: Flight::default(),
+            backing: 0.0,
+            on: false,
+        }
+    }
+}
+
+/// Backing up in the air: what each tick of S adds to its speed back (blocks a tick), and how fast it climbs or sinks
+/// meanwhile (Space, sneak).
+const BACK_GAIN: f64 = 0.004;
+const BACK_LIFT: f64 = 0.12;
+
+impl Behaviour for Ridden {
+    fn can_use(&mut self, m: &mut Body, _: &World<'_>) -> bool {
+        let on = crate::ride::of(m.id).is_some();
+        if on && !self.on {
+            self.flight = Flight::default();
+            m.body_yaw = m.yaw;
+        }
+        self.on = on;
+        on
+    }
+    fn stop(&mut self, m: &mut Body, _: &World<'_>) {
+        self.on = false;
+        self.flight.land(m);
+        (self.how.off)(m.id);
+    }
+    fn tick(&mut self, m: &mut Body, cx: &World<'_>) {
+        let Some(r) = crate::ride::of(m.id) else {
+            return;
+        };
+        if m.on_ground && !r.jumping {
+            // On the ground: a slow walk where the rider looks, backing up slower still.
+            self.flight.land(m);
+            m.yaw = r.yaw;
+            m.body_yaw = r.yaw;
+            m.head_yaw = r.yaw;
+            let (s, c) = f64::from(r.yaw).to_radians().sin_cos();
+            let (fwd, strafe) = (f64::from(r.forward), f64::from(r.strafe));
+            let fwd = if fwd < 0.0 { fwd * self.how.back } else { fwd };
+            m.velocity.x = (strafe * c - fwd * s) * self.how.walk;
+            m.velocity.z = (fwd * c + strafe * s) * self.how.walk;
+            return;
+        }
+        // Held still in the air, S backs it up, a little faster each tick: level, facing the look, Space and sneak
+        // lifting and lowering it.
+        let backing = r.forward < 0.0 && self.how.air_back > 0.0 && (self.backing > 0.0 || self.flight.speed < STALL);
+        if backing {
+            self.backing = (self.backing + BACK_GAIN).min(self.how.air_back);
+            self.flight.speed = 0.0;
+            self.flight.pitch += (0.0 - self.flight.pitch).clamp(-PITCH_RATE, PITCH_RATE);
+            m.pitch = self.flight.pitch;
+            m.no_gravity = true;
+            let gap = wrap(r.yaw - m.yaw);
+            m.yaw += gap.clamp(-MAX_TURN, MAX_TURN);
+            m.body_yaw = m.yaw;
+            m.head_yaw = m.yaw;
+            let (s, c) = f64::from(m.yaw).to_radians().sin_cos();
+            m.velocity.x = s * self.backing;
+            m.velocity.z = -c * self.backing;
+            m.velocity.y = if r.jumping {
+                BACK_LIFT
+            } else if r.descend {
+                -BACK_LIFT
+            } else {
+                0.0
+            };
+            set_flapping(m.id, true);
+            if m.age % 8 == 0 {
+                sounds::queue(m.id, self.wings.flap, 0.6, 0.9 + m.random.next_float() * 0.2);
+            }
+            if crate::ride::ability(r.player) {
+                (self.how.ability)(&*m, cx);
+            }
+            (self.how.each)(&*m);
+            return;
+        }
+        self.backing = 0.0;
+        // Space climbs, sneak descends, nothing keeps it level; the look only turns it.
+        let pitch = if r.jumping {
+            -self.how.climb
+        } else if r.descend {
+            self.how.descend
+        } else {
+            0.0
+        };
+        // A (a positive strafe) turns it left, towards a lower yaw.
+        let controls = Controls {
+            yaw: r.yaw - r.strafe.clamp(-1.0, 1.0) * self.how.steer,
+            pitch,
+            flap: r.forward > 0.0,
+            brake: r.forward < 0.0,
+            boost: r.jumping,
+            ridden: true,
+        };
+        self.flight.tick(m, &controls, self.wings);
+        if crate::ride::ability(r.player) {
+            (self.how.ability)(&*m, cx);
+        }
+        (self.how.each)(&*m);
     }
 }
 

@@ -6,16 +6,11 @@
   "subtitles.entity.vulture.flap": "Un vautour bat des ailes",
   "subtitles.entity.vulture.eat": "Un vautour mange",
   "item.vulture.vulture_spawn_egg": "Œuf d'apparition de vautour",
-  "item.vulture.raw_vulture": "Vautour cru",
-  "item.vulture.cooked_vulture": "Vautour cuit",
   "container.vulture.vulture": "Vautour",
   "message.vulture.not_tamed": "Ce vautour n'est pas apprivoisé : lance-lui du poulet cru",
   "message.vulture.not_yours": "Ce vautour appartient à quelqu'un d'autre",
   "bestiary.vulture.vulture.tame": "Nourriture",
   "bestiary.vulture.vulture.breed": "Reproduction",
-  "bestiary.vulture.item.raw_vulture.use": "Nourriture, comme le poulet cru : peut donner faim",
-  "bestiary.vulture.item.cooked_vulture.burnt": "Lâchée par un vautour qui brûle",
-  "bestiary.vulture.item.cooked_vulture.use": "Nourriture, comme le poulet cuit",
   "container.vulture.saddle": "Selle",
   "container.vulture.saddle_off": "Clic : l'enlever (ses coffres d'abord)",
   "container.vulture.sitting": "Reste assis ici",
@@ -24,5 +19,7 @@
   "container.vulture.wandering": "Se promène ici",
   "container.vulture.to_sit": "Clic : s'asseoir ici",
   "container.vulture.chest": "Coffre",
-  "container.vulture.take_off": "Clic : l'enlever"
+  "container.vulture.take_off": "Clic : l'enlever",
+  "item.vulture.vulture_egg": "Œuf de vautour",
+  "bestiary.vulture.item.vulture_egg.use": "Éclot dans une couveuse, au mieux vers 45 degrés : un poussin de vautour, ton ami s'il a été pondu par les tiens, avec les qualités de ses parents"
 }

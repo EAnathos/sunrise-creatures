@@ -37,6 +37,13 @@ pub struct Breeding {
     /// hatch (ticks).
     pub lays: Option<&'static str>,
     pub hatch: i32,
+    /// The egg item a breeding pair drops beside the mother instead of bearing a baby (the birds': `auk:auk_egg`),
+    /// carrying its owner and stats (`egg_stack`), to hatch in the incubator; a wild one may drop one as it dies
+    /// (`wild_egg`).
+    pub egg: Option<&'static str>,
+    /// Whether two of its kind may pair (by entity id), for a kind of two sexes (the blackbird's male and female);
+    /// none, any two may.
+    pub pairs: Option<fn(u32, u32) -> bool>,
 }
 
 impl Breeding {
@@ -53,6 +60,8 @@ impl Breeding {
         stats: None,
         lays: None,
         hatch: 24_000,
+        egg: None,
+        pairs: None,
     };
 }
 
@@ -217,6 +226,13 @@ pub fn births(host: &mut dyn ServerHost, dimension: &str, how: &Breeding) -> Vec
     };
     let mut born = Vec::new();
     for b in births {
+        // A layer of egg items: the egg drops beside the mother.
+        if let Some(item) = b.how.egg {
+            if let (Some(level), Some(stack)) = (host.level(dimension), egg_stack(&*host, item, b.owner, b.stats)) {
+                crate::hand::drop_stack(host, level, [b.at[0], b.at[1] + 0.3, b.at[2]], stack);
+            }
+            continue;
+        }
         let kind = b.how.lays.unwrap_or(b.how.kind);
         let wait = if b.how.lays.is_some() { b.how.hatch } else { b.how.young };
         if let Some(id) = bring(host, dimension, kind, b.at, wait, b.owner, b.stats) {
@@ -261,15 +277,132 @@ pub fn lay(
     bring(host, dimension, how.lays?, at, how.hatch, owner, None)
 }
 
-/// A young one of `how.kind` at `at`, befriended to `owner`: an egg hatched in the incubator (`incubator`). Its id.
+/// A young one of `how.kind` at `at`, befriended to `owner`, with `stats`: an egg hatched in the incubator
+/// (`incubator`). Its id.
 pub fn born(
     host: &mut dyn ServerHost,
     dimension: &str,
     how: &Breeding,
     at: [f64; 3],
     owner: Option<u128>,
+    stats: Option<crate::stats::Stats>,
 ) -> Option<u32> {
-    bring(host, dimension, how.kind, at, how.young, owner, None)
+    bring(host, dimension, how.kind, at, how.young, owner, stats)
+}
+
+/// Egg item `item` carrying its owner and its chick's stats, in its item data (`minecraft:custom_data`:
+/// `creature: {friend, health, pace}`, as a glass jar's): a laid egg's (its parents' friend), or a wild one's (none).
+pub fn egg_stack(
+    host: &dyn mod_api::Host,
+    item: &str,
+    owner: Option<u128>,
+    stats: Option<crate::stats::Stats>,
+) -> Option<mod_api::ItemStack> {
+    let mut data = Vec::new();
+    if let Some(owner) = owner {
+        let f = crate::friend::ints(owner);
+        data.push(format!("friend:[I;{},{},{},{}]", f[0], f[1], f[2], f[3]));
+    }
+    if let Some(s) = stats {
+        data.push(format!("health:{}f,pace:{}f", s.health, s.pace));
+    }
+    let components = if data.is_empty() {
+        String::new()
+    } else {
+        format!(
+            ",components:{{\"minecraft:custom_data\":{{{}:{{{}}}}}}}",
+            crate::jar::DATA,
+            data.join(",")
+        )
+    };
+    host.item_from_snbt(&format!("{{id:{},count:1{components}}}", crate::jar::quoted(item)))
+}
+
+/// What an egg item carries (`egg_stack`): its owner and its chick's stats.
+pub fn egg_contents(stack: &mod_api::ItemStack) -> (Option<[i32; 4]>, Option<crate::stats::Stats>) {
+    let data = stack
+        .components()
+        .and_then(|c| match c.as_nbt().get(&"minecraft:custom_data".into()) {
+            Some(Tag::Compound(custom)) => match custom.get(&crate::jar::DATA.into()) {
+                Some(Tag::Compound(d)) => Some(d.clone()),
+                _ => None,
+            },
+            _ => None,
+        });
+    let Some(d) = data else {
+        return (None, None);
+    };
+    let friend = match d.get(&"friend".into()) {
+        Some(Tag::IntArray(a)) if a.len() == 4 => Some([a[0], a[1], a[2], a[3]]),
+        _ => None,
+    };
+    let float = |k: &str| match d.get(&k.into()) {
+        Some(Tag::Float(bits)) => Some(f32::from_bits(*bits)),
+        _ => None,
+    };
+    let stats = float("health")
+        .zip(float("pace"))
+        .map(|(health, pace)| crate::stats::Stats { health, pace });
+    (friend, stats)
+}
+
+/// From a mod's `entity_interact`, on the server: its friend's right-click with one of `foods` (its love food) feeds
+/// creature `entity` (of a kind breeding as `how`): a grown one falls in love (`fall_in_love`), a young one grows faster
+/// (`feed_young`); one of the food is used up (not in creative), hearts show. Whether it ate (else the click goes on to
+/// the friend's sit or follow, `friend::right_click`).
+pub fn feed(
+    host: &mut dyn ServerHost,
+    event: &mod_api::EntityInteractEvent<'_>,
+    how: &Breeding,
+    foods: &[&str],
+) -> bool {
+    let Some(stack) = event.stack.filter(|s| s.count() > 0) else {
+        return false;
+    };
+    if !foods.contains(&crate::hand::id(&*host, stack).as_str()) {
+        return false;
+    }
+    let (Some(player), Ok(id)) = (host.players().acting_player(), u32::try_from(event.entity)) else {
+        return false;
+    };
+    if !crate::friend::of(id).is_some_and(|f| f.is(player.uuid())) {
+        return false;
+    }
+    if !(fall_in_love(id, how) || feed_young(id, how)) {
+        return false;
+    }
+    crate::hand::use_one(host, player, event.hand);
+    if let Some((level, at)) = crate::mob::place(&*host, id, 0.6) {
+        crate::particles::puff(host, level, "minecraft:heart", at, 0.3, 4);
+    }
+    true
+}
+
+/// A wild one's egg (common/SPECS.md §3.21): one chance in this many, as it dies, that it drops one.
+const WILD_EGG: u32 = 20;
+
+/// From a mod's `living_death`, for a creature of a kind that lays egg items (`how.egg`): a wild, grown one drops an egg
+/// with no owner, one time in `WILD_EGG`.
+pub fn wild_egg(host: &mut dyn ServerHost, id: u32, how: &Breeding) {
+    let Some(item) = how.egg else {
+        return;
+    };
+    if crate::friend::of(id).is_some() || is_young(id) {
+        return;
+    }
+    let Some(e) = host.entity(id) else {
+        return;
+    };
+    let roll = (e.tick_count(&*host).unwrap_or(0) as u32 ^ id.wrapping_mul(0x9E37_79B9)).wrapping_mul(0x85EB_CA6B);
+    if !(roll >> 16).is_multiple_of(WILD_EGG) {
+        return;
+    }
+    let (Some(at), Some(level)) = (e.position(&*host), e.level(&*host)) else {
+        return;
+    };
+    if let Some(stack) = egg_stack(&*host, item, None, None) {
+        crate::hand::drop_stack(host, level, [at[0], at[1] + 0.3, at[2]], stack);
+    }
 }
 
 /// Egg `egg`, due (its `tick` said `Grew::Up`), hatches: a young one of `how.kind` where it was, befriended to its owner,
@@ -284,17 +417,41 @@ pub fn hatch(host: &mut dyn ServerHost, dimension: &str, how: &Breeding, egg: u3
     bring(host, dimension, how.kind, at, how.young, owner, stats)
 }
 
-/// Breeding (`Breeding`): grown, tamed and in love, it walks to the nearest other of its kind in love and tamed;
-/// close, the one with the smaller id brings a baby, and both wait.
-#[derive(Debug)]
+/// Breeding (`Breeding`): grown, tamed and in love, it walks to the nearest other of its kind in love and tamed (or
+/// flies, one that never lands: `flying`); close, the one with the smaller id brings a baby, and both wait.
 pub struct Mate {
     how: &'static Breeding,
     partner: Option<u32>,
+    /// A flier's wings (the Aether-Maw's): it flies to its partner and hovers by it rather than walk.
+    wings: Option<&'static crate::flight::Wings>,
+    flight: crate::flight::Flight,
+}
+
+impl std::fmt::Debug for Mate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Mate")
+            .field("partner", &self.partner)
+            .field("flying", &self.wings.is_some())
+            .finish()
+    }
 }
 
 impl Mate {
     pub fn new(how: &'static Breeding) -> Mate {
-        Mate { how, partner: None }
+        Mate {
+            how,
+            partner: None,
+            wings: None,
+            flight: crate::flight::Flight::default(),
+        }
+    }
+
+    /// A flier's breeding (one that never lands, the Aether-Maw): it flies to its partner on `wings`, and hovers by it.
+    pub fn flying(how: &'static Breeding, wings: &'static crate::flight::Wings) -> Mate {
+        Mate {
+            wings: Some(wings),
+            ..Mate::new(how)
+        }
     }
 
     /// The nearest other of its kind, in love and tamed.
@@ -309,6 +466,7 @@ impl Mate {
             .into_iter()
             .filter(|e| e.id() != m.id && e.kind(host).is_some_and(|k| k.id(host) == self.how.kind))
             .filter(|e| in_love(e.id()) && crate::friend::of(e.id()).is_some())
+            .filter(|e| self.how.pairs.is_none_or(|pairs| pairs(m.id, e.id())))
             .filter_map(|e| Some((e.id(), e.position(host)?)))
             .map(|(id, at)| (id, (at[0] - x).powi(2) + (at[2] - z).powi(2)))
             .min_by(|a, b| a.1.total_cmp(&b.1))
@@ -331,6 +489,9 @@ impl Behaviour for Mate {
     fn stop(&mut self, m: &mut Body, _: &World<'_>) {
         self.partner = None;
         m.stop_walking = true;
+        if self.wings.is_some() {
+            self.flight.land(m);
+        }
     }
     fn tick(&mut self, m: &mut Body, cx: &World<'_>) {
         let Some(partner) = self.partner else {
@@ -342,8 +503,23 @@ impl Behaviour for Mate {
         };
         m.look_at = Some(at);
         let d2 = (at[0] - m.position.x).powi(2) + (at[2] - m.position.z).powi(2);
-        if d2 > self.how.near * self.how.near {
+        if let Some(wings) = self.wings {
+            let yaw = crate::flight::heading_of(at[0] - m.position.x, at[2] - m.position.z);
+            if d2 > (self.how.near * 3.0).powi(2) {
+                self.flight.fly_to(m, at, wings);
+            } else {
+                // Beside it, on its own side, rather than into it.
+                let (dx, dz) = (m.position.x - at[0], m.position.z - at[2]);
+                let n = dx.hypot(dz).max(0.01);
+                let k = self.how.near * 0.8;
+                self.flight
+                    .hover(m, [at[0] + dx / n * k, at[1], at[2] + dz / n * k], yaw, wings);
+            }
+        } else if d2 > self.how.near * self.how.near {
             m.walk_to = Some((at, self.how.pace));
+            return;
+        }
+        if d2 > self.how.near * self.how.near {
             return;
         }
         // Both see each other close; the one with the smaller id brings the baby, both wait.

@@ -16,14 +16,16 @@ points), sitting where told, and its egg hatching in the incubator. The rest of 
 breeding) is not yet tried.
 
 - **The gecko model** (`sources/models/gecko.bbmodel`; [front](../../docs/models/gecko-gecko-front.png) and
-  [back](../../docs/models/gecko-gecko-back.png) previews): a low-bodied lizard with an elongated, flattened torso, a
-  broad head and a forward-projecting snout with a separate lower jaw and a dark mouth line, prominent golden eye
-  surrounds with vertical dark pupils, four splayed legs with distinct toes and a long tapering tail. It faces `+z`.
-  Its groups: `body`, `belly`, `head` (`eye_left`, `eye_right`, `jaw`, `tongue` with `tongue_tip`), `tail`,
-  `front_left`, `front_right`, `hind_left`, `hind_right`. Its 64 × 64 texture: a green coat, darker mottling, a pale
-  underside, a pink patch for the tongue. Approved but for the tongue, added for the lick: a base and a tip, folded
-  back into the mouth at rest (hidden), turned out over the snout's tip and back along it to the eye's front for the
-  lick (`src/lib.rs`, `TONGUE`, `TONGUE_TIP`).
+  [back](../../docs/models/gecko-gecko-back.png) previews): a low-bodied lizard with a slender neck, an elongated,
+  stepped torso, a broad wedge-shaped head and a tapered snout with nostrils, a separate cream lower jaw and a dark
+  mouth line, large golden eyes with vertical dark pupils and white glints, four splayed legs ending in climbing pads
+  with four fanned toes each, and a chubby four-segment tail curving gently upward. It faces `+z`. Its main groups:
+  `body` (`belly`), `head` (`eye_left`, `eye_right`, `jaw`, `tongue` with `tongue_tip`), `tail` (`tail_seg2` to
+  `tail_seg4`), `front_left`, `front_right`, `hind_left`, `hind_right` (with upper-leg, pad and toe subgroups). Its
+  64 × 64 texture: a bright lime-green coat with mossy spots and warm golden-amber bands across the back and tail, a
+  pale cream underside (also used by `EGG_MODEL`), pale climbing toes, and a pink patch for the tongue. The tongue
+  (base and tip) stays folded back into the mouth at rest and turns out over the snout's tip and back to the eye's
+  front for the lick (`src/lib.rs`, `TONGUE`, `TONGUE_TIP`).
 - **Coded** (`src/lib.rs`, `src/life.rs`): the gecko and its egg (an entity drawn as a small pale egg), their items,
   drops and recipes; spawning at night on rock, logs and sand in the warm biomes; its crawl over tops, up walls and
   across ceilings, drawn turned onto them (the library's wall climber); day and night; hunting the series'
@@ -32,8 +34,8 @@ breeding) is not yet tried.
   hatching after a day into a young one at half size, growing up (faster fed a spider eye), dropping nothing young;
   the guide's page and its four facts. Its sounds: a chirp (a tokay's call higher, barking geckos' clicks), hurt and
   death (a tiny crocodile's chirps), from CC0 recordings.
-- **Stand-ins**: its raw and cooked gecko icons are the seagull's, to be drawn (the spawn egg and the egg item are its
-  own).
+- **Its items' pictures** are its own: its spawn egg and its egg (its former lizard meat's, a tail-shaped piece, are now
+  the library's reptile meat's).
 
 Next: try it in game (§5).
 
@@ -113,9 +115,10 @@ Next: try it in game (§5).
   dropped beside the mother when laid ❓, hatching only in an incubator ✅; the egg on the ground (its entity, its
   placing) goes then.
 - **Young**: half size, growing to full size over 20 minutes (24 000 ticks); a spider eye from its friend speeds it up.
-- **Drops**: 0 to 1 raw gecko (2 hunger, as raw chicken; cooked gecko when it burns or with a smelting weapon, 6
+- **Drops**: 0 to 1 raw reptile meat (`creature:raw_reptile`, the library's, shared with the Crocodile: 2 hunger, as raw chicken;
+  cooked reptile meat, `creature:cooked_reptile`, when it burns or with a smelting weapon, 6
   hunger), increased by Looting; a 1 in 8 chance of a gecko egg (wild ones, and grown friends; to come: wild ones
-  only, 1 in 20 ❓, the library's rule). A young one drops nothing. Raw gecko cooks in a furnace, a smoker or on a campfire.
+  only, 1 in 20 ❓, the library's rule). A young one drops nothing. Raw reptile meat cooks in a furnace, a smoker or on a campfire.
 - No glass jar: it is too big for one.
 
 ## 4. Bestiary ✅
@@ -127,7 +130,7 @@ Its page in the library's bestiary (§7): the biomes where a wild one was met, i
 - `Friend`: befriended one with a spider eye.
 - `Hatch`: saw an egg hatch.
 
-**Items tab**: raw and cooked gecko, the gecko egg.
+**Items tab**: the gecko egg (the reptile meat's pages are the library's).
 
 ## 5. In-game validation
 

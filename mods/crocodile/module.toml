@@ -1,0 +1,11 @@
+# Crocodile's description for the repository's tools (docs/ARCHITECTURE.md); not shipped in the mod.
+id = "crocodile"
+name = "Crocodile"
+status = "in progress"
+# Its items in the series' creative tab, in order.
+creative = [
+  "crocodile:crocodile_spawn_egg",
+  "crocodile:crocodile_egg",
+]
+# Its Rust is built on Sunrise's mod_api.
+ported = true

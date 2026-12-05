@@ -12,7 +12,8 @@ giant of the mountains that hurls boulders, and whose eye is a rare crafting mat
 Done and tested in game (single player), including the blocks its blows break and damage balance.
 
 - **The cyclops** (`cyclops:cyclops`, spawn egg): a copy of the wandering trader, 4 blocks tall (box 1.8 × 4), 110
-  health, blue, one big eye, tusks, a hide loincloth and a wooden club (`assets/models/cyclops.bbmodel`).
+  health, weathered sandstone-tan skin, one big recessed eye, underbite tusks, a diagonal leather shoulder strap, a
+  ragged fur loincloth and a spiked wooden club (`sources/models/cyclops.bbmodel`).
 - **Hostile** (§2): it goes for a player it sees within 16 blocks, and for whoever hurts it or one of its sheep. In
   reach (its target's feet less than 6 blocks above its own), it raises its club over its head and brings it down (12 damage, a strong push); out of reach (7 to 24
   blocks), it lifts a **boulder** over its head and hurls it on an arc (`cyclops:boulder`, 10 damage, a push; it
@@ -45,8 +46,9 @@ No known outstanding implementation or in-game check; revisit balance if player 
 
 ## 2. The cyclops ✅
 
-- A **giant**, **4 blocks tall** ✅ (hitbox 1.8 × 4 ✅): **blue skin** ✅, a **single huge eye** ✅ in the middle of its
-  brow, a heavy jaw with tusks, a loincloth of hide, a **wooden club** ✅.
+- A **giant**, **4 blocks tall** ✅ (hitbox 1.8 × 4 ✅): **weathered sandstone-tan skin** ✅, a **single huge eye** ✅
+  recessed beneath a heavy brow, a heavy underbite jaw with tusks, a diagonal leather shoulder strap and a ragged
+  fur loincloth, and a **spiked wooden club** ✅.
 - **Hostile** ✅: it goes for a player it sees within ~16 blocks, and for whoever hurts it or one of its sheep ✅ (a
   shepherd, as Polyphemus). Slow, heavy steps ✅.
 - **Attacks** ✅:

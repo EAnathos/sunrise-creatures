@@ -35,17 +35,17 @@ to go through.
 - **Sounds** (`sources/sounds.toml`, CC0 freesound recordings): seven phrases of a blackbird's song (nigelcoop), sung one
   after another in each bird's own voice, a little higher or lower; its call, alarm, hurt and death cut from a
   blackbird's alarm "chinks" (Sadiquecat); its wings the vulture's recording, much higher.
-- **Stand-ins**: its raw and cooked blackbird icons are the toucan's, to be drawn (the spawn egg is its own: black,
+- **Stand-ins**: its raw and cooked bird meat icons are the toucan's, to be drawn (the spawn egg is its own: black,
   with the male's orange-yellow spots).
 
 Next: the rest of §8 in game, then its meat icons.
 
-Planned: breeding, laying eggs that hatch in the library's incubator (§6).
+Coded, not yet tried in game: breeding, laying eggs that hatch in the library's incubator (§6).
 
 ## 1. Technical context
 
 - **Mod id**: `blackbirds` ✅. Entity `blackbirds:blackbird` ✅, spawn egg `blackbirds:blackbird_spawn_egg` ✅.
-- **Items**: `blackbirds:raw_blackbird` ✅, `blackbirds:cooked_blackbird` ✅. Blackbirds drop vanilla feathers.
+- **Items**: `creature:raw_bird` (the library's bird meat) ✅, `creature:cooked_bird` ✅. Blackbirds drop vanilla feathers.
 - **Dependency**: the series' library `creature` ([common/SPECS.md](../../common/SPECS.md)). No hard dependency on
   Worms (`mods/worms/SPECS.md`): earthworm hunting is optional via `creature::prey::add_hunter` (`common/SPECS.md` §3.7).
 - **Rule of two** (`docs/ARCHITECTURE.md` §3):
@@ -99,8 +99,8 @@ Planned: breeding, laying eggs that hatch in the library's incubator (§6).
 ## 4. Drops and items ✅
 
 - **Feathers**: drops 0 to 2 `minecraft:feather` (increased by Looting).
-- **Meat** (`blackbirds:raw_blackbird`, `blackbirds:cooked_blackbird`): drops 1 raw blackbird (2 hunger with a chance
-  of Hunger), replaced by cooked blackbird (6 hunger) if it burns or is killed with a smelting weapon, increased by
+- **Meat** (`creature:raw_bird`, `creature:cooked_bird`): drops 1 raw bird meat (2 hunger with a chance
+  of Hunger), replaced by cooked bird meat (6 hunger) if it burns or is killed with a smelting weapon, increased by
   Looting, matching Vulture, Seagulls, Toucan and Mice.
 
 ## 5. Bestiary ✅
@@ -108,19 +108,20 @@ Planned: breeding, laying eggs that hatch in the library's incubator (§6).
 Uses `creature::bestiary` (`common/SPECS.md` §7):
 
 - Records the biomes where a wild blackbird was met, its rarity (`common`), and both male and female morphs.
-- **Items tab**: lists `blackbirds:raw_blackbird` and `blackbirds:cooked_blackbird`.
+- **Items tab**: lists `creature:raw_bird` and `creature:cooked_bird`.
 - **Facts**:
   - `Song`: heard a blackbird sing at dawn or dusk.
   - `Worm`: saw a blackbird catch a wild earthworm (when Worms is installed).
   - `Befriend`: befriended a blackbird with sweet berries.
 
-## 6. Breeding ✅ (planned: not yet coded)
+## 6. Breeding ✅ (coded, not yet tried in game)
 
 Blackbirds breed as the series' egg layers do, laying an egg that hatches in the library's **incubator**
 ([common/SPECS.md](../../common/SPECS.md) §3.21):
 
 - **In love** ✅: only two **befriended** blackbirds, fed sweet berries by their friend (right-click), fall in love, go
-  to each other, and one lays an **egg**; both then wait 5 minutes. Two wild ones never breed ✅.
+  to each other, and one lays an **egg**; both then wait 5 minutes. **A male and a female** ✅: two males or two females
+  never pair (`Breeding::pairs`, the library's: their looks differ). Two wild ones never breed ✅.
 - **A wild one's egg** ✅: a wild blackbird has a low chance to drop an egg when it dies (the library's, 1 in 20 ❓).
 - **The egg** ✅ (`blackbirds:blackbird_egg`): an item carrying its owner (the parents' friend; none for a wild one's)
   and the stats its chick inherits; dropped beside the mother when laid ❓. It hatches only in an incubator ✅, fastest at
@@ -159,7 +160,7 @@ Once implemented, test in a survival world with `creature` and `blackbirds` enab
   warm brown female with a paler speckled breast and horn-brown beak (§2).
 - ~~Q2: Health and biomes?~~ 6 HP (3 hearts), spawning in forest, birch forest, flower forest, plains, meadow, taiga
   and cherry grove (§2).
-- ~~Q3: Meat drops?~~ Yes: 0 to 2 feathers and 1 raw blackbird (cooked if burned), matching Toucan, Seagulls and Mice
+- ~~Q3: Meat drops?~~ Yes: 0 to 2 feathers and 1 raw bird meat (cooked if burned), matching Toucan, Seagulls and Mice
   (§4).
 - ~~Q4: Befriending?~~ Yes: thrown `minecraft:sweet_berries` (1 in 4 chance), stay/follow and singing near its friend
   (§3).

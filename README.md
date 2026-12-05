@@ -122,7 +122,12 @@ the "Sunrise Creatures" creative tab, where all the series' items are.
 <details>
 <summary><b>Planned</b></summary>
 
+- Insects:
+  - [Praying Mantis](mods/mantis/README.md): a green praying mantis of the grasslands and a pink orchid mantis of the
+    jungle that passes for a flower; they sway, then snap up insects; catch one in a jar or befriend it.
 - Mammals:
+  - [Snow Leopard](mods/snow_leopard/README.md) (in progress): an elusive big cat of the snowy peaks that stalks and
+    pounces; win its trust with raw mutton, and two friends have a cub.
   - [Mice](mods/mice/README.md): small, peaceful field mice with no capture, taming, feeding or breeding in v1; cats hunt
     them, and they drop mouse meat.
   - [Zebra](mods/zebra/README.md): a savanna zebra that tames, breeds and rides like a horse, but runs faster and jumps
@@ -130,8 +135,12 @@ the "Sunrise Creatures" creative tab, where all the series' items are.
 - Reptiles:
   - [Gecko](mods/gecko/README.md) (in progress): a small green gecko of warm lands that climbs walls and ceilings at
     night and hunts insects; befriend one with a spider eye, and a pair lays eggs that hatch.
+  - [Crocodile](mods/crocodile/README.md) (in progress): a heavy, armoured crocodile of swamps, rivers and warm jungles
+    that floats low in the water, hisses a warning and bites; only a chick hatched from its egg becomes your friend.
 - Special creatures:
-  - [Living Flowers](mods/living_flowers/README.md): every small and tall vanilla flower come alive, to ambush you or
+  - [Aether-Maw](mods/aether_maw/README.md) (in progress): a great serpent of the End that never lands, gliding on
+    ribbon fins and eating the chorus fruit; befriend it with chorus fruit, saddle it and fly it.
+  - [Living Flowers](mods/living_flowers/README.md) (in progress): every small and tall vanilla flower come alive, to ambush you or
     guard you.
 
 </details>

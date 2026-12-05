@@ -5,7 +5,7 @@ status = "playable"
 # The shared creative tab's button: the creature guide book (common/SPECS.md §3.3).
 icon = "creature:guide"
 # The library's own items, first in the shared tab.
-creative = ["creature:guide", "creature:glass_jar", "creature:incubator"]
+creative = ["creature:guide", "creature:glass_jar", "creature:incubator", "creature:raw_bird", "creature:cooked_bird", "creature:raw_reptile", "creature:cooked_reptile"]
 # Its Rust is built on Sunrise's mod_api.
 ported = true
 

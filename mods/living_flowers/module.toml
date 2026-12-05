@@ -1,6 +1,8 @@
 # Living Flowers's description for the repository's tools (docs/ARCHITECTURE.md); not shipped in the mod.
 id = "living_flowers"
 name = "Living Flowers"
-status = "planned"
-# Its items in the series' creative tab, in order (none until implementation starts).
-creative = []
+status = "in progress"
+# Its items in the series' creative tab, in order.
+creative = ["living_flowers:living_flower_spawn_egg"]
+# Its Rust is built on Sunrise's mod_api.
+ported = true

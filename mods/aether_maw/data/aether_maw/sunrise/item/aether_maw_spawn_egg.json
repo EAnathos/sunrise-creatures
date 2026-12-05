@@ -1,0 +1,9 @@
+{
+  "template": "minecraft:wandering_trader_spawn_egg",
+  "components": {
+    "minecraft:item_model": "aether_maw:aether_maw_spawn_egg",
+    "minecraft:item_name": {
+      "translate": "item.aether_maw.aether_maw_spawn_egg"
+    }
+  }
+}

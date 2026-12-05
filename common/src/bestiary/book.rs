@@ -118,7 +118,9 @@ fn with_book<R>(f: impl FnOnce(&mut Book) -> R) -> R {
     r
 }
 
-/// The morphs `entry` met, sorted by colour, then pattern, then pattern colour (the scheme's order).
+/// The morphs `entry` met, sorted by colour, then pattern, then pattern colour (the scheme's order). Patterns that are
+/// kinds of their own (a swatch each: the living flowers, the scorpions) are sorted by their swatch's colour
+/// (`colour_order`), so the swatches run as a rainbow.
 fn sorted_morphs(sp: &Species, entry: &Entry) -> Vec<Look> {
     let Some(scheme) = sp.scheme else {
         return Vec::new();
@@ -128,8 +130,37 @@ fn sorted_morphs(sp: &Species, entry: &Entry) -> Vec<Look> {
         .iter()
         .filter_map(|m| colours::from_key(scheme, m))
         .collect();
-    morphs.sort_by_key(|m| (m.base, m.pattern, m.pattern_colour));
+    let kind_order = |pattern: usize| {
+        scheme
+            .patterns
+            .get(pattern)
+            .and_then(|p| p.swatch)
+            .map_or((0, pattern), |rgb| (colour_order(rgb), pattern))
+    };
+    morphs.sort_by_key(|m| (m.base, kind_order(m.pattern), m.pattern_colour));
     morphs
+}
+
+/// Where colour `rgb` (0xRRGGBB) comes in a rainbow of swatches: the colourful ones by their hue, from red through
+/// yellow, green and blue to pink; then the pale and grey ones, from white to black.
+fn colour_order(rgb: u32) -> u32 {
+    let [r, g, b] = [(rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF].map(|c| c as f32 / 255.0);
+    let (max, min) = (r.max(g).max(b), r.min(g).min(b));
+    let chroma = max - min;
+    if chroma < 0.12 {
+        // Greys after the colours, the lightest first.
+        return 400 + ((1.0 - max) * 100.0) as u32;
+    }
+    let hue = if max == r {
+        60.0 * ((g - b) / chroma).rem_euclid(6.0)
+    } else if max == g {
+        60.0 * ((b - r) / chroma + 2.0)
+    } else {
+        60.0 * ((r - g) / chroma + 4.0)
+    };
+    // The rainbow starts a little before red, so a deep red just short of 360 degrees (the rose bush's) is a red, and
+    // the pinks come last.
+    ((hue + 15.0) % 360.0) as u32
 }
 
 /// The swatch grid's rows for `count` morphs.
@@ -778,6 +809,10 @@ fn item_rows(host: &dyn ClientHost, page: &ItemPage, width: f32) -> Vec<Row> {
     }
     rows.extend(recipes.into_iter().map(|(r, stations)| Row::Recipe(r, stations)));
     for creature in page.dropped_by {
+        // A creature of the series' whose mod isn't installed (a shared item's dropper, the birds' meat) is left out.
+        if !creature.starts_with("minecraft:") && species(creature).is_none() {
+            continue;
+        }
         let icon = species(creature).map_or_else(|| egg(creature), |s| s.icon);
         let name = tr(host, &entity_key(creature));
         let text = tr(host, "bestiary.creature.item.dropped_by")
@@ -1215,5 +1250,27 @@ mod tests {
         }
         assert!(dropped && t.text.is_empty());
         assert_eq!(t.take(b'E', b"end"), None, "nothing to end");
+    }
+}
+
+#[cfg(test)]
+mod colour_order_tests {
+    use super::colour_order;
+
+    #[test]
+    fn swatches_run_as_a_rainbow_then_the_greys() {
+        let red = colour_order(0xC8281E);
+        let deep_red = colour_order(0xC02028);
+        let orange = colour_order(0xF08020);
+        let yellow = colour_order(0xF2D02B);
+        let blue = colour_order(0x4060D0);
+        let purple = colour_order(0xB060D8);
+        let pink = colour_order(0xF0A0C0);
+        let white = colour_order(0xF8F8F8);
+        let black = colour_order(0x302820);
+        assert!(
+            deep_red < orange && red < orange && orange < yellow && yellow < blue && blue < purple && purple < pink
+        );
+        assert!(pink < white && white < black);
     }
 }

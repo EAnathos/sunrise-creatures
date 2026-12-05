@@ -1,0 +1,15 @@
+{
+  "template": "minecraft:wandering_trader",
+  "attributes": {
+    "minecraft:max_health": 26.0,
+    "minecraft:movement_speed": 0.2,
+    "minecraft:armor": 4.0
+  },
+  "sounds": {
+    "hurt": "minecraft:entity.turtle.hurt",
+    "death": "minecraft:entity.turtle.death",
+    "ambient": "none",
+    "step": "minecraft:entity.turtle.shamble"
+  },
+  "shadow_radius": 1.05
+}

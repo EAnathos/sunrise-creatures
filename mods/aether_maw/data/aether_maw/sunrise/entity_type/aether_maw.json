@@ -1,0 +1,20 @@
+{
+  "template": "minecraft:wandering_trader",
+  "attributes": {
+    "minecraft:max_health": 60.0,
+    "minecraft:movement_speed": 0.25,
+    "minecraft:armor": 4.0
+  },
+  "sounds": {
+    "hurt": "minecraft:entity.phantom.hurt",
+    "death": "minecraft:entity.phantom.death",
+    "ambient": "none",
+    "step": "none"
+  },
+  "shadow_radius": 1.2,
+  "passenger_attachments": [
+    0.0,
+    1.55,
+    0.2
+  ]
+}

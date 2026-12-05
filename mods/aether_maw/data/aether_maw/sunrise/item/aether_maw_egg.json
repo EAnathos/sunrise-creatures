@@ -1,0 +1,10 @@
+{
+  "template": "minecraft:paper",
+  "max_stack_size": 16,
+  "components": {
+    "minecraft:item_model": "aether_maw:aether_maw_egg",
+    "minecraft:item_name": {
+      "translate": "item.aether_maw.aether_maw_egg"
+    }
+  }
+}

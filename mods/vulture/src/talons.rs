@@ -1,11 +1,11 @@
 //! The talons (SPECS §6.4): ridden and in flight, the library's special ability key (R, rebindable in Controls:
 //! `creature::ride::ability`) catches the creature just below, and lets it go on the next press.
 //!
-//! - The press is taken by the ridden vulture's `Fly` (`creature::ride::ability`), which picks the creature: a small
+//! - The press is taken by the ridden vulture's flight (the library's `Ridden`) (`creature::ride::ability`), which picks the creature: a small
 //!   mob (at most 1 × 1 block: chicken, rabbit, pig, sheep, fox, cat, wolf, babies...) or a tamed animal, at most 4 blocks below and 2.5 around, the nearest, never itself. The legs
 //!   thrust down on every try, caught or missed (`state::grabbed`, drawn by `pose`).
 //! - While it carries one, the server tick hook (`carry`) keeps the creature under its talons.
-//! - It lets go on the key, when its rider gets off (`Fly::stop`) or when it dies.
+//! - It lets go on the key, when its rider gets off (the ride's end) or when it dies.
 use creature::body::{Body, World};
 use creature::state::EntityMap;
 use mod_api::ServerHost;

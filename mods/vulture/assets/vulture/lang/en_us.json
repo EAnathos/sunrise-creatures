@@ -6,16 +6,11 @@
   "subtitles.entity.vulture.flap": "Vulture flaps",
   "subtitles.entity.vulture.eat": "Vulture eats",
   "item.vulture.vulture_spawn_egg": "Vulture Spawn Egg",
-  "item.vulture.raw_vulture": "Raw Vulture",
-  "item.vulture.cooked_vulture": "Cooked Vulture",
   "container.vulture.vulture": "Vulture",
   "message.vulture.not_tamed": "This vulture isn't tamed: throw it raw chicken",
   "message.vulture.not_yours": "This vulture belongs to someone else",
   "bestiary.vulture.vulture.tame": "Feed",
   "bestiary.vulture.vulture.breed": "Breeding",
-  "bestiary.vulture.item.raw_vulture.use": "Food, as raw chicken: it may make you hungry",
-  "bestiary.vulture.item.cooked_vulture.burnt": "Dropped by a vulture that burns",
-  "bestiary.vulture.item.cooked_vulture.use": "Food, as cooked chicken",
   "container.vulture.saddle": "Saddle",
   "container.vulture.saddle_off": "Click: take it off (its chests first)",
   "container.vulture.sitting": "Sits here",
@@ -24,5 +19,7 @@
   "container.vulture.wandering": "Wanders about here",
   "container.vulture.to_sit": "Click: sit here",
   "container.vulture.chest": "Chest",
-  "container.vulture.take_off": "Click: take it off"
+  "container.vulture.take_off": "Click: take it off",
+  "item.vulture.vulture_egg": "Vulture Egg",
+  "bestiary.vulture.item.vulture_egg.use": "Hatches in an incubator, warmest around 45 degrees: a vulture chick, your friend if it was laid by yours, with its parents' stats"
 }

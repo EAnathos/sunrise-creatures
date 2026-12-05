@@ -112,6 +112,7 @@ pub(crate) fn behaviours() -> Vec<Box<dyn Behaviour>> {
         Box::new(Dive::default()),
         Box::new(FollowBoat::default()),
         Box::new(LuckySpot::default()),
+        Box::new(creature::growth::Mate::new(&crate::BREEDING)),
         Box::new(creature::flight::Follow::new(&FOLLOWING, &WINGS)),
         Box::new(Stay),
         Box::new(Eat::default()),
@@ -131,25 +132,6 @@ fn friend(m: &Body, cx: &World<'_>) -> Option<(u128, bool, [f64; 3])> {
 
 fn wild(m: &Body) -> bool {
     creature::friend::of(m.id).is_none()
-}
-
-/// Flying towards `at` (its feet's place): heading for it, climbing or diving to its height, beating its wings when
-/// below it or slow.
-fn fly_to(flight: &mut Flight, m: &mut Body, at: [f64; 3]) {
-    let (dx, dz) = (at[0] - m.position.x, at[2] - m.position.z);
-    let below = at[1] - m.position.y;
-    let across = dx.hypot(dz).max(0.5);
-    let pitch = (-below).atan2(across).to_degrees().clamp(-45.0, 60.0) as f32;
-    let controls = Controls {
-        yaw: heading_of(dx, dz),
-        pitch,
-        flap: below > -1.0 || flight.speed < WINGS.cruise * 0.6,
-        brake: across < 4.0 && flight.speed > WINGS.cruise,
-        boost: m.on_ground || m.in_water,
-        ridden: false,
-        ..Controls::DEFAULT
-    };
-    flight.tick(m, &controls, &WINGS);
 }
 
 /// Every tick: no fall damage (it flies), its calls now and then by day, louder from a wild one.
@@ -199,7 +181,7 @@ pub(crate) const FOODS: &[&str] = &[
     "minecraft:golden_carrot",
     "flying_fish:raw_flying_fish",
     "flying_fish:cooked_flying_fish",
-    "seagulls:cooked_seagull",
+    creature::meat::COOKED,
 ];
 
 /// A thief's try: one chance in this many ticks (about one in 4 a minute), then a rest; how near the player must be,
@@ -277,7 +259,7 @@ impl Behaviour for Snatch {
             let yaw = heading_of(at[0] - m.position.x, at[2] - m.position.z);
             self.flight.hover(m, at, yaw, &WINGS);
         } else {
-            fly_to(&mut self.flight, m, [at[0], at[1] + 1.0, at[2]]);
+            self.flight.fly_to(m, [at[0], at[1] + 1.0, at[2]], &WINGS);
         }
     }
 }
@@ -369,7 +351,7 @@ impl Behaviour for Hunt {
     }
     fn tick(&mut self, m: &mut Body, cx: &World<'_>) {
         if let Some(at) = gliding_quarry(m, cx) {
-            fly_to(&mut self.flight, m, at);
+            self.flight.fly_to(m, at, &WINGS);
         }
     }
 }
@@ -435,7 +417,7 @@ impl Behaviour for Dive {
         match self.phase {
             DivePhase::Out => {
                 let above = [spot[0], spot[1] + DIVE_HEIGHT, spot[2]];
-                fly_to(&mut self.flight, m, above);
+                self.flight.fly_to(m, above, &WINGS);
                 if creature::body::flat_distance(m.position.array(), spot) < 2.5
                     && m.position.y > spot[1] + DIVE_HEIGHT * 0.5
                 {
@@ -488,7 +470,7 @@ impl Behaviour for Dive {
                     self.wait = DIVE_EVERY.0 + m.random.next_int_bound(DIVE_EVERY.1).unwrap_or(0);
                     return;
                 }
-                fly_to(&mut self.flight, m, [at[0], at[1] + 3.0, at[2]]);
+                self.flight.fly_to(m, [at[0], at[1] + 3.0, at[2]], &WINGS);
             }
         }
     }
@@ -555,7 +537,7 @@ impl Behaviour for FollowBoat {
             let yaw = heading_of(look[0], look[2]);
             self.flight.hover(m, behind, yaw, &WINGS);
         } else {
-            fly_to(&mut self.flight, m, behind);
+            self.flight.fly_to(m, behind, &WINGS);
         }
         if m.chance(160) {
             creature::sounds::queue(m.id, CRY, 1.0, 1.0);
@@ -648,7 +630,7 @@ impl Behaviour for LuckySpot {
             s[1] + SPOT_HEIGHT,
             s[2] + self.angle.sin() * SPOT_RADIUS,
         ];
-        fly_to(&mut self.flight, m, at);
+        self.flight.fly_to(m, at, &WINGS);
         if m.chance(200) {
             creature::sounds::queue(m.id, CRY, 1.0, 1.1);
         }
@@ -745,7 +727,7 @@ impl Behaviour for Eat {
             let yaw = heading_of(at[0] - m.position.x, at[2] - m.position.z);
             self.flight.hover(m, [at[0], at[1] + 0.3, at[2]], yaw, &WINGS);
         } else {
-            fly_to(&mut self.flight, m, [at[0], at[1] + 2.0, at[2]]);
+            self.flight.fly_to(m, [at[0], at[1] + 2.0, at[2]], &WINGS);
         }
     }
 }

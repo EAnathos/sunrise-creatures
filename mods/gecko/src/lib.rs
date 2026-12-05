@@ -31,8 +31,6 @@ pub const KIND: &str = "gecko:gecko";
 /// Its egg: an entity on the ground, and the item it is when picked up (the same id).
 pub const EGG: &str = "gecko:gecko_egg";
 const SPAWN_EGG: &str = "gecko:gecko_spawn_egg";
-const RAW: &str = "gecko:raw_gecko";
-const COOKED: &str = "gecko:cooked_gecko";
 const TEXTURE: &str = "gecko:entity/gecko";
 
 /// Its box (blocks, SPECS §2): small and low; the scale its model (1.64 blocks long) is drawn at.
@@ -227,26 +225,6 @@ static BESTIARY: Species = Species {
     ..Species::DEFAULT
 };
 
-static RAW_PAGE: creature::items::ItemPage = creature::items::ItemPage {
-    item: RAW,
-    dropped_by: &[KIND],
-    given_by: &[],
-    uses: &[creature::items::Use {
-        icon: "minecraft:chicken",
-        key: "bestiary.gecko.item.raw_gecko.use",
-    }],
-    ..creature::items::ItemPage::DEFAULT
-};
-static COOKED_PAGE: creature::items::ItemPage = creature::items::ItemPage {
-    item: COOKED,
-    dropped_by: &[],
-    given_by: &[],
-    uses: &[creature::items::Use {
-        icon: "minecraft:cooked_chicken",
-        key: "bestiary.gecko.item.cooked_gecko.use",
-    }],
-    ..creature::items::ItemPage::DEFAULT
-};
 static EGG_PAGE: creature::items::ItemPage = creature::items::ItemPage {
     item: EGG,
     dropped_by: &[KIND],
@@ -717,8 +695,7 @@ impl Hooks for Gecko {
             creature::prey::add_hunter(prey, &HUNTER);
         }
         creature::bestiary::register(&BESTIARY);
-        creature::bestiary::register_item(&RAW_PAGE);
-        creature::bestiary::register_item(&COOKED_PAGE);
+        creature::meat::register_reptile();
         creature::bestiary::register_item(&EGG_PAGE);
         creature::whistle::answers(KIND, &creature::whistle::Whistle::DEFAULT);
         let egg = r.item_key(EGG);

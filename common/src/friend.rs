@@ -1,6 +1,7 @@
 //! Friends (SPECS §6.2): a creature befriended (or tamed) by a player, who follows them, sits where it is told or
 //! wanders about there (`Mode`), following on foot (`Follow`). Users: the fairies, the vulture, the seagulls, the
-//! sporelins, the elephant, the toucan. The whistle (`crate::whistle`) tells them which.
+//! sporelins, the elephant, the toucan, the auk, the blackbirds, the gecko, the crocodile, the Aether-Maw, the snow
+//! leopard. The whistle (`crate::whistle`) tells them which.
 //!
 //! The friend is saved on the entity (`creature:friend`: the player's UUID, whether it stays and whether, staying, it
 //! wanders). A wandering friend is a staying one to a mod that doesn't know wandering: it sits. The mod's goals read

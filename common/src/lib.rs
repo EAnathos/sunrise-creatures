@@ -15,12 +15,17 @@
 //! - `flutter`: how small fliers move (butterflies, moths, fireflies): short flights, landing, resting (SPECS §3.5).
 //! - `perch`: perching birds hopping about and flitting between trees, fleeing, flying down to food (the toucan, the
 //!   blackbird; SPECS §3.5).
+//! - `saddle`: what makes a befriended creature rideable, fitted by its friend, dropped when it dies (SPECS §6.1).
+//! - `hunt`: creatures hunting vanilla animals when hungry, fed a while by a catch (the crocodile, the snow leopard;
+//!   SPECS §3.7).
 //! - `friend`: a creature befriended by a player, following them, sitting or wandering where told (SPECS §6.2).
 //! - `whistle`: the key that tells the player's friends to sit, wander or follow, tapped or held for its wheel
 //!   (SPECS §3.19).
 //! - `keys`: the series' keys, registered by the library so Controls shows them under its title (SPECS §3.20).
 //! - `hand`: the items in a player's hands, for items the server's hooks use (the jar, the guide, throwables).
 //! - `incubator`: the machine hatching the eggs the creatures lay, active when a mod lays eggs (SPECS §3.21).
+//! - `meat`: the birds' and the reptiles' meats, one raw and one cooked for each, active when one of their mods is
+//!   installed (SPECS §3.22).
 //! - `jar`: the glass jar, catching a small creature and releasing it, its look kept (SPECS §4.1).
 //! - `projectile`: thrown things (the cyclops's boulder, the scorpion dagger), flown and ended (SPECS §3.9).
 //! - `guide`: the creature guide book, given at a player's first login (SPECS §7).
@@ -46,10 +51,12 @@ pub mod glow;
 pub mod growth;
 mod guide;
 pub mod hand;
+pub mod hunt;
 pub mod incubator;
 pub mod items;
 pub mod jar;
 pub mod keys;
+pub mod meat;
 pub mod mob;
 pub mod model;
 pub mod pack;
@@ -61,6 +68,7 @@ pub mod projectile;
 pub mod queue;
 mod recipes;
 pub mod ride;
+pub mod saddle;
 pub mod sounds;
 pub mod state;
 pub mod stats;
@@ -138,6 +146,7 @@ impl Hooks for Creature {
         friend::declare(r);
         whistle::declare(r);
         ride::declare(r);
+        saddle::declare(r);
         keys::declare(r, cx);
         jar::declare(r);
         incubator::declare(r);
@@ -333,6 +342,16 @@ impl Hooks for Creature {
             HostSide::Server(h) => &**h,
             HostSide::Client(h) => &**h,
         };
+        if !meat::used() {
+            let _ = event.edit.remove_if(host, CreativeTabVisibility::Both, |s| {
+                hand::is(host, s, meat::RAW) || hand::is(host, s, meat::COOKED)
+            });
+        }
+        if !meat::reptile_used() {
+            let _ = event.edit.remove_if(host, CreativeTabVisibility::Both, |s| {
+                hand::is(host, s, meat::RAW_REPTILE) || hand::is(host, s, meat::COOKED_REPTILE)
+            });
+        }
         if !incubator::used() {
             let _ = event.edit.remove_if(host, CreativeTabVisibility::Both, |s| {
                 hand::is(host, s, incubator::ITEM)

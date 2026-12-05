@@ -1,9 +1,0 @@
-{
-  "template": "minecraft:chicken",
-  "components": {
-    "minecraft:item_model": "auk:raw_auk",
-    "minecraft:item_name": {
-      "translate": "item.auk.raw_auk"
-    }
-  }
-}

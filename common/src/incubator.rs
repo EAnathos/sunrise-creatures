@@ -245,7 +245,7 @@ impl State {
 
 /// What a tick leaves to do with the world once the block entity is back.
 enum Outcome {
-    Hatched(&'static Egg, Option<[i32; 4]>),
+    Hatched(&'static Egg, Option<[i32; 4]>, Option<crate::stats::Stats>),
     Broke,
 }
 
@@ -331,20 +331,6 @@ fn egg_in(host: &dyn Host, items: &[Option<ItemStack>]) -> Option<&'static Egg> 
     egg(&crate::hand::id(host, stack))
 }
 
-/// The owner an egg item carries (`minecraft:custom_data`: `creature: {friend}`, as a glass jar's).
-fn owner_of(stack: &ItemStack) -> Option<[i32; 4]> {
-    let Some(Tag::Compound(custom)) = stack.components()?.as_nbt().get(&"minecraft:custom_data".into()) else {
-        return None;
-    };
-    let Some(Tag::Compound(data)) = custom.get(&crate::jar::DATA.into()) else {
-        return None;
-    };
-    match data.get(&"friend".into()) {
-        Some(Tag::IntArray(a)) if a.len() == 4 => Some([a[0], a[1], a[2], a[3]]),
-        _ => None,
-    }
-}
-
 /// A server tick of an incubator (SPECS §3.21).
 fn tick(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
     let pos = event.pos;
@@ -372,8 +358,10 @@ fn tick(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
             if state.stress >= BREAKS_AFTER {
                 outcome = Some(Outcome::Broke);
             } else if state.progress >= e.hatch as f32 {
-                let owner = entity.items[EGG_SLOT].as_ref().and_then(owner_of);
-                outcome = Some(Outcome::Hatched(e, owner.or(state.keeper)));
+                let (owner, stats) = entity.items[EGG_SLOT]
+                    .as_ref()
+                    .map_or((None, None), crate::growth::egg_contents);
+                outcome = Some(Outcome::Hatched(e, owner.or(state.keeper), stats));
             }
         }
         None => {
@@ -478,12 +466,12 @@ fn finish(host: &mut dyn ServerHost, dimension: &str, pos: [i32; 3], outcome: Ou
         f64::from(pos[2]) + 0.5,
     ];
     match outcome {
-        Outcome::Hatched(egg, owner) => {
+        Outcome::Hatched(egg, owner, stats) => {
             let players = crate::bestiary::players_near(&*host, dimension, at);
             let owner = owner
                 .map(crate::friend::uuid)
                 .or_else(|| nearest_player(&*host, dimension, at));
-            if crate::growth::born(host, dimension, egg.breeding, at, owner).is_none() {
+            if crate::growth::born(host, dimension, egg.breeding, at, owner, stats).is_none() {
                 return;
             }
             level.play_sound(

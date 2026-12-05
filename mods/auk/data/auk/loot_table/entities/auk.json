@@ -34,7 +34,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "auk:raw_auk",
+          "name": "creature:raw_bird",
           "modifier": [
             {
               "type": "minecraft:set_count",

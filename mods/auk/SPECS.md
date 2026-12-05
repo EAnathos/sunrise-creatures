@@ -29,17 +29,17 @@ Playable, released (0.1.0): seen in game on a frozen ocean (its page's picture);
 - **Sounds** (`sources/sounds.toml`, CC0 freesound recordings): the great auk is extinct, so its croak, quiet call,
   hurt and death are penguins' (a colony's brays and soft pips, its drone of wind and sea cut out, and a squeak), its
   splashes the seagull's.
-- **Stand-ins**: its raw and cooked auk icons are the seagull's, to be drawn (the spawn egg is its own: black above,
+- **Stand-ins**: its raw and cooked bird meat icons are the seagull's, to be drawn (the spawn egg is its own: black above,
   its white breast curving up, two white patches).
 
 Next: the rest of §8 in game, then its meat icons.
 
-Planned: breeding, laying eggs that hatch in the library's incubator (§6).
+Coded, not yet tried in game: breeding, laying eggs that hatch in the library's incubator (§6).
 
 ## 1. Technical context
 
-- **Mod id**: `auk` ✅. Entity `auk:auk` ✅, spawn egg `auk:auk_spawn_egg` ✅, items `auk:raw_auk` and
-  `auk:cooked_auk` ✅. As in the rest of the series, ids are permanent once a test world uses them.
+- **Mod id**: `auk` ✅. Entity `auk:auk` ✅, spawn egg `auk:auk_spawn_egg` ✅, items `creature:raw_bird` (the library's bird meat) and
+  `creature:cooked_bird` ✅. As in the rest of the series, ids are permanent once a test world uses them.
 - **Dependency**: the series' library `creature` ([common/SPECS.md](../../common/SPECS.md)). Auk needs no other mod.
 - **Languages**: source text in English; in-game text in English and French (`en_us.json`, `fr_fr.json`).
 - **Model**: Blockbench free-format cube model, facing `+z`, converted with `cargo creature model auk` into
@@ -87,7 +87,7 @@ Planned: breeding, laying eggs that hatch in the library's incubator (§6).
 ## 4. Drops and items ✅
 
 - **Feathers**: drops 0 to 2 `minecraft:feather`, increased by Looting (§3.8).
-- **Meat** (`auk:raw_auk`, `auk:cooked_auk`): drops 1 raw auk (2 hunger with a chance of Hunger), replaced by cooked
+- **Meat** (`creature:raw_bird`, `creature:cooked_bird`): drops 1 raw bird meat (2 hunger with a chance of Hunger), replaced by cooked
   auk (6 hunger) if it burns or is killed with a smelting weapon, increased by Looting, matching the other birds of
   the series. Cooked in a furnace, a smoker or on a campfire.
 
@@ -96,11 +96,11 @@ Planned: breeding, laying eggs that hatch in the library's incubator (§6).
 Uses `creature::bestiary` (§8):
 
 - Records the biomes where a wild auk was met and its rarity (`uncommon`).
-- **Items tab**: lists `auk:raw_auk` and `auk:cooked_auk`.
+- **Items tab**: lists `creature:raw_bird` and `creature:cooked_bird`.
 - **Facts**: `Dive` (saw one dive for a fish), `Fish` (befriended one with a fish) and `Float` (saw one floating on
   the water).
 
-## 6. Breeding ✅ (planned: not yet coded)
+## 6. Breeding ✅ (coded, not yet tried in game)
 
 Great auks breed as the series' egg layers do, laying an egg that hatches in the library's **incubator**
 ([common/SPECS.md](../../common/SPECS.md) §3.21):
@@ -142,7 +142,7 @@ Once implemented, test in a survival world with `creature` and `auk` enabled:
 ## 9. Open questions
 
 - ~~Q1: Which auk?~~ The great auk (*Pinguinus impennis*), the large flightless North Atlantic species (§0, §2).
-- ~~Q2: Mod and entity id?~~ `auk`, with `auk:auk`, `auk:auk_spawn_egg`, `auk:raw_auk` and `auk:cooked_auk` (§1).
+- ~~Q2: Mod and entity id?~~ `auk`, with `auk:auk`, `auk:auk_spawn_egg`, `creature:raw_bird` and `creature:cooked_bird` (§1).
 - ~~Q3: What does v1 include?~~ A wild bird that walks, swims, dives for fish and flees players, plus befriending with
   a fish for simple stay/follow. No fish-delivery trick, riding or breeding (§2, §3).
 - ~~Q4: One look or several?~~ One natural look; a second one is out of scope for v1 (§2, §7).
@@ -153,7 +153,7 @@ Once implemented, test in a survival world with `creature` and `auk` enabled:
 - ~~Q7: Is 1 in 4 the right chance for befriending with a raw fish (§3)?~~ Yes, 1 in 4.
 - ~~Q8: Should a befriended auk ever bring back a fish, or stay a walking companion in v1 (§3, §7)?~~ Stay a walking
   companion in v1; no fish delivery.
-- ~~Q9: Are the drops and food values in §4 right?~~ Yes: 0 to 2 feathers, 1 raw auk (cooked when burned), increased by
+- ~~Q9: Are the drops and food values in §4 right?~~ Yes: 0 to 2 feathers, 1 raw bird meat (cooked when burned), increased by
   Looting, with the series' ordinary meat values.
 - ~~Q10: Are the three bestiary facts in §5 the ones worth recording?~~ Yes: `Dive`, `Fish` and `Float`.
 - ~~Q11: Which CC0 recordings should the croak, the splashes and the quiet resting call use?~~ A penguin colony's brays

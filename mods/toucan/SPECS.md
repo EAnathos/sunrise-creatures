@@ -22,8 +22,8 @@ perching and flight (`creature::perch`, moved there for the Blackbirds, and `cre
 player taming it for them one time in four (hearts or smoke), the tamed one following (the library's `Follow`) or
 staying on its friend's right-click: staying, it sits back on its rump and keeps still (not fleeing, not eating)
 until told to follow, when it gets up (the library's whistle, common/SPECS.md §3.19, also tells it to wander: it flits
-and hops about as a wild one does, unafraid of players; coded, not yet tried in game); its drops (0 to 2 feathers, a raw toucan, cooked by fire or a smelting weapon,
-more with Looting) and the cooked toucan's recipes; its guide page (rare, the `Feed` fact) and its two items' pages.
+and hops about as a wild one does, unafraid of players; coded, not yet tried in game); its drops (0 to 2 feathers, a raw bird meat, cooked by fire or a smelting weapon,
+more with Looting) and the cooked bird meat's recipes; its guide page (rare, the `Feed` fact) and its two items' pages.
 Its sounds are cut from CC0 recordings (`sources/sounds.toml`: a keel-billed toucan's croaks, a calling pair and a
 chestnut-mandibled toucan; the vulture's wing beats); its item icons are our drawing. Drawn the right way round: the
 model faces -z where the series' face +z, so it is turned half round when drawn.
@@ -35,12 +35,12 @@ model faces -z where the series' face +z, so it is turned half round when drawn.
 
 Next: the pixel texture (a flat-colour blockout for now).
 
-Planned: breeding, laying eggs that hatch in the library's incubator (§7).
+Coded, not yet tried in game: breeding, laying eggs that hatch in the library's incubator (§7).
 
 ## 1. Technical context
 
-- **Mod id**: `toucan` ✅. Entity `toucan:toucan`, spawn egg `toucan:toucan_spawn_egg`, and items `toucan:raw_toucan`
-  and `toucan:cooked_toucan`.
+- **Mod id**: `toucan` ✅. Entity `toucan:toucan`, spawn egg `toucan:toucan_spawn_egg`, and items `creature:raw_bird` (the library's bird meat)
+  and `creature:cooked_bird`.
 - **Dependency**: the series' library `creature` (`common/SPECS.md`).
 - **Languages**: source text in English; in-game text in English and French.
 - **Model**: Blockbench free-format cube model, converted with `cargo creature model toucan` when implementation begins.
@@ -66,8 +66,8 @@ Planned: breeding, laying eggs that hatch in the library's incubator (§7).
 
 ## 4. Drops and items ✅
 
-- A toucan drops 0–2 `minecraft:feather` items and 1 `toucan:raw_toucan`. Looting increases the quantity. The raw meat
-  drops as `toucan:cooked_toucan` if the toucan burns or is killed with a smelting weapon.
+- A toucan drops 0–2 `minecraft:feather` items and 1 `creature:raw_bird`. Looting increases the quantity. The raw meat
+  drops as `creature:cooked_bird` if the toucan burns or is killed with a smelting weapon.
 
 ## 5. Bestiary ✅
 
@@ -85,7 +85,7 @@ After implementation, test in a new survival world with the series library and T
 - Drop melon slices near wild toucans; check the taming chance, ownership, following and staying.
 - Check vanilla feather and meat drops, including cooked meat when killed by fire or a smelting weapon.
 
-## 7. Breeding ✅ (planned: not yet coded)
+## 7. Breeding ✅ (coded, not yet tried in game)
 
 Toucans breed as the series' egg layers do, laying an egg that hatches in the library's **incubator**
 ([common/SPECS.md](../../common/SPECS.md) §3.21):

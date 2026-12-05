@@ -1,16 +1,15 @@
 {
   "entity.auk.auk": "Great Auk",
   "item.auk.auk_spawn_egg": "Great Auk Spawn Egg",
-  "item.auk.raw_auk": "Raw Auk",
-  "item.auk.cooked_auk": "Cooked Auk",
   "bestiary.auk.dive": "Dive",
   "bestiary.auk.fish": "Fish",
   "bestiary.auk.float": "Float",
-  "bestiary.auk.item.raw_auk.use": "Food, as raw chicken; cooks into a cooked auk",
-  "bestiary.auk.item.cooked_auk.use": "Food, as cooked chicken",
   "subtitles.entity.auk.croak": "Great auk croaks",
   "subtitles.entity.auk.call": "Great auk calls",
   "subtitles.entity.auk.splash": "Great auk splashes",
   "subtitles.entity.auk.hurt": "Great auk hurts",
-  "subtitles.entity.auk.death": "Great auk dies"
+  "subtitles.entity.auk.death": "Great auk dies",
+  "item.auk.auk_egg": "Auk Egg",
+  "bestiary.auk.hatch": "Hatch",
+  "bestiary.auk.item.auk_egg.use": "Hatches in an incubator, warmest around 25 degrees: a young auk, your friend if it was laid by yours"
 }

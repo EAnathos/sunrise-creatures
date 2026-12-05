@@ -67,5 +67,15 @@
   "incubator.creature.too_cold": "Trop froid",
   "incubator.creature.too_hot": "Trop chaud",
   "incubator.creature.slow": "Éclot lentement",
-  "incubator.creature.right": "Parfait"
+  "incubator.creature.right": "Parfait",
+  "item.creature.raw_bird": "Viande d'oiseau crue",
+  "item.creature.cooked_bird": "Viande d'oiseau cuite",
+  "bestiary.creature.item.raw_bird.use": "Nourriture, comme le poulet cru : elle peut donner faim",
+  "bestiary.creature.item.cooked_bird.burnt": "Lâchée par un oiseau qui brûle",
+  "bestiary.creature.item.cooked_bird.use": "Nourriture, comme le poulet cuit",
+  "item.creature.raw_reptile": "Viande de reptile crue",
+  "item.creature.cooked_reptile": "Viande de reptile cuite",
+  "bestiary.creature.item.raw_reptile.use": "Nourriture, comme le poulet cru : elle peut donner faim",
+  "bestiary.creature.item.cooked_reptile.burnt": "Lâchée par un reptile qui brûle",
+  "bestiary.creature.item.cooked_reptile.use": "Nourriture, comme le poulet cuit"
 }

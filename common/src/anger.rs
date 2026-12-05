@@ -1,6 +1,7 @@
-//! Creatures that fight back (the scorpions, the storm spirits): hit, a creature of a kind that fights back (`register`)
-//! takes whoever hit it as its target, until it lets them go (`pursued`: dead, gone from its level, a creative player
-//! or out of reach). The library's damage hook notes who hit it; the mod's own behaviour does the fighting.
+//! Creatures that fight back (the scorpions, the storm spirits, the elephant, the living flowers, the crocodile, the
+//! Aether-Maw, the snow leopard): hit, a creature of a kind that fights back (`register`) takes whoever hit it as its
+//! target, until it lets them go (`pursued`: dead, gone from its level, a creative player or out of reach). The
+//! library's damage hook notes who hit it; the mod's own behaviour does the fighting.
 //!
 //! Single player: the hooks and the behaviours share the mob's id (as the rest of the series).
 use std::collections::BTreeSet;

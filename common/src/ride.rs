@@ -1,5 +1,5 @@
-//! Riders (SPECS §6.1): who rides one of the series' creatures and which keys they hold. Users: the Vulture (its
-//! ridden flight), the Elephant (walking ridden).
+//! Riders (SPECS §6.1): who rides one of the series' creatures and which keys they hold. Users: the Vulture and the
+//! Aether-Maw (their ridden flight), the Elephant (walking ridden).
 //!
 //! The server hears each player's movement keys (`player_input`, vanilla's `ServerboundPlayerInputPacket` flags:
 //! forward, backward, left, right, jump, sneak, sprint) and the library keeps those of the players riding one of our
@@ -163,6 +163,24 @@ pub fn read(host: &dyn ServerHost, id: u32) {
 /// Its rider this tick, if any.
 pub fn of(id: u32) -> Option<Rider> {
     RIDERS.locked().get(&id).copied()
+}
+
+/// How far below a flier's feet ground still counts as landed, in blocks.
+const LANDED: f64 = 0.5;
+
+/// From a flier's `entity_mount` hook (moved from the vulture): a rider getting off `vehicle` in the air (sneaking to
+/// descend) stays on. In the air means no ground just under its feet: its `on_ground` flickers while it walks ridden
+/// (its flight's no gravity), and a sneak there must get the rider off.
+pub fn keep_seated(host: &dyn ServerHost, vehicle: u32) -> bool {
+    let Some(e) = host.entity(vehicle) else {
+        return false;
+    };
+    let (Some([x, y, z]), Some(level)) = (e.position(host), e.level(host)) else {
+        return false;
+    };
+    let below = [x - 0.4, y - LANDED, z - 0.4, x + 0.4, y, z + 0.4];
+    let grounded = level.collision_boxes(host, below).is_none_or(|b| !b.is_empty());
+    !grounded && !e.is_in_water(host).unwrap_or(false)
 }
 
 #[cfg(test)]

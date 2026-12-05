@@ -14,14 +14,16 @@ the creatures share:
   sit, wander or follow, for the one you look at or for all of yours around (32 blocks). What they do now shows over
   the hotbar. A creature that can't follow isn't offered it.
 - **Special ability** (R, rebindable in Controls), on a creature you ride: the Vulture's talons catch or let go of a
-  small creature, the Elephant charges forward.
+  small creature, the Elephant charges forward, the Aether-Maw roars.
 - **The glass jar** (3 glass in a U and an oak slab, makes 2), with Butterflies, Worms, Fireflies, Fairies, Scorpions, Ladybugs, Phasmids or Dung Beetles installed: it
   catches their creatures and releases them where you want them to stay. Sneak + right-click places a filled jar on
   display.
 - **The incubator** (glass over iron, a hay bale and a furnace), with a mod whose creatures lay eggs installed (the
-  Gecko today): put an egg and fuel in, set its temperature, and the egg hatches into a young one, your friend. Each
+  Gecko, and the birds: the Toucan, the Seagulls, the Auk, the Blackbirds, the Vulture): put an egg and fuel in, set its temperature, and the egg hatches into a young one, your friend. Each
   kind's egg has its own best temperature, to find from what the incubator says of it; too far from it for too long,
   it breaks. The hotter, the faster the fuel burns.
+- **Bird meat**, raw and cooked, with a bird's mod installed: what every bird of the series drops, cooked in a
+  furnace, a smoker or on a campfire.
 - **The "Sunrise Creatures" creative tab**, with every item of the series.
 - Monsters leave the series' creatures alone.
 

@@ -1,9 +1,0 @@
-{
-  "template": "minecraft:chicken",
-  "components": {
-    "minecraft:item_model": "blackbirds:raw_blackbird",
-    "minecraft:item_name": {
-      "translate": "item.blackbirds.raw_blackbird"
-    }
-  }
-}

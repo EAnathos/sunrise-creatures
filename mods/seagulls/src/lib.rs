@@ -28,8 +28,6 @@ use mod_api::{
 
 pub const KIND: &str = "seagulls:seagull";
 const EGG: &str = "seagulls:seagull_spawn_egg";
-const RAW: &str = "seagulls:raw_seagull";
-const COOKED: &str = "seagulls:cooked_seagull";
 const TEXTURE: &str = "seagulls:entity/seagull";
 
 /// Its box (blocks, SPECS §1) and the scale its model (20 texels long, its wings 36 across) is drawn at.
@@ -92,6 +90,52 @@ static HUNTER: creature::prey::Hunter = creature::prey::Hunter {
     speed: 1.0,
     ..creature::prey::Hunter::DEFAULT
 };
+/// Its egg (SPECS, "Breeding"): laid by two befriended ones in love, dropped beside the mother, hatched in the
+/// library's incubator at its warmth; a wild one may drop one as it dies (the library's `growth`).
+const LAID_EGG: &str = "seagulls:seagull_egg";
+/// Its love food: fed by its friend, a grown befriended one falls in love, a young one grows faster.
+const LOVE_FOOD: &[&str] = &["minecraft:cod", "minecraft:salmon"];
+/// Its breeding (the library's `growth`): an egg rather than a baby; a young one grows up in 20 minutes.
+pub(crate) static BREEDING: creature::growth::Breeding = creature::growth::Breeding {
+    kind: KIND,
+    young: 24_000,
+    pause: 6_000,
+    love: 600,
+    meal: 1_200,
+    search: 8.0,
+    near: 1.5,
+    pace: 1.0,
+    egg: Some(LAID_EGG),
+    ..creature::growth::Breeding::DEFAULT
+};
+/// Its egg in the incubator: best at 40 degrees, hatching in 10 minutes there.
+static INCUBATED: creature::incubator::Egg = creature::incubator::Egg {
+    item: LAID_EGG,
+    breeding: &BREEDING,
+    warmth: 40,
+    hatch: 12_000,
+    fact: Some(HATCH_FACT),
+    ..creature::incubator::Egg::DEFAULT
+};
+const HATCH_FACT: &str = "hatch";
+static EGG_PAGE: creature::items::ItemPage = creature::items::ItemPage {
+    item: LAID_EGG,
+    dropped_by: &[KIND],
+    given_by: &[],
+    uses: &[creature::items::Use {
+        icon: creature::incubator::ITEM,
+        key: "bestiary.seagulls.item.seagull_egg.use",
+    }],
+    ..creature::items::ItemPage::DEFAULT
+};
+
+/// A young one drawn small: half its size as it hatches, growing to its full size.
+fn young(draw: &mut dyn BlockEntityDrawContext, id: u32) {
+    let g = creature::growth::growth(id, &BREEDING);
+    if g < 1.0 {
+        draw.scale([0.5 + 0.5 * g; 3]);
+    }
+}
 
 /// Its page (SPECS §4): the biomes met in, its facts shown as they are learnt.
 static BESTIARY: Species = Species {
@@ -124,6 +168,11 @@ static BESTIARY: Species = Species {
             item: "minecraft:oak_boat",
             key: "bestiary.seagulls.boat",
         },
+        Fact {
+            id: HATCH_FACT,
+            item: LAID_EGG,
+            key: "bestiary.seagulls.hatch",
+        },
     ],
     icon: EGG,
     scheme: None,
@@ -133,27 +182,6 @@ static BESTIARY: Species = Species {
     draw_scale: 1.0,
     draw_lift: 0.0,
     ..Species::DEFAULT
-};
-
-static RAW_PAGE: creature::items::ItemPage = creature::items::ItemPage {
-    item: RAW,
-    dropped_by: &[KIND],
-    given_by: &[],
-    uses: &[creature::items::Use {
-        icon: "minecraft:chicken",
-        key: "bestiary.seagulls.item.raw_seagull.use",
-    }],
-    ..creature::items::ItemPage::DEFAULT
-};
-static COOKED_PAGE: creature::items::ItemPage = creature::items::ItemPage {
-    item: COOKED,
-    dropped_by: &[],
-    given_by: &[],
-    uses: &[creature::items::Use {
-        icon: "minecraft:cooked_chicken",
-        key: "bestiary.seagulls.item.cooked_seagull.use",
-    }],
-    ..creature::items::ItemPage::DEFAULT
 };
 
 /// One fish in this many befriends it (SPECS §3).
@@ -199,6 +227,8 @@ static FLYING: EntityMap<(bool, bool)> = EntityMap::new();
 /// around it, its sounds, despawning far from players.
 fn tick(host: &mut dyn ServerHost, dimension: &str, id: u32) {
     creature::friend::tick(host, id);
+    creature::growth::tick(host, id, |_| None);
+    creature::growth::births(host, dimension, &BREEDING);
     creature::body::tick(host, id, coast::behaviours);
     for action in coast::actions() {
         act(host, dimension, action);
@@ -542,6 +572,7 @@ impl EntityRenderer for Draw {
         };
         draw.push();
         creature::model::living_pose(draw, entity);
+        young(draw, entity.id);
         draw.scale([SCALE; 3]);
         draw.translate([0.0, -SIT_DROP / 16.0 * frame.sit, 0.0]);
         let pose = |part: &str| pose(part, &frame);
@@ -568,8 +599,9 @@ impl Hooks for Seagulls {
         creature::mob::ours(KIND, SIZE);
         creature::prey::add_hunter("flying_fish:flying_fish", &HUNTER);
         creature::bestiary::register(&BESTIARY);
-        creature::bestiary::register_item(&RAW_PAGE);
-        creature::bestiary::register_item(&COOKED_PAGE);
+        creature::meat::register();
+        creature::incubator::register(&INCUBATED);
+        creature::bestiary::register_item(&EGG_PAGE);
         creature::whistle::answers(KIND, &creature::whistle::Whistle::DEFAULT);
     }
 
@@ -579,6 +611,19 @@ impl Hooks for Seagulls {
 
     /// Right-click by its friend: it stays, or follows again (the library's `friend::right_click`).
     fn entity_interact(&self, host: HostSide, event: &mut EntityInteractEvent<'_>) -> Option<InteractionResult> {
+        if event.kind != KIND {
+            return None;
+        }
+        // Its love food, from its friend (the library's `growth::feed`), else its friend's sit or follow.
+        let host = match host {
+            HostSide::Server(server) => {
+                if creature::growth::feed(server, event, &BREEDING, LOVE_FOOD) {
+                    return Some(InteractionResult::Success);
+                }
+                HostSide::Server(server)
+            }
+            client => client,
+        };
         creature::friend::right_click(host, event, KIND, 0.6)
     }
 
@@ -615,6 +660,9 @@ impl Hooks for Seagulls {
     }
 
     fn living_death(&self, host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow {
+        if event.kind == KIND {
+            creature::growth::wild_egg(host, event.entity, &BREEDING);
+        }
         if event.kind == KIND {
             // Food it was carrying falls.
             if let Some(item) = coast::carried(event.entity)

@@ -68,9 +68,10 @@ pub const STATS: creature::stats::Ranges = creature::stats::Ranges {
     walk: None,
     ..creature::stats::Ranges::DEFAULT
 };
-/// Breeding and growth (SPECS §8), the library's (`creature::growth`): a baby grows up in 20 minutes (a raw meat a
-/// minute sooner); parents wait 5 minutes before breeding again; love lasts 30 s; partners meet within 2.5 blocks, found
-/// within 8, walked to at its food's pace.
+/// Breeding and growth (SPECS §8), the library's (`creature::growth`): a pair lays an egg (`LAID_EGG`), dropped beside
+/// the mother, that hatches in the library's incubator; the chick grows up in 20 minutes (a raw meat a minute sooner);
+/// parents wait 5 minutes before breeding again; love lasts 30 s; partners meet within 2.5 blocks, found within 8,
+/// walked to at its food's pace.
 pub static BREEDING: creature::growth::Breeding = creature::growth::Breeding {
     kind: "vulture:vulture",
     young: 24_000,
@@ -81,8 +82,11 @@ pub static BREEDING: creature::growth::Breeding = creature::growth::Breeding {
     near: 2.5,
     pace: 1.2,
     stats: Some(&STATS),
+    egg: Some(LAID_EGG),
     ..creature::growth::Breeding::DEFAULT
 };
+/// Its egg: cream, blotched rust; its chick's stats the parents' mix, carried in it.
+pub const LAID_EGG: &str = "vulture:vulture_egg";
 
 fn float(data: &Compound, key: &str) -> f32 {
     match data.get(&key.into()) {

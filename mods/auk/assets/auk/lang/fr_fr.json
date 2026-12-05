@@ -1,16 +1,15 @@
 {
   "entity.auk.auk": "Grand pingouin",
   "item.auk.auk_spawn_egg": "Œuf d'apparition de grand pingouin",
-  "item.auk.raw_auk": "Pingouin cru",
-  "item.auk.cooked_auk": "Pingouin cuit",
   "bestiary.auk.dive": "Plongée",
   "bestiary.auk.fish": "Poisson",
   "bestiary.auk.float": "Flotteur",
-  "bestiary.auk.item.raw_auk.use": "Nourriture, comme le poulet cru ; se cuit en pingouin cuit",
-  "bestiary.auk.item.cooked_auk.use": "Nourriture, comme le poulet cuit",
   "subtitles.entity.auk.croak": "Un grand pingouin croasse",
   "subtitles.entity.auk.call": "Un grand pingouin appelle",
   "subtitles.entity.auk.splash": "Un grand pingouin éclabousse",
   "subtitles.entity.auk.hurt": "Un grand pingouin est blessé",
-  "subtitles.entity.auk.death": "Un grand pingouin meurt"
+  "subtitles.entity.auk.death": "Un grand pingouin meurt",
+  "item.auk.auk_egg": "Œuf de pingouin",
+  "bestiary.auk.hatch": "Éclosion",
+  "bestiary.auk.item.auk_egg.use": "Éclot dans une couveuse, au mieux vers 25 degrés : un jeune pingouin, ton ami s'il a été pondu par les tiens"
 }

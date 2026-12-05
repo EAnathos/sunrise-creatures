@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "living_flowers:item/living_flower_spawn_egg"
+  }
+}

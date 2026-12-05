@@ -9,8 +9,8 @@
 //! - What hurts its owner, and what its owner attacks, becomes its target (as vanilla's wolf: the mod's damage hook,
 //!   `crate::defend`).
 //! - Breeding (SPECS §8): fed rotten flesh by its owner (`interaction.rs`), a grown vulture is in love for 30 s; it walks
-//!   to another tamed vulture in love and, once close, they have a baby (born tamed) and wait 5 minutes: the library's
-//!   `creature::growth::Mate` (`state::BREEDING`).
+//!   to another tamed vulture in love and, once close, one lays an egg (its chick hatched tamed, in the library's
+//!   incubator) and both wait 5 minutes: the library's `creature::growth::Mate` (`state::BREEDING`).
 use creature::body::{Behaviour, Body, World};
 
 use creature::flight::Following;

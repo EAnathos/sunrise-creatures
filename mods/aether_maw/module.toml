@@ -1,0 +1,11 @@
+# Aether-Maw's description for the repository's tools (docs/ARCHITECTURE.md); not shipped in the mod.
+id = "aether_maw"
+name = "Aether-Maw"
+status = "in progress"
+# Its items in the series' creative tab, in order.
+creative = [
+  "aether_maw:aether_maw_spawn_egg",
+  "aether_maw:aether_maw_egg",
+]
+# Its Rust is built on Sunrise's mod_api.
+ported = true

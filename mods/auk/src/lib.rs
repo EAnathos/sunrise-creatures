@@ -17,15 +17,14 @@ use std::sync::Arc;
 use creature::bestiary::{Fact, Species};
 use creature::state::EntityMap;
 use mod_api::{
-    BlockEntityDrawContext, EntityInteractEvent, EntityRenderState, EntityRenderer, EntityTickPostEvent, Hooks,
-    HostSide, InteractionResult, RegisterEntityRenderersEvent, Registrar, RegistrationContext, ServerHost, SoundSource,
+    BlockEntityDrawContext, EntityInteractEvent, EntityRenderState, EntityRenderer, EntityTickPostEvent, Flow, Hooks,
+    HostSide, InteractionResult, LivingDeathEvent, RegisterEntityRenderersEvent, Registrar, RegistrationContext,
+    ServerHost, SoundSource,
 };
 use shore::{Action, Around};
 
 pub const KIND: &str = "auk:auk";
 const EGG: &str = "auk:auk_spawn_egg";
-const RAW: &str = "auk:raw_auk";
-const COOKED: &str = "auk:cooked_auk";
 const TEXTURE: &str = "auk:entity/auk";
 
 /// Its box (blocks, SPECS §2): upright, half a block wide and a block tall; its model is drawn at its size (16 texels a
@@ -53,6 +52,52 @@ const BIOMES: &[&str] = &[
 const DIVE_FACT: &str = "dive";
 const FISH_FACT: &str = "fish";
 const FLOAT_FACT: &str = "float";
+/// Its egg (SPECS, "Breeding"): laid by two befriended ones in love, dropped beside the mother, hatched in the
+/// library's incubator at its warmth; a wild one may drop one as it dies (the library's `growth`).
+const LAID_EGG: &str = "auk:auk_egg";
+/// Its love food: fed by its friend, a grown befriended one falls in love, a young one grows faster.
+const LOVE_FOOD: &[&str] = &["minecraft:cod", "minecraft:salmon"];
+/// Its breeding (the library's `growth`): an egg rather than a baby; a young one grows up in 20 minutes.
+pub(crate) static BREEDING: creature::growth::Breeding = creature::growth::Breeding {
+    kind: KIND,
+    young: 24_000,
+    pause: 6_000,
+    love: 600,
+    meal: 1_200,
+    search: 8.0,
+    near: 1.5,
+    pace: 1.0,
+    egg: Some(LAID_EGG),
+    ..creature::growth::Breeding::DEFAULT
+};
+/// Its egg in the incubator: best at 25 degrees, hatching in 10 minutes there.
+static INCUBATED: creature::incubator::Egg = creature::incubator::Egg {
+    item: LAID_EGG,
+    breeding: &BREEDING,
+    warmth: 25,
+    hatch: 12_000,
+    fact: Some(HATCH_FACT),
+    ..creature::incubator::Egg::DEFAULT
+};
+const HATCH_FACT: &str = "hatch";
+static EGG_PAGE: creature::items::ItemPage = creature::items::ItemPage {
+    item: LAID_EGG,
+    dropped_by: &[KIND],
+    given_by: &[],
+    uses: &[creature::items::Use {
+        icon: creature::incubator::ITEM,
+        key: "bestiary.auk.item.auk_egg.use",
+    }],
+    ..creature::items::ItemPage::DEFAULT
+};
+
+/// A young one drawn small: half its size as it hatches, growing to its full size.
+fn young(draw: &mut dyn BlockEntityDrawContext, id: u32) {
+    let g = creature::growth::growth(id, &BREEDING);
+    if g < 1.0 {
+        draw.scale([0.5 + 0.5 * g; 3]);
+    }
+}
 
 /// Its page (SPECS §5): the biomes met in, its facts shown as they are learnt.
 static BESTIARY: Species = Species {
@@ -75,6 +120,11 @@ static BESTIARY: Species = Species {
             item: "minecraft:kelp",
             key: "bestiary.auk.float",
         },
+        Fact {
+            id: HATCH_FACT,
+            item: LAID_EGG,
+            key: "bestiary.auk.hatch",
+        },
     ],
     icon: EGG,
     scheme: None,
@@ -84,27 +134,6 @@ static BESTIARY: Species = Species {
     draw_scale: 1.0,
     draw_lift: 0.0,
     ..Species::DEFAULT
-};
-
-static RAW_PAGE: creature::items::ItemPage = creature::items::ItemPage {
-    item: RAW,
-    dropped_by: &[KIND],
-    given_by: &[],
-    uses: &[creature::items::Use {
-        icon: "minecraft:chicken",
-        key: "bestiary.auk.item.raw_auk.use",
-    }],
-    ..creature::items::ItemPage::DEFAULT
-};
-static COOKED_PAGE: creature::items::ItemPage = creature::items::ItemPage {
-    item: COOKED,
-    dropped_by: &[],
-    given_by: &[],
-    uses: &[creature::items::Use {
-        icon: "minecraft:cooked_chicken",
-        key: "bestiary.auk.item.cooked_auk.use",
-    }],
-    ..creature::items::ItemPage::DEFAULT
 };
 
 /// Foxes and wolves hunt wild auks (SPECS §2): one within these many blocks goes for it (the library's `prey`).
@@ -152,6 +181,8 @@ static STANCE: EntityMap<Stance> = EntityMap::new();
 /// queued, its sounds, what it finds around it, despawning far from players (a wild one).
 fn tick(host: &mut dyn ServerHost, dimension: &str, id: u32) {
     creature::friend::tick(host, id);
+    creature::growth::tick(host, id, |_| None);
+    creature::growth::births(host, dimension, &BREEDING);
     let wild = creature::friend::of(id).is_none();
     if wild && creature::prey::tick(host, dimension, id, KIND) {
         return;
@@ -340,6 +371,7 @@ impl EntityRenderer for Draw {
         };
         draw.push();
         creature::model::living_pose(draw, entity);
+        young(draw, entity.id);
         match frame.stance {
             Stance::Standing => draw.translate([0.0, -SIT_DROP * frame.sit, 0.0]),
             Stance::Resting => draw.translate([0.0, -REST_DROP.max(SIT_DROP * frame.sit), 0.0]),
@@ -366,8 +398,9 @@ impl Hooks for Auk {
         creature::mob::ours(KIND, SIZE);
         creature::prey::register(&PREY);
         creature::bestiary::register(&BESTIARY);
-        creature::bestiary::register_item(&RAW_PAGE);
-        creature::bestiary::register_item(&COOKED_PAGE);
+        creature::meat::register();
+        creature::incubator::register(&INCUBATED);
+        creature::bestiary::register_item(&EGG_PAGE);
         creature::whistle::answers(KIND, &creature::whistle::Whistle::DEFAULT);
     }
 
@@ -377,7 +410,28 @@ impl Hooks for Auk {
 
     /// Right-click by its friend: it stays, or follows again (the library's `friend::right_click`).
     fn entity_interact(&self, host: HostSide, event: &mut EntityInteractEvent<'_>) -> Option<InteractionResult> {
+        if event.kind != KIND {
+            return None;
+        }
+        // Its love food, from its friend (the library's `growth::feed`), else its friend's sit or follow.
+        let host = match host {
+            HostSide::Server(server) => {
+                if creature::growth::feed(server, event, &BREEDING, LOVE_FOOD) {
+                    return Some(InteractionResult::Success);
+                }
+                HostSide::Server(server)
+            }
+            client => client,
+        };
         creature::friend::right_click(host, event, KIND, 0.9)
+    }
+
+    /// A wild one may drop an egg as it dies (the library's `growth::wild_egg`).
+    fn living_death(&self, host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow {
+        if event.kind == KIND {
+            creature::growth::wild_egg(host, event.entity, &BREEDING);
+        }
+        Flow::Continue
     }
 
     fn entity_tick_post(&self, host: HostSide, event: &mut EntityTickPostEvent<'_>) {

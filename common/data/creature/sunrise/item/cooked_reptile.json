@@ -1,0 +1,9 @@
+{
+  "template": "minecraft:cooked_chicken",
+  "components": {
+    "minecraft:item_model": "creature:cooked_reptile",
+    "minecraft:item_name": {
+      "translate": "item.creature.cooked_reptile"
+    }
+  }
+}

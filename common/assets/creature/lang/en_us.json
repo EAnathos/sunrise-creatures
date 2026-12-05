@@ -67,5 +67,15 @@
   "incubator.creature.too_cold": "Too cold",
   "incubator.creature.too_hot": "Too hot",
   "incubator.creature.slow": "Hatching slowly",
-  "incubator.creature.right": "Just right"
+  "incubator.creature.right": "Just right",
+  "item.creature.raw_bird": "Raw Bird Meat",
+  "item.creature.cooked_bird": "Cooked Bird Meat",
+  "bestiary.creature.item.raw_bird.use": "Food, as raw chicken: it may make you hungry",
+  "bestiary.creature.item.cooked_bird.burnt": "Dropped by a bird that burns",
+  "bestiary.creature.item.cooked_bird.use": "Food, as cooked chicken",
+  "item.creature.raw_reptile": "Raw Reptile Meat",
+  "item.creature.cooked_reptile": "Cooked Reptile Meat",
+  "bestiary.creature.item.raw_reptile.use": "Food, as raw chicken: it may make you hungry",
+  "bestiary.creature.item.cooked_reptile.burnt": "Dropped by a reptile that burns",
+  "bestiary.creature.item.cooked_reptile.use": "Food, as cooked chicken"
 }

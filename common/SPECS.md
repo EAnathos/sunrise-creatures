@@ -190,6 +190,12 @@ walked to its prey: it goes for it itself (its flight), asking which one is its 
 - **Cats and foxes** hunt wild blackbirds, **foxes and wolves** wild auks ✅ (mods/blackbirds/SPECS.md §2,
   mods/auk/SPECS.md §2).
 
+**Our creatures hunting vanilla animals** ✅ (`creature::hunt`, moved from the Crocodile for the Snow Leopard): a wild,
+grown creature with no target, hungry, takes the nearest of its prey within its range as its target (`anger`, §3.12:
+its mod's behaviour goes for it, the crocodile's bite, the snow leopard's stalk and pounce); a catch keeps it fed a
+while (`Hunting::fed_for`), and it hunts again once hungry. Users: **Crocodile**, **Snow Leopard** (coded, not yet tried
+in game).
+
 ### 3.8 Feathers ✅
 
 Creatures use `minecraft:feather` for their drops. Recipes use vanilla feathers directly; the library needs no feather
@@ -229,6 +235,13 @@ spawns in groups of one look, rolled once for the group's biome). Users:
   (`paddle`); a mod gives how deep it sits, the bob's height and pace, its drift and turns and its paddling speed
   (`Floating`), and draws its own pose on the water. It gives no breathing, bucket or drying out: a bird that leaves the
   water walks on land. The seagull's look and coasts are unchanged (its values are the defaults).
+  **Between land and water** ✅ (the auk's, moved here for the Crocodile, which never left the water): one that lives
+  on both counts its time on the water every tick (`keep`, which also gives it its weight back on land), makes for the
+  nearest shore after its stay or when its mod says (the `Ashore` behaviour: paddling there, a hop up onto the bank),
+  and now and then walks back into water deep enough (`ToWater`); `find` picks a place around it, on land (`land`) or
+  on open water (`water`, `deep`). The auk goes ashore at night or after its while at sea, and to sea by day; the
+  crocodile goes ashore to bask after 1 to 3 minutes in the water, and back in now and then (coded, not yet tried in
+  game).
 
 ### 3.11 Lights of glowing creatures (`creature::glow`) ✅
 
@@ -255,7 +268,9 @@ doing its own harm: **Storm Spirits** (a zap) and **Jellyfish** (its kind's stin
 The flight of the vulture and the seagull, moved from the vulture with the Seagulls (§6.1). `Flight` is flown like a
 plane: always along its heading, turning toward the wanted one (banking), nosing up or down toward the wanted pitch,
 trading speed for height like a glider, hovering on beating wings for a strike or a snatch (`hover`); it is steered each
-tick by `Controls` (a rider's keys, or the creature's own behaviour). What differs between fliers is their `Wings`
+tick by `Controls` (a rider's keys, or the creature's own behaviour), or flown to a place (`fly_to`: heading for it,
+climbing or diving to its height, beating its wings when below it or slow; the seagull's, moved here for the
+Aether-Maw). What differs between fliers is their `Wings`
 (cruising and diving speeds, wing-beat and take-off sounds, their own pace). `Follow` follows its friend (the
 library's friends, §6.2) as a `Following` says: flying to them past some distance, landing near them (on the water for
 one that floats), coming to them when far, when the mod lets it. `Soar` is soaring on its own, as a
@@ -264,8 +279,10 @@ circle drifting along a random way for a roaming flier, the seagull: `Soar::roam
 floats), then a glide down onto a high perch near it, one of those within a block of the highest at random
 (`landing_spot`, its `perch` rule; over a flat sea, any way); one that floats lands only on the water or within 4
 blocks of it when there is water around, so a seagull keeps to the coast.
-Riding stays the vulture's. Users: **Vulture**, **Seagulls**, **Toucan** (its short flights between the trees on
-`hover` alone, and `Follow`: mods/toucan/SPECS.md §2, §3).
+`Ridden` is the ridden flight (§6.1), moved from the vulture for the Aether-Maw.
+Users: **Vulture**, **Seagulls**, **Toucan** (its short flights between the trees on
+`hover` alone, and `Follow`: mods/toucan/SPECS.md §2, §3), **Aether-Maw** (always in the air: its own gliding on
+`Flight`, `hover` and `fly_to` to eat, graze and fight, and the ridden flight: mods/aether_maw/SPECS.md §2, §3).
 
 ### 3.15 Food on the ground (`creature::food`) ✅
 
@@ -376,8 +393,12 @@ yet tried in game.
 
 ### 3.21 Eggs and the incubator (`creature::incubator`)
 
-Creatures that lay eggs (the library's laying, `growth`, §6.3): the **Gecko** ✅ today, and planned the **Toucan**, the
-**Seagulls**, the **Auk** and the **Blackbirds** (each spec's Breeding section). Their eggs hatch only in the
+Creatures that lay eggs (the library's laying, `growth`, §6.3): the **Gecko** ✅, and the series' birds, the **Toucan**,
+the **Seagulls**, the **Auk**, the **Blackbirds** and the **Vulture**, the **Crocodile** and the **Aether-Maw** (each
+spec's Breeding section; coded, not yet tried in game). A bird's breeding names its egg item (`Breeding::egg`): the pair drops it beside the mother, carrying its owner
+and its chick's stats (`growth::egg_stack`), and a wild one drops one as it dies, one time in 20 (`growth::wild_egg`);
+its friend feeds it its love food on a right-click (`growth::feed`); its chick hatches at half size and grows up. A
+kind of two sexes says which two may pair (`Breeding::pairs`: the blackbird's male and female). Their eggs hatch only in the
 **incubator**, a machine the player runs: its temperature set, fuel burnt, each egg hatching fastest at its own
 temperature and breaking if left too long at a wrong one.
 
@@ -391,8 +412,8 @@ temperature and breaking if left too long at a wrong one.
   its chick inherits. A laid egg drops beside the mother as an item ❓ (the Gecko's egg entity on the ground goes:
   mods/gecko/SPECS.md §3). It never hatches outside an incubator ✅.
 - **Its temperature** ✅: each kind's egg has its own (its mod gives it, `Egg::warmth`, 0 to 150), and its time to
-  hatch at that warmth (`Egg::hatch`). Proposed ❓: gecko 30, auk 25, seagull 40, blackbird 50, toucan 60; 10 minutes
-  (12 000 ticks) each.
+  hatch at that warmth (`Egg::hatch`). Proposed ❓: gecko 30, auk 25, seagull 40, vulture 45, crocodile 45, blackbird
+  50, toucan 60, Aether-Maw 90 ✅; 10 minutes (12 000 ticks) each.
 - A mod registers its egg (`incubator::register(&Egg { item, breeding, warmth, hatch, fact })`, from its `register`):
   its item, its creature's breeding (the young one it hatches into), its warmth, its time and the bestiary fact a
   hatching teaches. Done: the Gecko's (30 degrees, 10 minutes).
@@ -437,6 +458,19 @@ temperature and breaking if left too long at a wrong one.
   Tooltips over the gauge and the bars say them in words. The egg's own warmth is never shown ✅: the player finds it
   from its state.
 - One egg at a time ❓. Hoppers ❓ (not in v1).
+
+### 3.22 The shared meats (`creature::meat`) ✅
+
+One raw and one cooked **bird meat** (`creature:raw_bird`, `creature:cooked_bird`) for every bird of the series, the
+Auk, the Blackbirds, the Seagulls, the Toucan and the Vulture, and one raw and one cooked **reptile meat**
+(`creature:raw_reptile`, `creature:cooked_reptile`) for the Gecko and the Crocodile, rather than one of each per creature
+(too many meats). As raw and cooked chicken (the raw one may make you hungry); a creature drops it raw, cooked when it
+burns or is killed with a smelting weapon. Cooked in a furnace, a smoker or on a campfire. Like the glass jar, each is
+active only when one of its creatures' mods is installed: such a mod registers itself (`meat::register`,
+`meat::register_reptile`); without one the creative tab leaves its meats out, their recipes (conditional on those mods)
+aren't there and the guide has no page for them. Their pages list the creatures that drop them, those of mods not
+installed left out. The bird meat's pictures are the Toucan's former ones, the reptile meat's the Gecko's lizard meat
+(a tail-shaped piece, its cut end showing). Coded, not yet tried in game.
 
 ## 4. Glass jar and territories ✅
 
@@ -505,11 +539,11 @@ Each moves here when a second mod needs it. Until then it stays in the vulture.
 
 | # | System | Today |
 |---|---|---|
-| 6.1 | **Riding and flight**: mount by right-click, **dynamic ridden flight** (steered by the look, banking into arc turns like a plane, vulture/SPECS.md §6.2), dismount, mount hearts (vanilla's), a saddle | the flight itself (glide, soaring, landing) moved here with the Seagulls ✅ (`creature::flight`, §3.14); the rider and their keys ✅ in the library (`creature::ride`, moved for the Elephant, which walks ridden); mounting by right-click, fitting a saddle and dismounting move here with the Zebra (planned); the ridden flight and the wing poses stay in the mods |
+| 6.1 | **Riding and flight**: mount by right-click, **dynamic ridden flight** (steered by the look, banking into arc turns like a plane, vulture/SPECS.md §6.2), dismount, mount hearts (vanilla's), a saddle | the flight itself (glide, soaring, landing) moved here with the Seagulls ✅ (`creature::flight`, §3.14); the rider and their keys ✅ in the library (`creature::ride`, moved for the Elephant, which walks ridden); the **ridden flight** ✅ moved here for the Aether-Maw (`creature::flight::Ridden`, as a `Riding` says: walking on the ground, climbing, descending, steering, backing up in the air once stopped (`air_back`, the Aether-Maw's; none for the vulture), the special ability key; the vulture's talons through its hooks), with the vulture's seat kept in the air (`creature::ride::keep_seated`); **a saddle** ✅ (`creature::saddle`: fitted by its friend, saved, dropped at death), made for the Aether-Maw (the Vulture and the Elephant keep their own gear, to move here with the Zebra, planned); the wing poses stay in the mods; coded, not yet tried in game |
 | 6.2 | **Taming and ownership**: owner on the entity, sit / follow, defend the owner, healing food, only the owner rides | following in flight ✅ in the library (`creature::flight::Follow`, §3.14: the vulture and the seagull); **friends** ✅ in the library (`creature::friend`: the friend's UUID and its mode, sitting, wandering or following, saved on the creature as `creature:friend`, kept in the glass jar; told by a right-click or the whistle, §3.19), used by the **Fairies**, the **Seagulls** (befriended with a fish), the **Sporelins** (with a mushroom), the **Elephant** (with thrown sugar
 cane), the **Toucan** (with a thrown melon slice); **following on foot** ✅ in the library (`creature::friend::Follow`, moved from the Sporelins for the Elephant) and the **Vulture** (its owner and sitting; a save from before, which held them in `vulture:state`, is moved over once, tested in game); defending comes with the Living Flowers (planned); riding is in `creature::ride` (§6.1) |
-| 6.3 | **Babies and growth**: smaller model, growth time, faster when fed; breeding; inherited stats | ✅ in the library (`creature::growth`: the age, love, `Mate`, births; `creature::stats`, §3.18), moved for the Elephant; the young's models and poses stay in the mods. **Laying** (`Breeding::lays`, `hatch`, the [Gecko](../mods/gecko/SPECS.md) §3): a kind may lay its mod's egg entity instead of bearing a baby (its owner and age saved on it), `lay` puts one from the mod's item, `hatch` turns a due egg into a young one, befriended and with inherited stats; coded, not yet tried in game |
-| 6.4 | **Ridden special attack**: a key that makes the mount attack (the vulture's talons) | in the vulture |
+| 6.3 | **Babies and growth**: smaller model, growth time, faster when fed; breeding; inherited stats | ✅ in the library (`creature::growth`: the age, love, `Mate`, births; `creature::stats`, §3.18), moved for the Elephant; the young's models and poses stay in the mods. A flier that never lands breeds in flight (`Mate::flying`: flying to its partner and hovering beside it, the Aether-Maw's; coded, not yet tried in game). **Laying** (`Breeding::lays`, `hatch`, the [Gecko](../mods/gecko/SPECS.md) §3): a kind may lay its mod's egg entity instead of bearing a baby (its owner and age saved on it), `lay` puts one from the mod's item, `hatch` turns a due egg into a young one, befriended and with inherited stats; coded, not yet tried in game |
+| 6.4 | **Ridden special attack**: a key that makes the mount attack (the vulture's talons) | the key in the library (`creature::ride::ability`, §3.20), taken by the ridden flight (`Riding::ability`); what it does in the mods: the vulture's talons, the Aether-Maw's roar |
 | 6.5 | **Packs and the equipment screen**: storage carried, saved on the creature; the owner's screen (sneak + right-click), every chest click | ✅ in the library (`creature::pack`, moved for the Elephant: the vulture's one page, the elephant's gear page and a 54-slot page per side) |
 
 ## 7. Creature guide book ✅

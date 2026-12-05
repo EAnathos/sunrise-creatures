@@ -6,8 +6,6 @@ status = "in progress"
 creative = [
   "gecko:gecko_spawn_egg",
   "gecko:gecko_egg",
-  "gecko:raw_gecko",
-  "gecko:cooked_gecko",
 ]
 # Its Rust is built on Sunrise's mod_api.
 ported = true

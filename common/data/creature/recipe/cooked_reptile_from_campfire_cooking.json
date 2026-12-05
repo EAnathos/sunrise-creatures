@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "gecko"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "crocodile"
+        }
+      ]
+    }
+  ],
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": "creature:raw_reptile",
+  "result": {
+    "id": "creature:cooked_reptile"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

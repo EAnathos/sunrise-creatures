@@ -164,7 +164,7 @@ pub(crate) fn fill_tab(host: &dyn Host, edit: mod_api::CreativeTabEdit) {
 }
 
 /// SNBT for a string.
-pub(crate) fn quoted(s: &str) -> String {
+pub fn quoted(s: &str) -> String {
     format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
@@ -265,7 +265,7 @@ pub(crate) fn lore(
 }
 
 /// The name a name tag gave creature `id`, if any.
-pub(crate) fn custom_name(host: &mut dyn ServerHost, id: u32) -> Option<String> {
+pub fn custom_name(host: &mut dyn ServerHost, id: u32) -> Option<String> {
     let entity = host.entity(id)?;
     let named = entity
         .nbt(host)

@@ -20,10 +20,17 @@ Throw a melon slice near a wild toucan. It flies down to it and eats it; each sl
 for you (hearts, or smoke when it didn't). Tamed, it flies after you and never despawns. Right-click it empty-handed and
 it sits where it is, still, until you right-click it again to have it follow you. The library's **whistle** (G) also tells it to sit, wander about or follow you, one at a time or all of them.
 
+## Eggs
+
+Right-click two of your befriended toucans with a melon slice each (hearts): they fall in love, meet, and one lays an egg (white) beside it. The
+egg hatches only in the Sunrise Creatures **incubator**, at the warmth it likes best (watch what the incubator says): a young toucan, your friend,
+which grows up in 20 minutes (a melon slice makes it grow faster). A wild toucan sometimes drops an egg when it dies; its chick
+befriends whoever hatched it. Two wild toucans never breed.
+
 ## What it leaves
 
 - Up to two feathers (more with Looting).
-- A raw toucan, to cook in a furnace, a smoker or on a campfire (cooked already when it dies burning).
+- Raw bird meat, to cook in a furnace, a smoker or on a campfire (cooked already when it dies burning).
 
 ## Licence
 

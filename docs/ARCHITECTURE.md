@@ -16,7 +16,7 @@ on it.
 | Fireflies | `mods/fireflies/` | `fireflies` | playable | [mods/fireflies/SPECS.md](../mods/fireflies/SPECS.md) |
 | Dung Beetles | `mods/dung_beetles/` | `dung_beetles` | playable | [mods/dung_beetles/SPECS.md](../mods/dung_beetles/SPECS.md) |
 | Sporelins | `mods/sporelins/` | `sporelins` | playable | [mods/sporelins/SPECS.md](../mods/sporelins/SPECS.md) |
-| Living Flowers | `mods/living_flowers/` | `living_flowers` | planned | [mods/living_flowers/SPECS.md](../mods/living_flowers/SPECS.md) |
+| Living Flowers | `mods/living_flowers/` | `living_flowers` | in progress | [mods/living_flowers/SPECS.md](../mods/living_flowers/SPECS.md) |
 | Storm Spirits | `mods/storm_spirits/` | `storm_spirits` | playable | [mods/storm_spirits/SPECS.md](../mods/storm_spirits/SPECS.md) |
 | Jellyfish | `mods/jellyfish/` | `jellyfish` | playable | [mods/jellyfish/SPECS.md](../mods/jellyfish/SPECS.md) |
 | Magma Golem | `mods/magma_golem/` | `magma_golem` | playable | [mods/magma_golem/SPECS.md](../mods/magma_golem/SPECS.md) |
@@ -34,6 +34,10 @@ on it.
 | Auk | `mods/auk/` | `auk` | playable | [mods/auk/SPECS.md](../mods/auk/SPECS.md) |
 | Zebra | `mods/zebra/` | `zebra` | planned | [mods/zebra/SPECS.md](../mods/zebra/SPECS.md) |
 | Gecko | `mods/gecko/` | `gecko` | in progress | [mods/gecko/SPECS.md](../mods/gecko/SPECS.md) |
+| Crocodile | `mods/crocodile/` | `crocodile` | in progress | [mods/crocodile/SPECS.md](../mods/crocodile/SPECS.md) |
+| Aether-Maw | `mods/aether_maw/` | `aether_maw` | in progress | [mods/aether_maw/SPECS.md](../mods/aether_maw/SPECS.md) |
+| Snow Leopard | `mods/snow_leopard/` | `snow_leopard` | in progress | [mods/snow_leopard/SPECS.md](../mods/snow_leopard/SPECS.md) |
+| Praying Mantis | `mods/mantis/` | `mantis` | planned | [mods/mantis/SPECS.md](../mods/mantis/SPECS.md) |
 
 `cargo creature list` prints the same table from the modules' `module.toml`.
 
@@ -86,8 +90,8 @@ day a second mod needs it (the move is part of that second mod's work, not a cop
 
 | In the library (`creature`) | In a mod |
 |---|---|
-| Generic systems, configured by data or by Rust parameters: glass jar and territories, the small fliers' flight and spawning, the big fliers' flight (soaring, following a friend), perching birds (hopping, flitting between trees), seabirds floating on the water, creeping and climbing (up trunks, up walls and across ceilings), growth and breeding (babies or laid eggs, hatched in the incubator), friends and the whistle that tells them to sit, wander or follow, food on the ground, colours and patterns, model drawing, glowing creatures' lights, fighting back, the locks on shared state (`creature::sync`), water creatures, touches, hunters, mob sounds, monsters sparing our creatures, the bestiary; small helpers several mods use (an item stack from its id, a puff of particles, a boat test, a behaviour's chance, its queue of actions for the tick, a creature's place for its signs) | The species: entity types, models, textures, sounds, items, recipes, loot, spawns, AI tuning, balance numbers |
-| Shared blocks and items (`creature:glass_jar`, `creature:guide`, `creature:incubator`) | The mod's own blocks and items (`cyclops:club`) |
+| Generic systems, configured by data or by Rust parameters: glass jar and territories, the small fliers' flight and spawning, the big fliers' flight (soaring, following a friend), perching birds (hopping, flitting between trees), seabirds floating on the water, creeping and climbing (up trunks, up walls and across ceilings), growth and breeding (babies or laid eggs, hatched in the incubator; feeding a friend its love food; two sexes), friends and the whistle that tells them to sit, wander or follow, food on the ground, colours and patterns, model drawing, glowing creatures' lights, fighting back, the locks on shared state (`creature::sync`), water creatures, touches, hunters, mob sounds, monsters sparing our creatures, the bestiary; small helpers several mods use (an item stack from its id, a puff of particles, a boat test, a behaviour's chance, its queue of actions for the tick, a creature's place for its signs) | The species: entity types, models, textures, sounds, items, recipes, loot, spawns, AI tuning, balance numbers |
+| Shared blocks and items (`creature:glass_jar`, `creature:guide`, `creature:incubator`, the birds' meat `creature:raw_bird` and `creature:cooked_bird`) | The mod's own blocks and items (`cyclops:club`) |
 | The series' creative tab | The list of its items for that tab (`module.toml`) |
 | Shared translations (`creature` lang files) | Its own translations |
 

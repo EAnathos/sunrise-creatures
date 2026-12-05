@@ -32,6 +32,11 @@ const USED: &[&str] = &[
     "minecraft:large_smoke",
     "minecraft:note",
     "minecraft:splash",
+    "minecraft:cherry_leaves",
+    "minecraft:white_ash",
+    "minecraft:sweep_attack",
+    "minecraft:reverse_portal",
+    "minecraft:witch",
 ];
 
 static KEYS: Mutex<BTreeMap<&'static str, ParticleKey>> = Mutex::new(BTreeMap::new());

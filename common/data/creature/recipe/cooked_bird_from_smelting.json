@@ -1,0 +1,37 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:or",
+      "values": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "auk"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "blackbirds"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "seagulls"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "toucan"
+        },
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vulture"
+        }
+      ]
+    }
+  ],
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": "creature:raw_bird",
+  "result": {
+    "id": "creature:cooked_bird"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

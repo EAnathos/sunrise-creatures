@@ -1,0 +1,10 @@
+# Snow Leopard's description for the repository's tools (docs/ARCHITECTURE.md); not shipped in the mod.
+id = "snow_leopard"
+name = "Snow Leopard"
+status = "in progress"
+# Its items in the series' creative tab, in order.
+creative = [
+  "snow_leopard:snow_leopard_spawn_egg",
+]
+# Its Rust is built on Sunrise's mod_api.
+ported = true

@@ -34,7 +34,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "seagulls:raw_seagull",
+          "name": "creature:raw_bird",
           "modifier": [
             {
               "type": "minecraft:set_count",

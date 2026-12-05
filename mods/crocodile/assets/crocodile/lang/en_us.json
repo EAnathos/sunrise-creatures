@@ -1,0 +1,9 @@
+{
+  "entity.crocodile.crocodile": "Crocodile",
+  "item.crocodile.crocodile_spawn_egg": "Crocodile Spawn Egg",
+  "item.crocodile.crocodile_egg": "Crocodile Egg",
+  "bestiary.crocodile.hiss": "Warning hiss",
+  "bestiary.crocodile.hunt": "Hunts",
+  "bestiary.crocodile.hatch": "Hatch",
+  "bestiary.crocodile.item.crocodile_egg.use": "Hatches in an incubator at the warmth it likes best: a young crocodile, your friend"
+}

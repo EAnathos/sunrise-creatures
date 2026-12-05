@@ -4,13 +4,13 @@
 //!
 //! In priority order: `Stay` (sat where its friend told it), `Flee` (a wild one, from a player within 6 blocks or a
 //! fox or a wolf), `Eat` (a raw fish on the ground), `Swim` (to its friend, on the water), following its friend on land
-//! (the library's `Follow`, as `FOLLOWING` says), `Dive` (for a fish of its own), `Ashore` (back to land, at night or
-//! after a while at sea), `Roam` (off across the water), `ToSea` (into the water, by day), `Rest` (on the shore at night), the library's `Float`
-//! (bobbing on the water), `Walk`; `Upkeep` watches every tick (held at the surface in the water, its splashes and
-//! calls).
+//! (the library's `Follow`, as `FOLLOWING` says), `Dive` (for a fish of its own), the library's `Ashore` (back to
+//! land, at night or after a while at sea), `Roam` (off across the water), the library's `ToWater` (into the water, by
+//! day), `Rest` (on the shore at night), the library's `Float` (bobbing on the water), `Walk`; `Upkeep` watches every
+//! tick (held at the surface in the water, its time at sea, its splashes and calls).
 
 use creature::body::{Behaviour, Body, Vec3, World};
-use creature::floating::Floating;
+use creature::floating::{Ashore, Floating, ToWater, deep, find, water};
 use creature::friend::Following;
 use creature::state::EntityMap;
 
@@ -63,8 +63,6 @@ fn around(id: u32) -> Around {
 /// For its drawing (single player: the renderer reads them): under the water, resting on the shore.
 static DIVING: EntityMap<()> = EntityMap::new();
 static RESTING: EntityMap<()> = EntityMap::new();
-/// How long each has been on the water (ticks), and how long it stays out this time.
-static AT_SEA: EntityMap<(i32, i32)> = EntityMap::new();
 
 pub(crate) fn diving(id: u32) -> bool {
     DIVING.locked().contains_key(&id)
@@ -88,14 +86,15 @@ pub(crate) fn behaviours() -> Vec<Box<dyn Behaviour>> {
     vec![
         Box::new(Upkeep::default()),
         Box::new(Stay),
+        Box::new(creature::growth::Mate::new(&crate::BREEDING)),
         Box::new(Flee::default()),
         Box::new(Eat::default()),
         Box::new(Swim),
         Box::new(creature::friend::Follow::new(&FOLLOWING)),
         Box::new(Dive::default()),
-        Box::new(Ashore::default()),
+        Box::new(Ashore::new(&FLOATING, SHORE_RANGE, ashore)),
         Box::new(Roam::default()),
-        Box::new(ToSea::default()),
+        Box::new(ToWater::new(SEA_RANGE, 3, 600, 1.1, to_sea)),
         Box::new(Rest),
         Box::new(creature::floating::Float::new(&FLOATING)),
         Box::new(Walk::default()),
@@ -136,58 +135,6 @@ fn night(cx: &World<'_>) -> bool {
     !cx.daylight
 }
 
-/// The top of the column at `x`, `z` near height `y`: the first block that isn't air from 3 blocks over it down to 4
-/// under, and its height.
-fn top(cx: &World<'_>, x: i32, y: i32, z: i32) -> Option<(i32, String)> {
-    (y - 4..=y + 3).rev().find_map(|ty| {
-        let block = cx.block([x, ty, z]);
-        (block != "minecraft:air" && !block.is_empty()).then_some((ty, block))
-    })
-}
-
-/// How many of the nearest places `find` chooses among.
-const CHOICES: usize = 8;
-
-/// A place within `range` blocks whose top block `wanted` takes (given where it is and its id), the middle of the block
-/// over it: one of the `CHOICES` nearest, at random, so that a group doesn't all make for the same spot. Rings outwards,
-/// twelve places a ring.
-fn find(m: &mut Body, cx: &World<'_>, range: i32, wanted: impl Fn([i32; 3], &str) -> bool) -> Option<[f64; 3]> {
-    let offset = f64::from(m.random.next_float()) * std::f64::consts::TAU;
-    let (y, here) = (m.position.y.floor() as i32, m.position);
-    let mut found = Vec::new();
-    'rings: for r in (2..=range).step_by(2) {
-        for k in 0..12 {
-            let angle = offset + f64::from(k) * std::f64::consts::TAU / 12.0;
-            let x = (here.x + angle.cos() * f64::from(r)).floor() as i32;
-            let z = (here.z + angle.sin() * f64::from(r)).floor() as i32;
-            if let Some((ty, block)) = top(cx, x, y, z)
-                && wanted([x, ty, z], &block)
-            {
-                found.push([f64::from(x) + 0.5, f64::from(ty) + 1.0, f64::from(z) + 0.5]);
-                if found.len() == CHOICES {
-                    break 'rings;
-                }
-            }
-        }
-    }
-    let pick = m.random.next_int_bound(found.len() as i32)?;
-    Some(found[pick as usize])
-}
-
-fn water(block: &str) -> bool {
-    block == "minecraft:water"
-}
-
-/// Land to stand on: a top block that isn't water, lava or leaves.
-fn land(block: &str) -> bool {
-    !water(block) && block != "minecraft:lava" && !block.ends_with("leaves")
-}
-
-/// Open water at least 3 blocks deep at `p` (its top block).
-fn deep(cx: &World<'_>, p: [i32; 3]) -> bool {
-    (0..3).all(|d| water(&cx.block([p[0], p[1] - d, p[2]])))
-}
-
 /// Goes to `to`: waddling on land, paddling on the water, at `speed`.
 fn go(m: &mut Body, cx: &World<'_>, to: [f64; 3], speed: f64) {
     if m.in_water {
@@ -212,12 +159,8 @@ impl Behaviour for Upkeep {
         false
     }
     fn tick(&mut self, m: &mut Body, cx: &World<'_>) {
-        if m.in_water {
-            if !diving(m.id) {
-                creature::floating::hold(m, cx, &FLOATING);
-            }
-        } else {
-            m.no_gravity = false;
+        if m.in_water && !diving(m.id) {
+            creature::floating::hold(m, cx, &FLOATING);
         }
         if self.wet.is_some_and(|w| w != m.in_water) {
             creature::sounds::queue(m.id, SPLASH, 0.6, 1.0);
@@ -226,16 +169,7 @@ impl Behaviour for Upkeep {
             }
         }
         self.wet = Some(m.in_water);
-        {
-            let length = m.random.between(SEA_FOR);
-            let mut all = AT_SEA.locked();
-            let sea = all.entry(m.id).or_insert((0, length));
-            if m.in_water {
-                sea.0 += 1;
-            } else if m.on_ground {
-                *sea = (0, length);
-            }
-        }
+        creature::floating::keep(m, SEA_FOR);
         if resting(m.id) {
             if m.chance(900) {
                 creature::sounds::queue(m.id, CALL, 0.5, 0.9 + m.random.next_float() * 0.2);
@@ -454,7 +388,7 @@ impl Behaviour for Dive {
             m.position.y.floor() as i32 - 1,
             m.position.z.floor() as i32,
         ];
-        let start = free(m) && m.in_water && self.wait <= 0 && deep(cx, feet);
+        let start = free(m) && m.in_water && self.wait <= 0 && deep(cx, feet, 3);
         if start {
             self.on = true;
             self.phase = DivePhase::Down;
@@ -522,38 +456,9 @@ impl Behaviour for Dive {
 const SHORE_RANGE: i32 = 24;
 const SEA_RANGE: i32 = 12;
 
-/// Back to land (SPECS §2): at night, or after its while at sea, it paddles to the nearest shore. Wild, or wandering.
-#[derive(Debug, Default)]
-struct Ashore {
-    to: Option<[f64; 3]>,
-    ticks: i32,
-}
-
-impl Behaviour for Ashore {
-    fn can_use(&mut self, m: &mut Body, cx: &World<'_>) -> bool {
-        let long = AT_SEA.locked().get(&m.id).is_some_and(|(at, length)| at > length);
-        let on = free(m) && m.in_water && (night(cx) || long);
-        if !on {
-            self.to = None;
-            return false;
-        }
-        self.ticks -= 1;
-        if self.to.is_none() || self.ticks <= 0 {
-            self.to = find(m, cx, SHORE_RANGE, |_, b| land(b));
-            self.ticks = 200;
-        }
-        self.to.is_some()
-    }
-    fn tick(&mut self, m: &mut Body, cx: &World<'_>) {
-        if let Some(to) = self.to {
-            creature::floating::paddle(m, cx, &FLOATING, to, 1.0);
-            // At the shore: a hop up onto it.
-            if creature::body::flat_distance(m.position.array(), to) < 1.6 && to[1] > m.position.y {
-                m.velocity.y = 0.42;
-                m.no_gravity = false;
-            }
-        }
-    }
+/// Back to land (SPECS §2): at night, or after its while at sea (the library's `Ashore`). Wild, or wandering.
+fn ashore(m: &Body, cx: &World<'_>) -> bool {
+    free(m) && (night(cx) || creature::floating::stayed(m.id))
 }
 
 /// Out at sea: now and then it paddles off to open water somewhere around it, each its own way, between its drifts and
@@ -579,7 +484,7 @@ impl Behaviour for Roam {
             // Somewhere at least 6 blocks off, not the spot it floats on.
             let here = m.position.array();
             self.to = find(m, cx, ROAM_RANGE, |p, b| {
-                water(b) && deep(cx, p) && (f64::from(p[0]) - here[0]).hypot(f64::from(p[2]) - here[2]) > 6.0
+                water(b) && deep(cx, p, 3) && (f64::from(p[0]) - here[0]).hypot(f64::from(p[2]) - here[2]) > 6.0
             });
             self.ticks = ROAM_FOR;
         }
@@ -601,40 +506,10 @@ impl Behaviour for Roam {
     }
 }
 
-/// Into the water (SPECS §2): by day, now and then, it waddles down to open water near it. Wild, or wandering.
-#[derive(Debug, Default)]
-struct ToSea {
-    to: Option<[f64; 3]>,
-    ticks: i32,
-}
-
-impl Behaviour for ToSea {
-    fn can_use(&mut self, m: &mut Body, cx: &World<'_>) -> bool {
-        if m.in_water || !free(m) || night(cx) {
-            self.to = None;
-            return false;
-        }
-        if self.to.is_none() && m.on_ground && m.chance(600) {
-            self.to = find(m, cx, SEA_RANGE, |p, b| water(b) && deep(cx, p));
-            self.ticks = 400;
-        }
-        self.ticks -= 1;
-        if self.ticks <= 0 {
-            self.to = None;
-        }
-        self.to.is_some()
-    }
-    fn stop(&mut self, m: &mut Body, _: &World<'_>) {
-        self.to = None;
-        m.stop_walking = true;
-    }
-    fn tick(&mut self, m: &mut Body, _: &World<'_>) {
-        if let Some(to) = self.to
-            && self.ticks % 20 == 0
-        {
-            m.walk_to = Some((to, 1.1));
-        }
-    }
+/// Into the water (SPECS §2): by day, now and then, it waddles down to open water near it (the library's `ToWater`).
+/// Wild, or wandering.
+fn to_sea(m: &Body, cx: &World<'_>) -> bool {
+    free(m) && !night(cx)
 }
 
 /// Resting on the shore at night (SPECS §2): it stands still, calling quietly now and then (`Upkeep`).
@@ -700,11 +575,5 @@ mod tests {
         queue(Action::Caught { auk: 3 });
         assert_eq!(actions(), vec![Action::Caught { auk: 3 }]);
         assert!(actions().is_empty());
-    }
-
-    #[test]
-    fn it_stands_on_land_but_not_on_water_or_leaves() {
-        assert!(land("minecraft:gravel") && land("minecraft:ice") && land("minecraft:snow"));
-        assert!(!land("minecraft:water") && !land("minecraft:oak_leaves") && !land("minecraft:lava"));
     }
 }

@@ -1,0 +1,9 @@
+{
+  "entity.crocodile.crocodile": "Crocodile",
+  "item.crocodile.crocodile_spawn_egg": "Œuf d'apparition de crocodile",
+  "item.crocodile.crocodile_egg": "Œuf de crocodile",
+  "bestiary.crocodile.hiss": "Sifflement d'avertissement",
+  "bestiary.crocodile.hunt": "Chasse",
+  "bestiary.crocodile.hatch": "Éclosion",
+  "bestiary.crocodile.item.crocodile_egg.use": "Éclot dans une couveuse à la chaleur qu'il préfère : un jeune crocodile, ton ami"
+}

@@ -20,14 +20,13 @@ use creature::bestiary::{Fact, Species};
 use creature::flight::Wings;
 use creature::state::EntityMap;
 use mod_api::{
-    BlockEntityDrawContext, EntityInteractEvent, EntityRenderState, EntityRenderer, EntityTickPostEvent, Hooks,
-    HostSide, InteractionResult, RegisterEntityRenderersEvent, Registrar, RegistrationContext, ServerHost,
+    BlockEntityDrawContext, EntityInteractEvent, EntityRenderState, EntityRenderer, EntityTickPostEvent, Flow, Hooks,
+    HostSide, InteractionResult, LivingDeathEvent, RegisterEntityRenderersEvent, Registrar, RegistrationContext,
+    ServerHost,
 };
 
 pub const KIND: &str = "toucan:toucan";
 const EGG: &str = "toucan:toucan_spawn_egg";
-const RAW: &str = "toucan:raw_toucan";
-const COOKED: &str = "toucan:cooked_toucan";
 const TEXTURE: &str = "toucan:entity/toucan/toucan";
 
 /// Its box (blocks, SPECS §2); its model is drawn at its size (16 texels a block), its feet this far above its
@@ -95,17 +94,70 @@ fn on_leaves(ground: creature::territory::Ground<'_>, p: [i32; 3]) -> bool {
 }
 
 const FEED_FACT: &str = "feed";
+/// Its egg (SPECS, "Breeding"): laid by two befriended ones in love, dropped beside the mother, hatched in the
+/// library's incubator at its warmth; a wild one may drop one as it dies (the library's `growth`).
+const LAID_EGG: &str = "toucan:toucan_egg";
+/// Its love food: fed by its friend, a grown befriended one falls in love, a young one grows faster.
+const LOVE_FOOD: &[&str] = &["minecraft:melon_slice"];
+/// Its breeding (the library's `growth`): an egg rather than a baby; a young one grows up in 20 minutes.
+pub(crate) static BREEDING: creature::growth::Breeding = creature::growth::Breeding {
+    kind: KIND,
+    young: 24_000,
+    pause: 6_000,
+    love: 600,
+    meal: 1_200,
+    search: 8.0,
+    near: 1.5,
+    pace: 1.0,
+    egg: Some(LAID_EGG),
+    ..creature::growth::Breeding::DEFAULT
+};
+/// Its egg in the incubator: best at 60 degrees, hatching in 10 minutes there.
+static INCUBATED: creature::incubator::Egg = creature::incubator::Egg {
+    item: LAID_EGG,
+    breeding: &BREEDING,
+    warmth: 60,
+    hatch: 12_000,
+    fact: Some(HATCH_FACT),
+    ..creature::incubator::Egg::DEFAULT
+};
+const HATCH_FACT: &str = "hatch";
+static EGG_PAGE: creature::items::ItemPage = creature::items::ItemPage {
+    item: LAID_EGG,
+    dropped_by: &[KIND],
+    given_by: &[],
+    uses: &[creature::items::Use {
+        icon: creature::incubator::ITEM,
+        key: "bestiary.toucan.item.toucan_egg.use",
+    }],
+    ..creature::items::ItemPage::DEFAULT
+};
+
+/// A young one drawn small: half its size as it hatches, growing to its full size.
+fn young(draw: &mut dyn BlockEntityDrawContext, id: u32) {
+    let g = creature::growth::growth(id, &BREEDING);
+    if g < 1.0 {
+        draw.scale([0.5 + 0.5 * g; 3]);
+    }
+}
 
 /// Its page (SPECS §5): the biomes met in, the melon slice that tames it.
 static BESTIARY: Species = Species {
     id: KIND,
     biomes: BIOMES,
     wild: |id| creature::friend::of(id).is_none(),
-    facts: &[Fact {
-        id: FEED_FACT,
-        item: canopy::FOOD,
-        key: "bestiary.toucan.feed",
-    }],
+    facts: &[
+        Fact {
+            id: FEED_FACT,
+            item: canopy::FOOD,
+            key: "bestiary.toucan.feed",
+        },
+        Fact {
+            id: HATCH_FACT,
+            item: LAID_EGG,
+            key: "bestiary.toucan.hatch",
+        },
+    ],
     icon: EGG,
     scheme: None,
     rarity: creature::bestiary::Rarity::Rare,
@@ -115,27 +167,6 @@ static BESTIARY: Species = Species {
     ..Species::DEFAULT
 };
 const BOOK_SCALE: f32 = 0.4;
-
-static RAW_PAGE: creature::items::ItemPage = creature::items::ItemPage {
-    item: RAW,
-    dropped_by: &[KIND],
-    given_by: &[],
-    uses: &[creature::items::Use {
-        icon: "minecraft:chicken",
-        key: "bestiary.toucan.item.raw_toucan.use",
-    }],
-    ..creature::items::ItemPage::DEFAULT
-};
-static COOKED_PAGE: creature::items::ItemPage = creature::items::ItemPage {
-    item: COOKED,
-    dropped_by: &[],
-    given_by: &[],
-    uses: &[creature::items::Use {
-        icon: "minecraft:cooked_chicken",
-        key: "bestiary.toucan.item.cooked_toucan.use",
-    }],
-    ..creature::items::ItemPage::DEFAULT
-};
 
 /// One melon slice in this many tames it (SPECS §3).
 const FRIEND_CHANCE: u64 = 4;
@@ -200,6 +231,8 @@ fn sit_at(t: f32, staying: bool) -> f32 {
 /// creatures: despawning far from players unless befriended), what they queued, what it finds around it.
 fn tick(host: &mut dyn ServerHost, dimension: &str, id: u32) {
     creature::friend::tick(host, id);
+    creature::growth::tick(host, id, |_| None);
+    creature::growth::births(host, dimension, &BREEDING);
     creature::flutter::tick_post(host, dimension, KIND, id, canopy::behaviours);
     for action in canopy::actions() {
         act(host, action);
@@ -331,6 +364,7 @@ impl EntityRenderer for Draw {
         };
         draw.push();
         creature::model::living_pose(draw, entity);
+        young(draw, entity.id);
         face_forward(draw);
         if frame.sit > 0.0 && !frame.flying {
             draw.translate([0.0, -SIT_DROP * frame.sit, 0.0]);
@@ -352,8 +386,9 @@ impl Hooks for Toucan {
         creature::flutter::register(KIND, SIZE);
         creature::flutter::spawns_on(&SPAWNING, on_leaves);
         creature::bestiary::register(&BESTIARY);
-        creature::bestiary::register_item(&RAW_PAGE);
-        creature::bestiary::register_item(&COOKED_PAGE);
+        creature::meat::register();
+        creature::incubator::register(&INCUBATED);
+        creature::bestiary::register_item(&EGG_PAGE);
         creature::whistle::answers(KIND, &WHISTLE);
     }
 
@@ -368,7 +403,13 @@ impl Hooks for Toucan {
             return None;
         }
         let host = match host {
-            HostSide::Server(host) => host,
+            HostSide::Server(host) => {
+                // Its love food, from its friend (the library's `growth::feed`).
+                if creature::growth::feed(host, event, &BREEDING, LOVE_FOOD) {
+                    return Some(InteractionResult::Success);
+                }
+                host
+            }
             HostSide::Client(client) => {
                 let name_tag = event
                     .stack
@@ -389,6 +430,14 @@ impl Hooks for Toucan {
             creature::friend::set_staying(id, !f.sitting());
         }
         Some(InteractionResult::Consume)
+    }
+
+    /// A wild one may drop an egg as it dies (the library's `growth::wild_egg`).
+    fn living_death(&self, host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow {
+        if event.kind == KIND {
+            creature::growth::wild_egg(host, event.entity, &BREEDING);
+        }
+        Flow::Continue
     }
 
     fn entity_tick_post(&self, host: HostSide, event: &mut EntityTickPostEvent<'_>) {

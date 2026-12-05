@@ -84,6 +84,7 @@ pub(crate) fn behaviours() -> Vec<Box<dyn Behaviour>> {
     vec![
         Box::new(Upkeep),
         Box::new(Stay),
+        Box::new(creature::growth::Mate::new(&crate::BREEDING)),
         Box::new(creature::perch::Flee::new(
             &PERCHING,
             Threat::Found(|id| around(id).monster),

@@ -12,18 +12,47 @@ own look and its own attack; the other flowering blocks (pink petals, wildflower
 
 ## 0. Status
 
-Planned: the spec and the models, no code yet.
+In progress: coded in four steps (`ported = true`), none yet tried in game.
 
-- **One model per kind** (`assets/models/<kind>.bbmodel`, pictures in docs/models/), all with the same groups so the
-  same code poses them all: two root feet (`root_*`), a stem or a body (`body`), two leaves for arms (`leaf_*`) and the
-  bloom for a head (`head`), its face in the middle (glowing eyes, a zigzag of teeth) and its petals around it, each a
-  group (`petal_top`, `petal_bottom`, `petal_left`, `petal_right`) that opens wide when it attacks and closes while it
-  hides. Built with a shared builder in Blockbench, so the faces and proportions match.
-- **Kinds sharing a shape share a model** ✅, with a texture each: the four tulips (`tulip.bbmodel`: red, orange, white,
-  pink) and the golden dandelion (a second texture of `dandelion.bbmodel`). The eyeblossom is one model, open or closed
-  by its pose.
-
-Next: the code, on Sunrise.
+- **Step 1, the creature**: the entity (`living_flowers:living_flower`, its spawn egg), its kind rolled by biome (the
+  library's looks: each kind a pattern with its texture and swatch; the golden dandelion 1 in 50 dandelions; the
+  torchflower and the pitcher plant never wild), drawn with its kind's model (`model_*.rs`, their textures taken from
+  the models into `assets/`); a small flower's box 0.4 × 0.85, a tall one's 1.75 times as large with 20 health; its
+  client box as tall as it is and the crosshair picking it by its outline; spawning on a flower's ground with a vanilla
+  flower within 3 blocks, 1 or 2 together, day and night (not in the rain: the library's small creatures); rooted, its
+  petals closed over its face and swaying, until a player comes within 4 blocks (6 sprinting, 2 sneaking; not in
+  creative): it wakes with a rustle (the guide's "Ambush"), opens its petals and goes for them, letting them go past 16
+  blocks and rooting again where it is; hit, it fights back (the library's `anger`). It drops its flower. Monsters
+  leave it alone. The guide's page shows the kinds met as swatches of their colour ❓ (the spec's flower icons would
+  need the library's swatches to draw an item).
+- **Tried in game** (first round): the kinds, spawning, hiding and waking, the pots. Fixed after it: a flower strikes
+  and wakes only at what it sees (never through a wall); a bite reaches as far as touching (0.9 blocks between their
+  middles); each model's petals close as far as suits them (`kinds::Petals`: wide ones well over the face, narrow ones
+  a little, the tulips' as a cup); faces that overlapped exactly in the models (the pink tulip's flicker) moved apart;
+  the guide shows the kind picked; in its pot, a flower stands on the soil. Second round: in the guide's view, the tallest
+  kinds are drawn smaller to fit it (`kinds::drawn`: the lilac at 0.68, the peony 0.75, the rose bush 0.8, the
+  cornflower and the allium 0.9).
+- **Step 2, the attacks** (`kinds::Attack`, `strike`): each kind's of §2.1. The ranged ones keep their distance and
+  back off from a player too close (the dandelions' seeds from 3 to 8 blocks, the blue orchid's water up to 5, the
+  allium's florets from 4 to 9, landing 0.7 s later; the sunflower's glare up to 8 by day, a bite at night); the
+  cornflower lashes from 2.2, the lilac's perfume from 2.5, the lily of the valley's scent within 1.6 (Poison, no damage), the
+  pitcher plant pulls from 2, the peony slams; the oxeye daisy, awake, makes the living flowers within 6 blocks
+  regenerate; the rose bush's thorns hurt whoever hits it (1); the golden dandelion shimmers; the eyeblossom wakes only
+  at night, staring (Nausea) as it does.
+- **Step 3, befriending** (SPECS §3): a player holding its flower calms it (it watches the flower, lets them go);
+  given its flower, one chance in 3 it befriends them (the library's `try_befriend`), else it
+  stays calm 10 s; a befriended one fed its flower heals 4. Befriended, it follows on foot (the library's `Follow`),
+  sits when told (a right-click or the whistle: its roots splayed out under it, common/SPECS.md §3.19) or roots where
+  told to wander, keeps its petals open, never despawns, and **guards** its friend: the monster that last hurt them,
+  within 16 blocks, is its target (the guide's "Guard"); its friend never is. The guarding is the mod's own: the first
+  creature of the series to guard (the library's if a second one does).
+- **Step 4, the pots** (`pot`): as §4, one item (`living_flowers:potted_living_flower`) whose kind, friend and name are
+  its data, named "Potted Living Poppy" and drawn as its kind's vanilla potted flower (a tall one as its flower); placed,
+  a small block (`living_flowers:living_flower_pot`, the vanilla flower pot's model) whose block entity draws the
+  flower in it, swaying, turned to the player, its petals opening as its friend comes within 4 blocks. Sneak +
+  right-click with an empty hand takes it out (befriended, named, the pot dropped); broken, it gives the potted item
+  back (not in creative). It is the mod's own block rather than the glass jar's display block ❓ (§1): a pot draws its
+  flower moving and opening to its friend, which the jar's doesn't.
 
 ## 1. Technical context
 
@@ -102,8 +131,8 @@ one) ✅:
 
 ## 5. Bestiary page ✅
 
-One page for all the kinds (§1): the biomes met in, the kinds met, and the facts: "Ambush" (woken by you), "Flower"
-(befriended with its flower), "Pot" (potted), "Guard" (fought a monster for you).
+One page for all the kinds (§1): the biomes met in, the kinds met (sorted by colour, as a rainbow: the library's), and
+the facts: "Ambush" (woken by you), "Pot" (potted), "Guard" (fought a monster for you). Befriending teaches no fact ✅.
 
 ## 6. Out of scope for v1
 

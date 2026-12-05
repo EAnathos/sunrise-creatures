@@ -2,13 +2,14 @@
 //!
 //! - `vulture:vulture` copies the wandering trader: the library takes its goals off; it strolls, looks at players and
 //!   turns on whoever hurts it with vanilla's goals (added when it joins), and everything else it does runs from its
-//!   server tick (the library's `body`): `Sync` (its state, `state.rs`), `Fly` (ridden), `tame::Sit`,
-//!   `wild::DiveAttack`, the library's `creature::growth::Mate`, `tame::Eat`, then following its owner and soaring (the library's
-//!   `creature::flight::Follow` and `Soar`, as `tame::FOLLOWING` and `wild::SOARING` say).
+//!   server tick (the library's `body`): `Sync` (its state, `state.rs`), the library's `Ridden` (ridden, as `RIDING`
+//!   says), `tame::Sit`, `wild::DiveAttack`, the library's `creature::growth::Mate`, `tame::Eat`, then following its
+//!   owner and soaring (the library's `creature::flight::Follow` and `Soar`, as `tame::FOLLOWING` and `wild::SOARING`
+//!   say).
 //! - Mounting: a right-click on it by its owner, once it wears a saddle (`interaction.rs`, `EntityRef::start_riding`),
-//!   or `/ride`. Its rider's keys are heard by the server (`ride.rs`, `player_input`); sneaking descends in the air,
-//!   getting off only on the ground. The rider sits on its harness: its seat is declared in its entity type
-//!   (`passenger_attachments`).
+//!   or `/ride`. Its rider's keys are heard by the server (the library's `creature::ride`, `player_input`); sneaking
+//!   descends in the air, getting off only on the ground (`creature::ride::keep_seated`). The rider sits on its
+//!   harness: its seat is declared in its entity type (`passenger_attachments`).
 //! - Flight (the library's `creature::flight`, with its `WINGS`): it sets the vulture's speed directly, without
 //!   gravity, flown like a plane, banking into arc turns (SPECS §6.2).
 //! - Wild (SPECS §4): it soars in circles high up and glides back down (`wild.rs`), walks about, and fights back
@@ -24,7 +25,6 @@
 mod interaction;
 mod model;
 mod model_baby;
-mod ride;
 mod screen;
 mod sounds;
 mod state;
@@ -35,7 +35,7 @@ mod wild;
 use std::sync::{Arc, Mutex};
 
 use creature::body::{Behaviour, Body, World};
-use creature::flight::{Controls, Flight, Wings};
+use creature::flight::Wings;
 use creature::state::EntityMap;
 use creature::sync::Locked;
 use mod_api::{
@@ -120,26 +120,22 @@ const BOOK_SCALE: f32 = 0.33;
 pub const TAME_FACT: &str = "tame";
 pub const BREED_FACT: &str = "breed";
 
-static RAW_PAGE: creature::items::ItemPage = creature::items::ItemPage {
-    item: "vulture:raw_vulture",
-    dropped_by: &["vulture:vulture"],
+/// Its egg in the incubator: best at 45 degrees, hatching in 10 minutes there; a hatching teaches "Breeding".
+static INCUBATED: creature::incubator::Egg = creature::incubator::Egg {
+    item: state::LAID_EGG,
+    breeding: &state::BREEDING,
+    warmth: 45,
+    hatch: 12_000,
+    fact: Some(BREED_FACT),
+    ..creature::incubator::Egg::DEFAULT
+};
+static EGG_PAGE: creature::items::ItemPage = creature::items::ItemPage {
+    item: state::LAID_EGG,
+    dropped_by: &[KIND],
     given_by: &[],
     uses: &[creature::items::Use {
-        icon: "vulture:raw_vulture",
-        key: "bestiary.vulture.item.raw_vulture.use",
-    }],
-    ..creature::items::ItemPage::DEFAULT
-};
-static COOKED_PAGE: creature::items::ItemPage = creature::items::ItemPage {
-    item: "vulture:cooked_vulture",
-    dropped_by: &[],
-    given_by: &[creature::items::Use {
-        icon: "minecraft:flint_and_steel",
-        key: "bestiary.vulture.item.cooked_vulture.burnt",
-    }],
-    uses: &[creature::items::Use {
-        icon: "vulture:cooked_vulture",
-        key: "bestiary.vulture.item.cooked_vulture.use",
+        icon: creature::incubator::ITEM,
+        key: "bestiary.vulture.item.vulture_egg.use",
     }],
     ..creature::items::ItemPage::DEFAULT
 };
@@ -147,85 +143,17 @@ static COOKED_PAGE: creature::items::ItemPage = creature::items::ItemPage {
 #[derive(Default)]
 struct Vulture;
 
-/// Walking speed on the ground, ridden, in blocks per tick: as fast as it walks by itself.
-const WALK: f64 = 0.1;
-/// Backing up on the ground (S), a share of `WALK`.
-const BACK: f64 = 0.4;
 /// Its peck when it fights (SPECS §4).
 const ATTACK_DAMAGE: f32 = 3.0;
 
-/// The pitch it takes, ridden, climbing (Space) and descending (sneak), in degrees.
-const CLIMB_PITCH: f32 = 35.0;
-const DESCEND_PITCH: f32 = 35.0;
-/// How far A or D, held in the air, sets its wanted heading to that side of the look, in degrees.
-const STEER: f32 = 45.0;
-
-/// Ridden flight (SPECS §6.2): the rider's look turns it and the keys steer the library's `creature::flight::Flight`. W flaps up to the
-/// cruising speed, S brakes, A / D steer to a side, Space climbs with strong flaps (and takes off from the ground), sneak
-/// descends (getting off only on the ground, `ride.rs`); on the ground it walks, and S backs it up slowly.
-#[derive(Debug, Default)]
-struct Fly {
-    flight: Flight,
-    on: bool,
-}
-
-impl Behaviour for Fly {
-    fn can_use(&mut self, m: &mut Body, _: &World<'_>) -> bool {
-        let on = creature::ride::of(m.id).is_some();
-        if on && !self.on {
-            self.flight = Flight::default();
-            m.body_yaw = m.yaw;
-        }
-        self.on = on;
-        on
-    }
-    fn stop(&mut self, m: &mut Body, _: &World<'_>) {
-        self.on = false;
-        self.flight.land(m);
-        talons::release(m.id);
-    }
-    fn tick(&mut self, m: &mut Body, cx: &World<'_>) {
-        let Some(r) = creature::ride::of(m.id) else {
-            return;
-        };
-        if m.on_ground && !r.jumping {
-            // On the ground: a slow walk where the rider looks, backing up slower still.
-            self.flight.land(m);
-            m.yaw = r.yaw;
-            m.body_yaw = r.yaw;
-            m.head_yaw = r.yaw;
-            let (s, c) = f64::from(r.yaw).to_radians().sin_cos();
-            let (fwd, strafe) = (f64::from(r.forward), f64::from(r.strafe));
-            let fwd = if fwd < 0.0 { fwd * BACK } else { fwd };
-            m.velocity.x = (strafe * c - fwd * s) * WALK;
-            m.velocity.z = (fwd * c + strafe * s) * WALK;
-            return;
-        }
-        // Space climbs, sneak descends, nothing keeps it level; the look only turns it.
-        let pitch = if r.jumping {
-            -CLIMB_PITCH
-        } else if r.descend {
-            DESCEND_PITCH
-        } else {
-            0.0
-        };
-        // A (a positive strafe) turns it left, towards a lower yaw.
-        let controls = Controls {
-            yaw: r.yaw - r.strafe.clamp(-1.0, 1.0) * STEER,
-            pitch,
-            flap: r.forward > 0.0,
-            brake: r.forward < 0.0,
-            boost: r.jumping,
-            ridden: true,
-            ..Controls::DEFAULT
-        };
-        self.flight.tick(m, &controls, &WINGS);
-        if creature::ride::ability(r.player) {
-            talons::toggle(m, cx);
-        }
-        talons::follow(m);
-    }
-}
+/// Ridden flight (SPECS §6.2, the library's `creature::flight::Ridden`): as the library's defaults, the special ability
+/// key catching the creature below in its talons (`talons`).
+static RIDING: creature::flight::Riding = creature::flight::Riding {
+    ability: talons::toggle,
+    each: talons::follow,
+    off: talons::release,
+    ..creature::flight::Riding::DEFAULT
+};
 
 /// Every tick, beside what it does: its state (`state::sync`), no fall damage (SPECS §6), its hearts, its call.
 #[derive(Debug)]
@@ -568,8 +496,9 @@ impl Hooks for Vulture {
         let _ = r.register_attachment_type("vulture:state", false);
         screen::declare(r);
         creature::bestiary::register(&BESTIARY);
-        creature::bestiary::register_item(&RAW_PAGE);
-        creature::bestiary::register_item(&COOKED_PAGE);
+        creature::meat::register();
+        creature::incubator::register(&INCUBATED);
+        creature::bestiary::register_item(&EGG_PAGE);
     }
 
     fn register_entity_renderers(&self, _: &RegistrationContext, event: &mut RegisterEntityRenderersEvent<'_>) {
@@ -628,7 +557,7 @@ impl Hooks for Vulture {
         if event.vehicle_kind != KIND || event.mounting {
             return Flow::Continue;
         }
-        if ride::keep_seated(&*host, event.vehicle) {
+        if creature::ride::keep_seated(&*host, event.vehicle) {
             return Flow::Cancel;
         }
         if let Some(player) = creature::mob::player_of(&*host, event.entity) {
@@ -653,6 +582,7 @@ impl Hooks for Vulture {
         if event.kind == KIND {
             screen::died(host, event.entity);
             talons::release(event.entity);
+            creature::growth::wild_egg(host, event.entity, &state::BREEDING);
         }
         Flow::Continue
     }
@@ -671,7 +601,7 @@ impl Hooks for Vulture {
             creature::body::tick(host, id, || {
                 vec![
                     Box::new(Sync),
-                    Box::new(Fly::default()),
+                    Box::new(creature::flight::Ridden::new(&RIDING, &WINGS)),
                     Box::new(tame::Sit),
                     Box::new(wild::DiveAttack::default()),
                     Box::new(creature::growth::Mate::new(&state::BREEDING)),

@@ -24,14 +24,12 @@ use creature::state::EntityMap;
 use life::{Action, Around};
 use mod_api::{
     BlockEntityDrawContext, EntityInteractEvent, EntityRenderState, EntityRenderer, EntityTickPostEvent, Flow, HitHost,
-    Hooks, HostSide, InteractionResult, LivingIncomingDamageEvent, RegisterEntityRenderersEvent, Registrar,
-    RegistrationContext, ServerHost,
+    Hooks, HostSide, InteractionResult, LivingDeathEvent, LivingIncomingDamageEvent, RegisterEntityRenderersEvent,
+    Registrar, RegistrationContext, ServerHost,
 };
 
 pub const KIND: &str = "blackbirds:blackbird";
 const EGG: &str = "blackbirds:blackbird_spawn_egg";
-const RAW: &str = "blackbirds:raw_blackbird";
-const COOKED: &str = "blackbirds:cooked_blackbird";
 
 /// Its box (blocks, SPECS §2); its model is drawn at its size (16 texels a block).
 const SIZE: creature::mob::Size = creature::mob::Size {
@@ -39,6 +37,8 @@ const SIZE: creature::mob::Size = creature::mob::Size {
     height: 0.5,
     eye_height: 0.4,
 };
+/// How much larger than its box the guide's view frames it (`creature::bestiary::view_size`): drawn a little smaller.
+const VIEW_FRAME: f32 = 1.15;
 
 /// Its sounds (SPECS §2, `sources/sounds.toml`, cut from CC0 freesound recordings): its song (a phrase at a time, in its
 /// own voice), its call, its alarm chatter as it takes off, its wing beats; hurt and death are its entity type's.
@@ -134,6 +134,59 @@ fn on_grass_or_leaves(ground: creature::territory::Ground<'_>, p: [i32; 3]) -> b
 const SONG_FACT: &str = "song";
 const WORM_FACT: &str = "worm";
 const BEFRIEND_FACT: &str = "befriend";
+/// Its egg (SPECS, "Breeding"): laid by two befriended ones in love, dropped beside the mother, hatched in the
+/// library's incubator at its warmth; a wild one may drop one as it dies (the library's `growth`).
+const LAID_EGG: &str = "blackbirds:blackbird_egg";
+/// Its love food: fed by its friend, a grown befriended one falls in love, a young one grows faster.
+const LOVE_FOOD: &[&str] = &["minecraft:sweet_berries"];
+/// Its breeding (the library's `growth`): an egg rather than a baby; a young one grows up in 20 minutes.
+pub(crate) static BREEDING: creature::growth::Breeding = creature::growth::Breeding {
+    kind: KIND,
+    young: 24_000,
+    pause: 6_000,
+    love: 600,
+    meal: 1_200,
+    search: 8.0,
+    near: 1.5,
+    pace: 1.0,
+    egg: Some(LAID_EGG),
+    pairs: Some(male_and_female),
+    ..creature::growth::Breeding::DEFAULT
+};
+/// Its egg in the incubator: best at 50 degrees, hatching in 10 minutes there.
+static INCUBATED: creature::incubator::Egg = creature::incubator::Egg {
+    item: LAID_EGG,
+    breeding: &BREEDING,
+    warmth: 50,
+    hatch: 12_000,
+    fact: Some(HATCH_FACT),
+    ..creature::incubator::Egg::DEFAULT
+};
+const HATCH_FACT: &str = "hatch";
+static EGG_PAGE: creature::items::ItemPage = creature::items::ItemPage {
+    item: LAID_EGG,
+    dropped_by: &[KIND],
+    given_by: &[],
+    uses: &[creature::items::Use {
+        icon: creature::incubator::ITEM,
+        key: "bestiary.blackbirds.item.blackbird_egg.use",
+    }],
+    ..creature::items::ItemPage::DEFAULT
+};
+
+/// Whether blackbirds `a` and `b` may pair (SPECS §6): a male and a female, their looks differing.
+fn male_and_female(a: u32, b: u32) -> bool {
+    let sex = |id: u32| creature::colours::look(id).map(|l| l.pattern);
+    matches!((sex(a), sex(b)), (Some(x), Some(y)) if x != y)
+}
+
+/// A young one drawn small: half its size as it hatches, growing to its full size.
+fn young(draw: &mut dyn BlockEntityDrawContext, id: u32) {
+    let g = creature::growth::growth(id, &BREEDING);
+    if g < 1.0 {
+        draw.scale([0.5 + 0.5 * g; 3]);
+    }
+}
 
 /// Its page (SPECS §5): the biomes met in, its two looks, its facts.
 static BESTIARY: Species = Species {
@@ -156,6 +209,11 @@ static BESTIARY: Species = Species {
             item: life::FOOD,
             key: "bestiary.blackbirds.befriend",
         },
+        Fact {
+            id: HATCH_FACT,
+            item: LAID_EGG,
+            key: "bestiary.blackbirds.hatch",
+        },
     ],
     icon: EGG,
     scheme: Some(&SCHEME),
@@ -165,27 +223,6 @@ static BESTIARY: Species = Species {
     draw_scale: 1.0,
     draw_lift: 0.0,
     ..Species::DEFAULT
-};
-
-static RAW_PAGE: creature::items::ItemPage = creature::items::ItemPage {
-    item: RAW,
-    dropped_by: &[KIND],
-    given_by: &[],
-    uses: &[creature::items::Use {
-        icon: "minecraft:chicken",
-        key: "bestiary.blackbirds.item.raw_blackbird.use",
-    }],
-    ..creature::items::ItemPage::DEFAULT
-};
-static COOKED_PAGE: creature::items::ItemPage = creature::items::ItemPage {
-    item: COOKED,
-    dropped_by: &[],
-    given_by: &[],
-    uses: &[creature::items::Use {
-        icon: "minecraft:cooked_chicken",
-        key: "bestiary.blackbirds.item.cooked_blackbird.use",
-    }],
-    ..creature::items::ItemPage::DEFAULT
 };
 
 /// Cats and foxes hunt wild blackbirds (SPECS §2, the library's `prey`).
@@ -233,6 +270,8 @@ static FLYING: EntityMap<bool> = EntityMap::new();
 /// finds around it.
 fn tick(host: &mut dyn ServerHost, dimension: &str, id: u32) {
     creature::friend::tick(host, id);
+    creature::growth::tick(host, id, |_| None);
+    creature::growth::births(host, dimension, &BREEDING);
     creature::colours::tick(host, id, &SCHEME);
     if creature::friend::of(id).is_none() && creature::prey::tick(host, dimension, id, KIND) {
         return;
@@ -387,6 +426,7 @@ impl EntityRenderer for Draw {
         };
         draw.push();
         creature::model::living_pose(draw, entity);
+        young(draw, entity.id);
         if frame.sitting && !frame.flying {
             draw.translate([0.0, -SIT_DROP, 0.0]);
         }
@@ -416,8 +456,11 @@ impl Hooks for Blackbirds {
         creature::prey::register(&PREY);
         creature::prey::add_hunter("worms:worm", &WORM_HUNTER);
         creature::bestiary::register(&BESTIARY);
-        creature::bestiary::register_item(&RAW_PAGE);
-        creature::bestiary::register_item(&COOKED_PAGE);
+        // Framed in the guide's view a little larger than its box, so it is drawn a little smaller there.
+        creature::bestiary::view_size(KIND, SIZE.width * VIEW_FRAME, SIZE.height * VIEW_FRAME);
+        creature::meat::register();
+        creature::incubator::register(&INCUBATED);
+        creature::bestiary::register_item(&EGG_PAGE);
         creature::whistle::answers(KIND, &creature::whistle::Whistle::DEFAULT);
     }
 
@@ -427,7 +470,28 @@ impl Hooks for Blackbirds {
 
     /// Right-click by its friend: it sits, or follows again (the library's `friend::right_click`).
     fn entity_interact(&self, host: HostSide, event: &mut EntityInteractEvent<'_>) -> Option<InteractionResult> {
+        if event.kind != KIND {
+            return None;
+        }
+        // Its love food, from its friend (the library's `growth::feed`), else its friend's sit or follow.
+        let host = match host {
+            HostSide::Server(server) => {
+                if creature::growth::feed(server, event, &BREEDING, LOVE_FOOD) {
+                    return Some(InteractionResult::Success);
+                }
+                HostSide::Server(server)
+            }
+            client => client,
+        };
         creature::friend::right_click(host, event, KIND, 0.6)
+    }
+
+    /// A wild one may drop an egg as it dies (the library's `growth::wild_egg`).
+    fn living_death(&self, host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow {
+        if event.kind == KIND {
+            creature::growth::wild_egg(host, event.entity, &BREEDING);
+        }
+        Flow::Continue
     }
 
     fn entity_tick_post(&self, host: HostSide, event: &mut EntityTickPostEvent<'_>) {
@@ -450,6 +514,11 @@ impl Hooks for Blackbirds {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_male_and_a_female_pair() {
+        assert!(!male_and_female(9_100_001, 9_100_002), "looks not rolled yet: neither");
+    }
 
     fn frame() -> Frame {
         Frame::default()

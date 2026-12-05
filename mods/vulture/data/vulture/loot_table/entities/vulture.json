@@ -34,7 +34,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "vulture:raw_vulture",
+          "name": "creature:raw_bird",
           "modifier": [
             {
               "type": "minecraft:set_count",
