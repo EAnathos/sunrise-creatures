@@ -1,6 +1,6 @@
 //! A saddle (SPECS §6.1): what makes a befriended creature rideable, fitted by its friend's right-click with a vanilla
 //! saddle (`fit`), dropped when it dies (`died`). Users: the Aether-Maw. The Vulture and the Elephant keep their own
-//! gear for now (the vulture's state, the elephant's blanket and chests), to move here with the Zebra.
+//! gear for now (the vulture's state, the elephant's blanket and chests), to move here later.
 //!
 //! It is saved on the creature (`creature:saddle`), read the first time its tick sees it (`tick`), and kept here by its
 //! id for the drawing (single player: the renderer reads it).
