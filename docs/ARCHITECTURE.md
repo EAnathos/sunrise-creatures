@@ -42,6 +42,7 @@ on it.
 | Platypus | `mods/platypus/` | `platypus` | planned | [mods/platypus/README.md](../mods/platypus/README.md) |
 | Longhorn Beetle | `mods/longhorn/` | `longhorn` | planned | [mods/longhorn/README.md](../mods/longhorn/README.md) |
 | Millipede | `mods/millipede/` | `millipede` | planned | [mods/millipede/README.md](../mods/millipede/README.md) |
+| Bison | `mods/bison/` | `bison` | planned | [mods/bison/README.md](../mods/bison/README.md) |
 
 `cargo creature list` prints the same table from the modules' `module.toml`.
 

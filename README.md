@@ -134,6 +134,7 @@ code to come.
 | ![](docs/models/platypus-platypus-front.png) | [Platypus](mods/platypus/README.md) | planned (model made) | A platypus of riverbanks and ponds, with a flat duck bill, webbed feet and a broad paddle tail |
 | ![](docs/models/longhorn-longhorn-front.png) | [Longhorn Beetle](mods/longhorn/README.md) | planned (model made) | A longhorn beetle of the woods, black with pale blue spots, its banded antennae longer than its body |
 | ![](docs/models/millipede-millipede-front.png) | [Millipede](mods/millipede/README.md) | planned (model made) | A millipede of the forest floor, its glossy brown segments rippling over its many legs, curling up when frightened |
+| ![](docs/models/bison-bison-front.png) | [Bison](mods/bison/README.md) | planned (model made) | A bison of the cold plains with a massive woolly hump, a shaggy head held low, short curved horns and a tufted tail |
 | ![](docs/models/mice-mouse-front.png) | [Mice](mods/mice/README.md) | planned | Small, peaceful field mice that cats hunt; they drop mouse meat |
 
 Every mod needs **[Sunrise Creatures](common/README.md)**, the library: it adds the glass jar, the creature guide and
